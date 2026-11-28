@@ -1,28 +1,22 @@
 """Sensor platform for nodered."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 import logging
 from typing import Any
 
 from dateutil import parser
 from propcache.api import cached_property
+import voluptuous as vol
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_STATE, CONF_UNIT_OF_MEASUREMENT, EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import (
-    CONF_CONFIG,
-    CONF_LAST_RESET,
-    CONF_SENSOR,
-    CONF_STATE_CLASS,
-    NODERED_DISCOVERY_NEW,
-)
-from .entity import NodeRedEntity
+from .const import CONF_CONFIG, CONF_LAST_RESET, CONF_SENSOR, CONF_STATE_CLASS
+from .entity import NodeRedEntity, async_setup_discovery
 from .utils import contrib_supports_presence_available
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,37 +29,26 @@ async def async_setup_entry(
 ) -> None:
     """Set up sensor platform."""
 
-    async def async_discover(
-        config: dict[str, Any], _connection: ActiveConnection
-    ) -> None:
-        await _async_setup_entity(hass, config, async_add_entities)
-
-    config_entry.async_on_unload(
-        async_dispatcher_connect(
-            hass,
-            NODERED_DISCOVERY_NEW.format(CONF_SENSOR),
-            async_discover,
-        )
-    )
-
-
-async def _async_setup_entity(
-    hass: HomeAssistant,
-    config: dict[str, Any],
-    async_add_entities: AddEntitiesCallback,
-) -> None:
-    """Set up the Node-RED sensor."""
-    async_add_entities([NodeRedSensor(hass, config)])
+    async_setup_discovery(hass, config_entry, NodeRedSensor, async_add_entities)
 
 
 class NodeRedSensor(NodeRedEntity, SensorEntity):
     """Node-RED Sensor class."""
 
     component = CONF_SENSOR
+    update_attrs = (
+        *NodeRedEntity.update_attrs,
+        "_attr_native_value",
+    )
 
-    def __init__(self, hass: HomeAssistant, config: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: dict[str, Any],
+        connection: ActiveConnection | None = None,
+    ) -> None:
         """Initialize the sensor."""
-        super().__init__(hass, config)
+        super().__init__(hass, config, connection)
         self._attr_unit_of_measurement = None
         # Only attempt conversion if a state was provided in discovery/config
         if CONF_STATE in config:
@@ -118,14 +101,9 @@ class NodeRedSensor(NodeRedEntity, SensorEntity):
                 else:
                     seconds = ts
                 try:
-                    parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
-                except (OverflowError, OSError, ValueError):
-                    _LOGGER.error(
-                        "Invalid timestamp (%s): %s has a timestamp device class",
-                        state,
-                        self.entity_id,
-                    )
-                    return None
+                    parsed = datetime.fromtimestamp(seconds, tz=UTC)
+                except (OverflowError, OSError, ValueError) as err:
+                    raise self._invalid_date(state) from err
                 else:
                     if self.device_class is SensorDeviceClass.DATE:
                         return parsed.date()
@@ -133,27 +111,23 @@ class NodeRedSensor(NodeRedEntity, SensorEntity):
 
             # Fallback to ISO parsing for string states
             if not isinstance(state, str):
-                _LOGGER.error(
-                    "Invalid ISO date string (%s): %s has a timestamp device class",
-                    state,
-                    self.entity_id,
-                )
-                return None
+                raise self._invalid_date(state)
             try:
                 parsed = parser.parse(state)
-            except (ValueError, TypeError):
-                _LOGGER.error(
-                    "Invalid ISO date string (%s): %s has a timestamp device class",
-                    state,
-                    self.entity_id,
-                )
-                return None
+            except (ValueError, TypeError) as err:
+                raise self._invalid_date(state) from err
             else:
                 if self.device_class is SensorDeviceClass.DATE:
                     return parsed.date()
                 return parsed
 
         return state
+
+    def _invalid_date(self, state: str | float) -> vol.Invalid:
+        """Return the error for a state that can't be parsed for the device class."""
+        return vol.Invalid(
+            f"'{state}' is not a valid {self.device_class}", path=[CONF_STATE]
+        )
 
     def update_entity_state_attributes(self, msg: dict[str, Any]) -> None:
         """Update entity state attributes."""

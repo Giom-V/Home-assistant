@@ -7,22 +7,22 @@
       {
         "id": "57548ac9a95e46ea826dd17628065a1f",
         "type": "js",
-        "url": "/hacsfiles/upcoming-media-card/upcoming-media-card.js"
+        "url": "/local/community/upcoming-media-card/upcoming-media-card.js"
       },
       {
         "id": "1829de7e0d184f0e88d4914e6233c836",
         "type": "module",
-        "url": "/hacsfiles/lovelace-auto-entities/auto-entities.js"
+        "url": "/local/community/lovelace-auto-entities/auto-entities.js"
       },
       {
         "id": "8e6f715232ce49f7beb5b7580496b462",
         "type": "js",
-        "url": "/hacsfiles/lovelace-home-feed-card/lovelace-home-feed-card.js"
+        "url": "/local/community/lovelace-home-feed-card/lovelace-home-feed-card.js"
       },
       {
         "id": "c9bcda2a37e541d48aed060c0154363d",
         "type": "module",
-        "url": "/hacsfiles/config-template-card/config-template-card.js"
+        "url": "/local/community/config-template-card/config-template-card.js"
       },
       {
         "id": "d3ab6852d1204081acba94c990cd0861",
@@ -32,55 +32,55 @@
       {
         "id": "fb992f36db3b4980a7633deea1fb54ff",
         "type": "module",
-        "url": "/hacsfiles/lovelace-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js?hacstag=193372044241"
+        "url": "/local/community/lovelace-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js?v=193372044241"
       },
       {
         "id": "e776e37e51e44b20b7af4b3c43cb79c1",
         "type": "module",
-        "url": "/hacsfiles/weather-card/weather-card.js"
+        "url": "/local/community/weather-card/weather-card.js"
       },
       {
         "id": "1da14e874d6643d7996095dd419ede11",
         "type": "module",
-        "url": "/hacsfiles/lovelace-xiaomi-vacuum-card/xiaomi-vacuum-card.js?hacstag=180229356450"
+        "url": "/local/community/lovelace-xiaomi-vacuum-card/xiaomi-vacuum-card.js?v=180229356450"
       },
       {
         "id": "5630af2238aa4c75a0a30322b499b0dc",
         "type": "module",
-        "url": "/hacsfiles/banner-card/banner-card.js?hacstag=1867657040130"
+        "url": "/local/community/banner-card/banner-card.js?v=1867657040130"
       },
       {
         "id": "36d93ed25e7440d683d37fc342776549",
         "type": "module",
-        "url": "/hacsfiles/mini-graph-card/mini-graph-card-bundle.js?hacstag=1512800620130"
+        "url": "/local/community/mini-graph-card/mini-graph-card-bundle.js?v=1512800620130"
       },
       {
         "id": "4656b9b6d85a455b81b097efa13222c6",
         "type": "module",
-        "url": "/hacsfiles/entity-attributes-card/entity-attributes-card.js"
+        "url": "/local/community/entity-attributes-card/entity-attributes-card.js"
       },
       {
         "id": "251fec2cae604bb5abb4137b1b95b318",
         "type": "module",
-        "url": "/hacsfiles/lovelace-card-templater/lovelace-card-templater.js"
+        "url": "/local/community/lovelace-card-templater/lovelace-card-templater.js"
       },
       {
-        "url": "/hacsfiles/content-card-linky/content-card-linky.js?hacstag=313038447160",
+        "url": "/local/community/content-card-linky/content-card-linky.js?v=313038447160",
         "type": "module",
         "id": "d28e66a6787e467bb458928f35ac7f8b"
       },
       {
-        "url": "/hacsfiles/lovelace-mushroom/mushroom.js?hacstag=444350375523",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375530",
         "type": "module",
         "id": "4d8157ab9ecf48ef9c386323825634fd"
       },
       {
-        "url": "/hacsfiles/lovelace-plotly-graph-card/plotly-graph-card.js?hacstag=413812496402",
+        "url": "/local/community/lovelace-plotly-graph-card/plotly-graph-card.js?v=413812496402",
         "type": "module",
         "id": "d5d47edb7b82471a89d2f2146bfa9a4d"
       },
       {
-        "url": "/hacsfiles/room-card/room-card.js?hacstag=45444094910720",
+        "url": "/local/community/room-card/room-card.js?v=45444094910720",
         "type": "module",
         "id": "5de86bb954df421a8e972231b5314797"
       },
@@ -90,68 +90,68 @@
         "id": "9220d014765148dca79c0d6c76f87938"
       },
       {
-        "url": "/hacsfiles/lovelace-card-mod/card-mod.js?hacstag=190927524421",
+        "url": "/local/community/lovelace-card-mod/card-mod.js?v=190927524421",
         "type": "module",
         "id": "bf4535f789c148acb2c00e56cec42c92"
       },
       {
         "id": "280b89194d154db8bfc43cfe849c11e9",
-        "url": "/hacsfiles/ha-floorplan/floorplan.js?hacstag=188323494115",
+        "url": "/local/community/ha-floorplan/floorplan.js?v=188323494115",
         "type": "module"
       },
       {
         "id": "bf1b87ad00c54a4d8c939e65c22f3fd8",
-        "url": "/hacsfiles/stack-in-card/stack-in-card.js?hacstag=248954055020",
+        "url": "/local/community/stack-in-card/stack-in-card.js?v=248954055020",
         "type": "module"
       },
       {
         "id": "7109f08ace634f11ae19d6198c97a732",
-        "url": "/hacsfiles/button-card/button-card.js?hacstag=146194325701",
+        "url": "/local/community/button-card/button-card.js?v=146194325701",
         "type": "module"
       },
       {
         "id": "1a4f26f1443d48639261f4f06841a563",
-        "url": "/hacsfiles/compass-card/compass-card.js?hacstag=286038496350",
+        "url": "/local/community/compass-card/compass-card.js?v=286038496400",
         "type": "module"
       },
       {
         "id": "afdbe4f6c71f4ac89273ef1a275a2e11",
-        "url": "/hacsfiles/apexcharts-card/apexcharts-card.js?hacstag=331701152223",
+        "url": "/local/community/apexcharts-card/apexcharts-card.js?v=331701152223",
         "type": "module"
       },
       {
         "id": "2a8e3ee19c4b400096adfa93e0bf394a",
-        "url": "/hacsfiles/battery-state-card/battery-state-card.js?hacstag=256292682420",
+        "url": "/local/community/battery-state-card/battery-state-card.js?v=256292682430",
         "type": "module"
       },
       {
         "id": "feb508874f974d31af1d2bc7ba65df10",
-        "url": "/hacsfiles/meteo-france-weather-card/meteo-france-weather-card.js?hacstag=194824532115",
+        "url": "/local/community/meteo-france-weather-card/meteo-france-weather-card.js?v=194824532115",
         "type": "module"
       },
       {
         "id": "7fedf22f26b54ca9844c5a4306baf370",
-        "url": "/hacsfiles/lovelace-wallpanel/wallpanel.js?hacstag=3095064164680",
+        "url": "/local/community/lovelace-wallpanel/wallpanel.js?v=3095064164681",
         "type": "module"
       },
       {
         "id": "cc6749cd27b34485b40069a7d1215150",
-        "url": "/hacsfiles/lovelace-layout-card/layout-card.js?hacstag=156434866247",
+        "url": "/local/community/lovelace-layout-card/layout-card.js?v=156434866247",
         "type": "module"
       },
       {
         "id": "b2c0e5c06d314f23b8a5507d74590767",
-        "url": "/hacsfiles/fitbit-card/fitbit-card.js?hacstag=168570875111",
+        "url": "/local/community/fitbit-card/fitbit-card.js?v=168570875111",
         "type": "module"
       },
       {
         "id": "00270e33c9574529ad80bce7041ae368",
-        "url": "/hacsfiles/EcoleDirecteHACards/EcoleDirecteHACards.js?hacstag=1079222835006",
+        "url": "/local/community/EcoleDirecteHACards/EcoleDirecteHACards.js?v=1079222835006",
         "type": "module"
       },
       {
         "id": "45cedd35039a4be6961387aad0643596",
-        "url": "/hacsfiles/vertical-stack-in-card/vertical-stack-in-card.js?hacstag=142051833114",
+        "url": "/local/community/vertical-stack-in-card/vertical-stack-in-card.js?v=142051833114",
         "type": "module"
       },
       {

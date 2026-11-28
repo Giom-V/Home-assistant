@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, ClassVar
+
+import voluptuous as vol
 
 from homeassistant.const import (
     CONF_DEVICE_CLASS,
     CONF_ENTITY_CATEGORY,
     CONF_ICON,
+    CONF_ID,
     CONF_STATE,
     CONF_UNIT_OF_MEASUREMENT,
     EntityCategory,
@@ -15,20 +20,12 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.dispatcher import (
-    async_dispatcher_connect,
-    async_dispatcher_send,
-)
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_registry import async_get
-
-if TYPE_CHECKING:
-    from homeassistant.components.websocket_api.connection import ActiveConnection
 
 from .const import (
     CONF_ATTRIBUTES,
     CONF_AVAILABLE,
-    CONF_COMPONENT,
     CONF_CONFIG,
     CONF_DEVICE_INFO,
     CONF_ENTITY_PICTURE,
@@ -38,14 +35,23 @@ from .const import (
     CONF_REMOVE,
     CONF_SERVER_ID,
     DOMAIN,
-    DOMAIN_DATA,
-    NODERED_CONFIG_UPDATE,
-    NODERED_DISCOVERY,
-    NODERED_DISCOVERY_UPDATED,
-    NODERED_ENTITY,
+    HA_MAX_STATE_LENGTH,
 )
-from .discovery import ALREADY_DISCOVERED, CHANGE_ENTITY_TYPE
+from .discovery import (
+    CHANGE_ENTITY_TYPE,
+    async_discover,
+    async_forget_discovery,
+    async_register_entity,
+    async_register_platform,
+)
 from .utils import contrib_supports_presence_available
+
+if TYPE_CHECKING:
+    from homeassistant.components.websocket_api.connection import ActiveConnection
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+_UNSET = object()
 
 
 class MissingConfigError(TypeError):
@@ -57,12 +63,28 @@ class NodeRedEntity(Entity):
 
     component: ClassVar[str] = ""
     _bidirectional = False
+    # Every _attr_ an entity update can change, restored if HA rejects the update
+    update_attrs: ClassVar[tuple[str, ...]] = (
+        "_attr_available",
+        "_attr_extra_state_attributes",
+    )
 
-    def __init__(self, hass: HomeAssistant, config: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: dict[str, Any],
+        connection: ActiveConnection | None = None,
+    ) -> None:
         """Initialize the entity."""
         if not type(self).component:
             msg = f"{type(self).__name__} must set class attribute `component`"
             raise TypeError(msg)
+        if self._bidirectional:
+            if connection is None:
+                msg = f"{type(self).__name__} requires a connection"
+                raise TypeError(msg)
+            self._message_id = config[CONF_ID]
+            self._connection = connection
         self.hass = hass
         self._server_id = config.get(CONF_SERVER_ID)
         self._node_id = config.get(CONF_NODE_ID)
@@ -88,6 +110,8 @@ class NodeRedEntity(Entity):
 
         self.update_discovery_config(config)
         self.update_entity_state_attributes(config)
+        # Also runs when adding the entity is aborted
+        self.async_on_remove(lambda: async_forget_discovery(hass, self.unique_id))
 
     @callback
     def handle_config_update(self, msg: dict[str, Any]) -> None:
@@ -98,8 +122,28 @@ class NodeRedEntity(Entity):
     @callback
     def handle_entity_update(self, msg: dict[str, Any]) -> None:
         """Update entity state attributes and write state."""
-        self.update_entity_state_attributes(msg)
+        with self._undo_on_error():
+            self.update_entity_state_attributes(msg)
+            self.validate_state()
         self.async_write_ha_state()
+
+    @contextmanager
+    def _undo_on_error(self) -> Generator[None]:
+        """Restore the update attributes if the block raises.
+
+        The block must not await, so nothing else can read a rejected update.
+        """
+        saved = {name: getattr(self, name, _UNSET) for name in self.update_attrs}
+        try:
+            yield
+        except Exception:
+            for name, value in saved.items():
+                if value is _UNSET:
+                    if hasattr(self, name):
+                        delattr(self, name)
+                else:
+                    setattr(self, name, value)
+            raise
 
     def update_entity_state_attributes(self, msg: dict[str, Any]) -> None:
         """Apply attributes and availability from an incoming message.
@@ -120,6 +164,21 @@ class NodeRedEntity(Entity):
             self._attr_extra_state_attributes = msg[CONF_ATTRIBUTES]
         if CONF_AVAILABLE in msg:
             self._attr_available = msg[CONF_AVAILABLE]
+
+    def validate_state(self) -> None:
+        """Raise vol.Invalid if Home Assistant would reject the entity's state.
+
+        Home Assistant checks the state when the state property is read, so
+        reading it runs the same check as writing the state.
+        """
+        try:
+            state = self.state
+        except ValueError as err:
+            raise vol.Invalid(str(err), path=[CONF_STATE]) from err
+        # HA stores longer states as unknown instead of raising
+        if state is not None and len(str(state)) > HA_MAX_STATE_LENGTH:
+            msg = f"State is longer than {HA_MAX_STATE_LENGTH} characters"
+            raise vol.Invalid(msg, path=[CONF_STATE])
 
     @callback
     def handle_lost_connection(self) -> None:
@@ -151,29 +210,13 @@ class NodeRedEntity(Entity):
                 @callback
                 def recreate_entity() -> None:
                     del msg[CONF_REMOVE]
-                    async_dispatcher_send(
-                        self.hass,
-                        NODERED_DISCOVERY.format(msg[CONF_COMPONENT]),
-                        msg,
-                        connection,
-                    )
+                    async_discover(self.hass, msg, connection)
 
                 self.async_on_remove(recreate_entity)
                 # Schedule entity removal; recreation will happen when the on_remove
                 # callback runs and re-dispatches discovery for the new entity
                 self.hass.async_create_task(self._async_remove_from_hass())
             else:
-
-                @callback
-                def cleanup_discovery() -> None:
-                    """Remove discovery tracking for this entity, if present."""
-                    discovered = self.hass.data[DOMAIN_DATA].get(ALREADY_DISCOVERED)
-                    if discovered is None or self.unique_id is None:
-                        return
-                    # discovery.py stores a set of discovery hashes
-                    discovered.discard(self.unique_id)
-
-                self.async_on_remove(cleanup_discovery)
                 self.hass.async_create_task(self._async_remove_from_hass())
 
             return
@@ -269,31 +312,28 @@ class NodeRedEntity(Entity):
             entity_registry.async_update_entity(entity_id, device_id=device.id)
 
     async def async_added_to_hass(self) -> None:
-        """Register dispatcher listeners when added to Home Assistant."""
-        self._remove_signal_entity_update = async_dispatcher_connect(
-            self.hass,
-            NODERED_ENTITY.format(self._server_id, self._node_id),
-            self.handle_entity_update,
-        )
-        self._remove_signal_discovery_update = async_dispatcher_connect(
-            self.hass,
-            NODERED_DISCOVERY_UPDATED.format(self.unique_id),
-            self.handle_discovery_update,
-        )
-        self._remove_signal_config_update = async_dispatcher_connect(
-            self.hass,
-            NODERED_CONFIG_UPDATE.format(self._server_id, self._node_id),
-            self.handle_config_update,
-        )
+        """Start receiving Node-RED messages when added to Home Assistant."""
+        self.async_on_remove(async_register_entity(self.hass, self))
 
-    async def async_will_remove_from_hass(self) -> None:
-        """Remove dispatcher listeners when the entity is removed from hass."""
-        if self._remove_signal_entity_update is not None:
-            self._remove_signal_entity_update()
-        if self._remove_signal_discovery_update is not None:
-            self._remove_signal_discovery_update()
-        if self._remove_signal_config_update is not None:
-            self._remove_signal_config_update()
+
+@callback
+def async_setup_discovery(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    entity_class: type[NodeRedEntity],
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add an entity of entity_class for each new Node-RED discovery."""
+
+    @callback
+    def discover(config: dict[str, Any], connection: ActiveConnection) -> None:
+        entity = entity_class(hass, config, connection)
+        entity.validate_state()
+        async_add_entities([entity])
+
+    config_entry.async_on_unload(
+        async_register_platform(hass, entity_class.component, discover)
+    )
 
 
 def generate_device_identifiers(device_id: str) -> set[tuple[str, str]]:

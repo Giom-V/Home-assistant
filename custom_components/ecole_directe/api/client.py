@@ -392,14 +392,18 @@ class EDApiClient:
                             "aFaire" in matiere
                             and matiere["id"] == homework_json["idDevoir"]
                         ):
-                            hw = self.get_homework(matiere, key, decode_html)
+                            hw = self.get_homework(
+                                matiere, key, decode_html, eleve.eleve_id
+                            )
                             homeworks.append(hw)
             if homeworks is not None:
                 homeworks.sort(key=operator.itemgetter("date"))
 
         return homeworks
 
-    def get_homework(self, data: dict, pour_le: str, clean_content: bool) -> dict:
+    def get_homework(
+        self, data: dict, pour_le: str, clean_content: bool, eleve_id: str
+    ) -> dict:
         """Get homework information."""
         a_faire = data.get("aFaire") if isinstance(data.get("aFaire"), dict) else {}
         contenu_raw = a_faire.get("contenu")
@@ -414,6 +418,7 @@ class EDApiClient:
             contenu = re.sub(CLEANR, "", contenu)
         return {
             "devoir_id": data.get("id"),
+            "eleve_id": eleve_id,
             "date": datetime.strptime(pour_le, "%Y-%m-%d"),
             "matiere": data.get("matiere"),
             "short_description": contenu[0:HOMEWORK_DESC_MAX_LENGTH],
@@ -688,9 +693,13 @@ class EDApiClient:
         )
         return json_resp
 
-    async def get_formulaires(self, account_type: str, id_entity: str) -> list[Any]:
+    async def get_formulaires(
+        self, annee_forms: str, account_type: str, id_entity: str
+    ) -> list[Any]:
         """Get formulaires."""
-        json_resp = await self.ed_client.get_formulaires(account_type, id_entity)
+        json_resp = await self.ed_client.get_formulaires(
+            annee_forms, account_type=account_type, id_entity=id_entity
+        )
         await save_json_file(
             json_resp,
             self.log_folder + "get_formulaires.json",
@@ -959,6 +968,7 @@ def get_lesson(data: Any, lunch_break_time: time) -> dict:
         "end_time": end_date.strftime("%H:%M"),
         "lesson": data["text"],
         "salle": data["salle"],
+        "groupe_id": data["groupeId"],
         "is_annule": data["isAnnule"],
         "is_modifie": data["isModifie"],
         "background_color": data["color"],
