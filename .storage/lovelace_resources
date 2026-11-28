@@ -156,7 +156,17 @@
       },
       {
         "id": "2208036dcfe54f4da3bc115c4dee4a00",
-        "url": "/ecole_directe/EcoleDirecteHACards.js?v=v1.2.6",
+        "url": "/ecole_directe/EcoleDirecteHACards.js?v=v1.2.7",
+        "type": "module"
+      },
+      {
+        "id": "a4b1b32e11f34ba4ae43fdac8fd2bd91",
+        "url": "/cellarion-files/cellarion-card.js?v=1.14.1",
+        "type": "module"
+      },
+      {
+        "id": "58d12e07333d4f6d884684ffbec7133f",
+        "url": "/cellarion-files/cellarion-inventory-card.js?v=1.14.1",
         "type": "module"
       }
     ]
