@@ -1,4 +1,4 @@
-"""Solisart temperature inputs."""
+"""Solisart mode select entities."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import unidecode
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.helpers.update_coordinator import (
@@ -15,8 +16,8 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
-from .const import DOMAIN, MODE_SELECTS, MODES, SOLISART_ID, URL_UPDATE
-from .solisart import decodeValue, encodeXML
+from .const import DOMAIN, MODE_SELECTS, MODES
+from .solisart import decodeValue
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,13 +44,15 @@ async def async_setup_platform(
 
 
 def modeID2modeName(id: str) -> str:
+    """Convert mode ID to mode name."""
     for mode_name, mode_value in MODES:
         if id == mode_value:
             return mode_name
     return None
 
 
-def modeName2modeId(name: str) -> id:
+def modeName2modeId(name: str) -> str | None:
+    """Convert mode name to mode ID."""
     for mode_name, mode_value in MODES:
         if name == mode_name:
             return mode_value
@@ -57,7 +60,7 @@ def modeName2modeId(name: str) -> id:
 
 
 class SolisartModeSelect(CoordinatorEntity, SelectEntity):
-    """Generic select for a heating modes exposed by Solisart."""
+    """Generic select for heating modes exposed by Solisart."""
 
     def __init__(
         self,
@@ -66,6 +69,7 @@ class SolisartModeSelect(CoordinatorEntity, SelectEntity):
         solisart_id: int,
         options: list,
     ) -> None:
+        """Initialize the select."""
         super().__init__(coordinator)
         self._attr_name = DEFAULT_NAME + " " + unidecode.unidecode(name)
         self._name = name
@@ -85,27 +89,16 @@ class SolisartModeSelect(CoordinatorEntity, SelectEntity):
     @property
     def state(self) -> str:
         """Return the state of the sensor."""
-        # TODO: Check if the value exists in the data
         self._attr_current_option = modeID2modeName(
             decodeValue(self.coordinator.data[self._solisart_id])
         )
         return self._attr_current_option
 
     async def async_select_option(self, option: str) -> None:
-        """Send the temperature value to the server."""
-        url = URL_UPDATE
+        """Send the selected mode option to the server."""
+        mode_id = modeName2modeId(option)
+        if mode_id is None:
+            raise HomeAssistantError(f"Invalid Solisart mode option: {option}")
 
-        payload = {
-            "id": SOLISART_ID,
-            "xml": encodeXML([[self._solisart_id, str(modeName2modeId(option))]]),
-        }
-        headers = {}
-
-        # print(encodeXML([[self._solisart_id, str(modeName2modeId(option))]]))
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: report errors
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[self._solisart_id, str(mode_id)]])

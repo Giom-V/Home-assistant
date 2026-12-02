@@ -7,7 +7,7 @@ import logging
 import unidecode
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity
-from homeassistant.const import PERCENTAGE, UnitOfTemperature
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
@@ -23,11 +23,9 @@ from .const import (
     MIN_OFFSET,
     MIN_TEMPERATURE,
     OFFSET_INPUTS,
-    SOLISART_ID,
     TEMP_INPUTS,
-    URL_UPDATE,
 )
-from .solisart import decodeValue, encodeXML
+from .solisart import decodeValue
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,7 +68,7 @@ async def async_setup_platform(
 
 
 class SolisartTemperatureInputNumber(CoordinatorEntity, NumberEntity):
-    """Generic sensor for a temperature input exposed by Solisart."""
+    """Generic number entity for a temperature input exposed by Solisart."""
 
     def __init__(
         self,
@@ -80,6 +78,7 @@ class SolisartTemperatureInputNumber(CoordinatorEntity, NumberEntity):
         min: float,
         max: float,
     ) -> None:
+        """Initialize the number entity."""
         super().__init__(coordinator)
         self._attr_name = DEFAULT_NAME + " " + unidecode.unidecode(name)
         self._name = name
@@ -118,27 +117,10 @@ class SolisartTemperatureInputNumber(CoordinatorEntity, NumberEntity):
     @property
     def state(self) -> float:
         """Return the state of the sensor."""
-        # TODO: Check if the value exists in the data
         self._attr_native_value = decodeValue(self.coordinator.data[self._solisart_id])
         return self._attr_native_value
 
     async def async_set_native_value(self, value: float) -> None:
         """Send the temperature value to the server."""
-        # TODO: All of that should be a shered function in solisart.py
-
-        url = URL_UPDATE
-
-        payload = {
-            "id": SOLISART_ID,
-            "xml": encodeXML([[self._solisart_id, str(value)]]),
-        }
-        headers = {}
-
-        # print(encodeXML([[self._solisart_id, str(value)]]))
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: report errors
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[self._solisart_id, str(value)]])

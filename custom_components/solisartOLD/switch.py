@@ -1,4 +1,4 @@
-"""Solisart sensors."""
+"""Solisart switch entities."""
 
 from __future__ import annotations
 
@@ -14,14 +14,13 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .const import (
+    BOOST_OFF,
+    BOOST_ON,
     DOMAIN,
     HOLIDAY_MODE,
-    SOLISART_ID,
     SWITCH_ENTITIES,
     SWITCH_IS_ON,
-    URL_UPDATE,
 )
-from .solisart import encodeXML
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,7 +33,7 @@ async def async_setup_platform(
     add_entities: AddEntitiesCallback,
     discovery_info: DiscoveryInfoType | None = None,
 ) -> None:
-    """Set up the binary sensor platform."""
+    """Set up the switch platform."""
     coordinator = hass.data[DOMAIN]["coordinator"]
 
     switches = []
@@ -42,9 +41,7 @@ async def async_setup_platform(
         switches.append(
             SolisartSwitch(
                 coordinator,
-                switch_entry[
-                    0
-                ],  # Would there be a better way to do that instead of listing each value of the array?
+                switch_entry[0],
                 switch_entry[1],
                 switch_entry[2],
                 switch_entry[3],
@@ -57,9 +54,10 @@ async def async_setup_platform(
 
 
 class SolisartHolidayModeSwitch(CoordinatorEntity, SwitchEntity):
-    """Sensor for the holiday mode."""
+    """Switch for the holiday mode."""
 
     def __init__(self, coordinator: DataUpdateCoordinator) -> None:
+        """Initialize the switch."""
         super().__init__(coordinator)
         self._attr_name = "Mode vacances Solisart"
         self._name = self._attr_name
@@ -77,47 +75,23 @@ class SolisartHolidayModeSwitch(CoordinatorEntity, SwitchEntity):
 
     @property
     def is_on(self) -> bool:
-        """Return the state of the sensor."""
-        # TODO: Check if the value exists in the data
+        """Return the state of the switch."""
         return self.coordinator.data[HOLIDAY_MODE] == SWITCH_IS_ON
 
-    async def async_turn_on(self):
-        url = URL_UPDATE
-
-        payload = {
-            "id": SOLISART_ID,
-            "xml": "PHZhbGV1cnM+PHZhbGV1ciBkb25uZWU9IjEzNSIgdmFsZXVyPSJNUT09IiAvPjwvdmFsZXVycz4=",  # encodeXML([[HOLIDAY_MODE, 1]])
-        }
-        headers = {}
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: force data update
+    async def async_turn_on(self, **kwargs) -> None:
+        """Turn the switch on."""
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[HOLIDAY_MODE, BOOST_ON]])
         await self.coordinator.async_refresh()
 
-    async def async_turn_off(self):
-        url = URL_UPDATE
-
-        payload = {
-            "id": SOLISART_ID,
-            "xml": "PHZhbGV1cnM+PHZhbGV1ciBkb25uZWU9IjEzNSIgdmFsZXVyPSJNQT09IiAvPjwvdmFsZXVycz4=",
-        }
-        headers = {}
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: force data update
+    async def async_turn_off(self, **kwargs) -> None:
+        """Turn the switch off."""
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[HOLIDAY_MODE, BOOST_OFF]])
 
 
-# TODO: Make a generic SwitchEntity with name and icon
 class SolisartSwitch(CoordinatorEntity, SwitchEntity):
-    """Generic sensor for a switch exposed by Solisart."""
+    """Generic switch exposed by Solisart."""
 
     def __init__(
         self,
@@ -129,6 +103,7 @@ class SolisartSwitch(CoordinatorEntity, SwitchEntity):
         value_turn_on: str,
         value_turn_off: str,
     ) -> None:
+        """Initialize the switch."""
         super().__init__(coordinator)
         self._attr_name = name
         self._name = self._attr_name
@@ -150,41 +125,15 @@ class SolisartSwitch(CoordinatorEntity, SwitchEntity):
 
     @property
     def is_on(self) -> bool:
-        """Return the state of the sensor."""
-        # TODO: Check if the value exists in the data
+        """Return the state of the switch."""
         return self.coordinator.data[self._solisart_id] == self._value_is_on
 
-    async def async_turn_on(self):
-        """Send the "turn on" command to the server ."""
-        url = URL_UPDATE
+    async def async_turn_on(self, **kwargs) -> None:
+        """Send the turn on command to the server."""
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[self._solisart_id, str(self._value_turn_on)]])
 
-        payload = {
-            "id": SOLISART_ID,
-            "xml": encodeXML([[self._solisart_id, self._value_turn_on]]),
-        }
-        headers = {}
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: force a delayed data update or force status
-        # await self.coordinator.async_refresh() is too fast
-
-    async def async_turn_off(self):
-        """Send the "turn off" command to the server ."""
-        url = URL_UPDATE
-
-        payload = {
-            "id": SOLISART_ID,
-            "xml": encodeXML([[self._solisart_id, self._value_turn_off]]),
-        }
-        headers = {}
-
-        session = self.hass.data[DOMAIN]["session"]
-        response = await self.hass.async_add_executor_job(
-            lambda: session.request("POST", url, headers=headers, data=payload)
-        )
-
-        # TODO: force a delayed data update or force status
+    async def async_turn_off(self, **kwargs) -> None:
+        """Send the turn off command to the server."""
+        solisart = self.hass.data[DOMAIN]["solisart"]
+        await solisart.push_data([[self._solisart_id, str(self._value_turn_off)]])

@@ -63,7 +63,12 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     # Fetch initial data so we have data when entities subscribe
     await coordinator.async_refresh()
 
-    hass.data[DOMAIN] = {"conf": conf, "coordinator": coordinator, "session": session}
+    hass.data[DOMAIN] = {
+        "conf": conf,
+        "coordinator": coordinator,
+        "session": session,
+        "solisart": solisart,
+    }
     hass.async_create_task(async_load_platform(hass, "sensor", DOMAIN, {}, conf))
     hass.async_create_task(async_load_platform(hass, "binary_sensor", DOMAIN, {}, conf))
     hass.async_create_task(async_load_platform(hass, "switch", DOMAIN, {}, conf))
