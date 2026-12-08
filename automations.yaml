@@ -569,6 +569,8 @@
         - binary_sensor.heure_creuse
       to:
         - "off"
+      for:
+        seconds: 30
   conditions:
     - condition: state
       entity_id: sensor.rte_tempo_couleur_actuelle
