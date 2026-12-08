@@ -83,10 +83,10 @@ template:
         at:
           - "00:00"
           - "00:05"
-          - "06:20"
-          - "06:25"
-          - "22:20"
-          - "22:25"
+          - "06:00"
+          - "06:05"
+          - "22:00"
+          - "22:05"
       - platform: time_pattern
         minutes: 30
       - platform: time_pattern
@@ -95,15 +95,7 @@ template:
       - name: "Heure creuse"
         unique_id: heure_creuse
         state: >
-          {% if now().hour >= 23 or now().hour < 6 %}
-            true
-          {% elif now().hour == 22 and now().minute >= 20 %}
-            true
-          {% elif now().hour == 22 and now().minute < 20 %}
-            false
-          {% else %}
-            false
-          {% endif %}
+          {{ now().hour >= 22 or now().hour < 6 }}
   - trigger:
       - platform: state
         entity_id: sensor.edf_tempo_prix_actuel
