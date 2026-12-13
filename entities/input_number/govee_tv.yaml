@@ -1,0 +1,19 @@
+govee_tv_wordclock_dark_threshold:
+  name: "Seuil d'obscurité WordClock pour Govee TV"
+  min: 0
+  max: 2000
+  step: 10
+  initial: 150
+  unit_of_measurement: "lx"
+  mode: box
+  icon: mdi:brightness-6
+
+govee_tv_solar_dark_threshold:
+  name: "Seuil d'obscurité Solaire (failsafe) pour Govee TV"
+  min: 0
+  max: 500
+  step: 10
+  initial: 80
+  unit_of_measurement: "W/m²"
+  mode: box
+  icon: mdi:solar-power

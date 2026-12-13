@@ -1,44 +1,42 @@
 - id: "1687101568970"
-  alias: Turn on Govee LED strip when we switch on the TV during the evening
-  description: "Allume la bande LED Govee lorsque nous allumons la télévision le soir"
+  alias: Turn on Govee LED strip when TV is in use and living room is dark
+  description: >-
+    Allume la bande LED Govee TV (et active le mode caméra DreamView) lorsque la TV est utilisée
+    (hors PS5 Remote Play seul), que le salon est sombre (WordClock LDR avec failsafe solaire/soleil
+    et lumières Ciel éteintes), et que le tarif Tempo l'autorise (bloqué les jours Rouges, ou
+    autorisé en HC si l'option input_boolean.govee_tv_allow_on_red_offpeak est activée).
   triggers:
-    - entity_id:
-        - binary_sensor.tv_is_in_use
+    - trigger: state
+      entity_id: binary_sensor.govee_tv_doit_etre_allumee
       to: "on"
-      trigger: state
-  conditions:
-    - condition: or
-      conditions:
-        - condition: time
-          after: "21:00:00"
-        - condition: sun
-          after: sunset
-        - condition: sun
-          before: sunrise
-    - condition: not
-      conditions:
-        - condition: state
-          entity_id: sensor.rte_tempo_couleur_actuelle
-          state: Rouge
+      for: "00:00:05"
+  conditions: []
   actions:
-    - type: turn_on
-      entity_id: light.govee_tv
-      domain: light
+    - action: light.turn_on
+      target:
+        entity_id: light.govee_tv
+    - action: switch.turn_on
+      target:
+        entity_id: switch.govee_tv_dream_view_toggle
   mode: single
+
 - id: "1687101610893"
-  alias: Turn off Govee LED strip when we switch off the TV
-  description: "Éteint la bande LED Govee lorsque nous éteignons la télévision"
-  trigger:
-    - platform: state
-      entity_id:
-        - binary_sensor.tv_is_in_use
+  alias: Turn off Govee LED strip when TV stops or room becomes bright or Tempo Red starts
+  description: >-
+    Éteint la bande LED Govee TV lorsque la TV est éteinte, ou que les lumières du salon sont
+    rallumées / le jour se lève, ou qu'une période Tempo Rouge restreinte démarre.
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.govee_tv_doit_etre_allumee
       to: "off"
-  condition: []
-  action:
-    - type: turn_off
-      entity_id: light.govee_tv
-      domain: light
+      for: "00:00:10"
+  conditions: []
+  actions:
+    - action: light.turn_off
+      target:
+        entity_id: light.govee_tv
   mode: single
+
 - id: "1718127656389"
   alias: Gemini vision
   description: "Vision Gemini"

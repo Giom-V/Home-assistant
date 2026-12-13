@@ -1,0 +1,58 @@
+- binary_sensor:
+    - name: "TV is in use"
+      unique_id: "tv_is_in_use"
+      device_class: running
+      icon: mdi:television
+      state: >-
+        {% set p = states('sensor.tv_active_power') | float(0) %}
+        {% set ps5_awake = is_state('switch.ps5_994_power', 'on') %}
+        {% if ps5_awake %}
+          {{ p > 245 }}
+        {% else %}
+          {{ p > 80 }}
+        {% endif %}
+      attributes:
+        tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
+        ps5_awake: "{{ is_state('switch.ps5_994_power', 'on') }}"
+        ps5_remote_play_only: >-
+          {% set p = states('sensor.tv_active_power') | float(0) %}
+          {{ is_state('switch.ps5_994_power', 'on') and 100 <= p <= 245 }}
+
+    - name: "Salon suffisamment sombre pour Govee TV"
+      unique_id: "living_room_dark_for_govee"
+      icon: mdi:weather-night
+      state: >-
+        {% set wc_state = states('sensor.wordclock_wordclock_light_sensor') %}
+        {% set wc_thresh = states('input_number.govee_tv_wordclock_dark_threshold') | float(150) %}
+        {% set solar_state = states('sensor.efficacite_panneaux_solaires') %}
+        {% set solar_thresh = states('input_number.govee_tv_solar_dark_threshold') | float(80) %}
+        {% set room_lights_on = is_state('group.lampesciel', 'on') %}
+        {% if wc_state not in ['unavailable', 'unknown', 'none'] %}
+          {{ (wc_state | float(0)) < wc_thresh and not room_lights_on }}
+        {% elif solar_state not in ['unavailable', 'unknown', 'none'] %}
+          {{ (solar_state | float(0)) < solar_thresh and not room_lights_on }}
+        {% else %}
+          {{ is_state('sun.sun', 'below_horizon') and not room_lights_on }}
+        {% endif %}
+      attributes:
+        source: >-
+          {% if states('sensor.wordclock_wordclock_light_sensor') not in ['unavailable', 'unknown', 'none'] %}
+            wordclock_ldr
+          {% elif states('sensor.efficacite_panneaux_solaires') not in ['unavailable', 'unknown', 'none'] %}
+            solar_panels_failsafe
+          {% else %}
+            sun_horizon_failsafe
+          {% endif %}
+        room_lights_on: "{{ is_state('group.lampesciel', 'on') }}"
+
+    - name: "Govee TV doit être allumée"
+      unique_id: "govee_tv_should_be_on"
+      icon: mdi:led-strip-variant
+      state: >-
+        {% set tv_on = is_state('binary_sensor.tv_is_in_use', 'on') %}
+        {% set is_dark = is_state('binary_sensor.salon_suffisamment_sombre_pour_govee_tv', 'on') %}
+        {% set is_red = is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge') %}
+        {% set allow_red_hc = is_state('input_boolean.govee_tv_allow_on_red_offpeak', 'on') %}
+        {% set is_hc = is_state('binary_sensor.rte_tempo_heures_creuses', 'on') or is_state('binary_sensor.heure_creuse', 'on') %}
+        {% set tempo_ok = (not is_red) or (allow_red_hc and is_hc) %}
+        {{ tv_on and is_dark and tempo_ok }}
