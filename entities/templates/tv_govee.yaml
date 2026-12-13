@@ -24,35 +24,51 @@
       state: >-
         {% set wc_state = states('sensor.wordclock_wordclock_light_sensor') %}
         {% set wc_thresh = states('input_number.govee_tv_wordclock_dark_threshold') | float(150) %}
-        {% set solar_state = states('sensor.efficacite_panneaux_solaires') %}
-        {% set solar_thresh = states('input_number.govee_tv_solar_dark_threshold') | float(80) %}
-        {% set room_lights_on = is_state('group.lampesciel', 'on') %}
         {% if wc_state not in ['unavailable', 'unknown', 'none'] %}
-          {{ (wc_state | float(0)) < wc_thresh and not room_lights_on }}
-        {% elif solar_state not in ['unavailable', 'unknown', 'none'] %}
-          {{ (solar_state | float(0)) < solar_thresh and not room_lights_on }}
+          {{ (wc_state | float(0)) < wc_thresh }}
         {% else %}
-          {{ is_state('sun.sun', 'below_horizon') and not room_lights_on }}
+          {# Failsafe si la WordClock est déconnectée : élévation solaire ajustée selon météo et saison #}
+          {% set elev = state_attr('sun.sun', 'elevation') | float(0) %}
+          {% set weather = states('weather.cesson_sevigne') %}
+          {% set clouds = states('sensor.cesson_sevigne_cloud_cover') | float(0) %}
+          {% set season = states('sensor.season') %}
+          {% set base_elev = 2.0 %}
+          {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
+          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+            {% set weather_bonus = 6.0 %}
+          {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
+            {% set weather_bonus = 4.0 %}
+          {% elif weather in ['cloudy'] or clouds >= 60 %}
+            {% set weather_bonus = 2.5 %}
+          {% elif weather in ['partlycloudy'] or clouds >= 30 %}
+            {% set weather_bonus = 1.0 %}
+          {% else %}
+            {% set weather_bonus = 0.0 %}
+          {% endif %}
+          {{ elev < (base_elev + season_bonus + weather_bonus) }}
         {% endif %}
       attributes:
         source: >-
           {% if states('sensor.wordclock_wordclock_light_sensor') not in ['unavailable', 'unknown', 'none'] %}
             wordclock_ldr
-          {% elif states('sensor.efficacite_panneaux_solaires') not in ['unavailable', 'unknown', 'none'] %}
-            solar_panels_failsafe
           {% else %}
-            sun_horizon_failsafe
+            sun_weather_season_failsafe
           {% endif %}
-        room_lights_on: "{{ is_state('group.lampesciel', 'on') }}"
-
-    - name: "Govee TV doit être allumée"
-      unique_id: "govee_tv_should_be_on"
-      icon: mdi:led-strip-variant
-      state: >-
-        {% set tv_on = is_state('binary_sensor.tv_is_in_use', 'on') %}
-        {% set is_dark = is_state('binary_sensor.salon_suffisamment_sombre_pour_govee_tv', 'on') %}
-        {% set is_red = is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge') %}
-        {% set allow_red_hc = is_state('input_boolean.govee_tv_allow_on_red_offpeak', 'on') %}
-        {% set is_hc = is_state('binary_sensor.rte_tempo_heures_creuses', 'on') or is_state('binary_sensor.heure_creuse', 'on') %}
-        {% set tempo_ok = (not is_red) or (allow_red_hc and is_hc) %}
-        {{ tv_on and is_dark and tempo_ok }}
+        failsafe_elevation_threshold: >-
+          {% set weather = states('weather.cesson_sevigne') %}
+          {% set clouds = states('sensor.cesson_sevigne_cloud_cover') | float(0) %}
+          {% set season = states('sensor.season') %}
+          {% set base_elev = 2.0 %}
+          {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
+          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+            {% set weather_bonus = 6.0 %}
+          {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
+            {% set weather_bonus = 4.0 %}
+          {% elif weather in ['cloudy'] or clouds >= 60 %}
+            {% set weather_bonus = 2.5 %}
+          {% elif weather in ['partlycloudy'] or clouds >= 30 %}
+            {% set weather_bonus = 1.0 %}
+          {% else %}
+            {% set weather_bonus = 0.0 %}
+          {% endif %}
+          {{ base_elev + season_bonus + weather_bonus }}

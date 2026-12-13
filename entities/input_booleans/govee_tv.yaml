@@ -1,3 +1,0 @@
-govee_tv_allow_on_red_offpeak:
-  name: "Autoriser Govee TV les jours Tempo Rouge en Heures Creuses (22h-06h)"
-  icon: mdi:television-ambient-light
