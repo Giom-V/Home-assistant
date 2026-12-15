@@ -3,20 +3,23 @@
   description: >-
     Allume la bande LED Govee TV (et active le mode caméra DreamView) lorsque la TV est utilisée
     (hors PS5 Remote Play seul), que le salon est sombre (WordClock LDR avec failsafe météo/saison/soleil),
-    et qu'on n'est pas en période Tempo Rouge bloquée.
+    et qu'on n'est pas en période Tempo Rouge bloquée. Les capteurs intègrent déjà un anti-rebond
+    (delay_on / delay_off) complété par le timer 'for' des déclencheurs pour éviter tout effet yoyo.
   triggers:
     - trigger: state
       entity_id:
         - binary_sensor.tv_is_in_use
         - binary_sensor.salon_suffisamment_sombre_pour_govee_tv
       to: "on"
-      for: "00:00:05"
+      for: "00:00:15"
     - trigger: state
       entity_id: sensor.rte_tempo_couleur_actuelle
       from: "Rouge"
+      for: "00:01:00"
     - trigger: state
       entity_id: binary_sensor.rte_tempo_heures_creuses
       to: "on"
+      for: "00:01:00"
   conditions:
     - condition: state
       entity_id: binary_sensor.tv_is_in_use
@@ -51,13 +54,15 @@
   description: >-
     Éteint la bande LED Govee TV lorsque la TV est éteinte, que le salon redevient éclairé
     (ex: lumière du salon allumée ou jour qui se lève), ou qu'un jour Tempo Rouge démarre.
+    Un timer anti-yoyo (delay_off sur les capteurs + for: 00:00:30 sur l'automatisation) évite
+    les extinctions intempestives lors de baisses momentanées de consommation.
   triggers:
     - trigger: state
       entity_id:
         - binary_sensor.tv_is_in_use
         - binary_sensor.salon_suffisamment_sombre_pour_govee_tv
       to: "off"
-      for: "00:00:10"
+      for: "00:00:30"
     - trigger: state
       entity_id: sensor.rte_tempo_couleur_actuelle
       to: "Rouge"
