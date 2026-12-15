@@ -141,8 +141,9 @@ async def ws_get_icon(
         for collection in collections:
             if prefix in await collection.prefixes(hass):
                 icn = await collection.icon(hass, prefix, icon)
-                icn.update({"prefix": prefix, "icon": icon})
-                icon_cache[prefix][icon] = icn
+                if icn is not None:
+                    icn.update({"prefix": prefix, "icon": icon})
+                    icon_cache[prefix][icon] = icn
 
     connection.send_result(msg["id"], icn)
 
@@ -216,14 +217,14 @@ async def async_register_custom_icons_frontend(hass: HomeAssistant):
         ]
     )
 
-    add_extra_js_url(hass, LOADER_URL)
+    add_extra_js_url(hass, f"{LOADER_URL}?1.1.1")
 
     await panel_custom.async_register_panel(
         hass=hass,
         frontend_url_path=DOMAIN + "-config",
         config_panel_domain=DOMAIN,
         webcomponent_name="custom-icons-panel",
-        module_url=PANEL_URL,
+        module_url=f"{PANEL_URL}?1.1.1",
         embed_iframe=False,
         require_admin=True,
     )

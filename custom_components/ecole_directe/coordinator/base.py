@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026
+# SPDX-License-Identifier: MIT
+
 """
 Core DataUpdateCoordinator implementation for ecole_directe.
 
@@ -59,7 +62,11 @@ if TYPE_CHECKING:
 
     from homeassistant.core import HomeAssistant
 
-    from custom_components.ecole_directe.api.client import EDEleve
+    from custom_components.ecole_directe.api.client import (
+        EDEleve,
+        EDWorkspaceActivity,
+        EDWorkspacePostit,
+    )
     from custom_components.ecole_directe.data import EDConfigEntry
 
 
@@ -273,6 +280,30 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                         return key.removesuffix("_homeworks"), document
         return None
 
+    def find_workspace_document(
+        self, workspace_id: str, document_id: str
+    ) -> dict[str, Any] | None:
+        """Find a file added to a workspace cloud activity."""
+        if not self.data:
+            return None
+        activities = self.data.get("wk_activities", {}).get(workspace_id, [])
+        for activity in activities:
+            cloud_details = activity.get("cloud_details")
+            if isinstance(cloud_details, dict):
+                cloud_details = cloud_details.get("data", cloud_details)
+            if isinstance(cloud_details, dict):
+                cloud_details = [cloud_details]
+            if not isinstance(cloud_details, list):
+                continue
+            for detail in cloud_details:
+                if (
+                    isinstance(detail, dict)
+                    and detail.get("action") == "ajoutFichier"
+                    and str(detail.get("id")) == document_id
+                ):
+                    return detail
+        return None
+
     @asynccontextmanager
     async def async_logged_in_client(self) -> AsyncIterator[EDApiClient]:
         """
@@ -391,6 +422,49 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                 return cache_path
             finally:
                 self._document_download_locks.pop(str(document_id), None)
+
+    async def async_get_workspace_document_path(
+        self, workspace_id: str, document: dict[str, Any]
+    ) -> Path:
+        """Download and cache a file from a workspace cloud activity."""
+        document_id = str(document["id"])
+        cache_path = self._document_cache_dir / (
+            f"{self.config_entry.entry_id}_workspace_{workspace_id}_{document_id}.bin"
+        )
+        cached = await self.hass.async_add_executor_job(
+            self._cached_document_if_valid, cache_path, None
+        )
+        if cached is not None:
+            return cached
+
+        lock_key = f"workspace_{workspace_id}_{document_id}"
+        lock = self._document_download_locks.setdefault(lock_key, asyncio.Lock())
+        async with lock:
+            try:
+                if await self.hass.async_add_executor_job(cache_path.exists):
+                    return cache_path
+
+                tmp_path = cache_path.with_suffix(".part")
+                try:
+                    async with (
+                        self.async_logged_in_client() as client,
+                        await anyio.open_file(tmp_path, "wb") as file,
+                    ):
+                        async for chunk in client.iter_document(document_id, "CLOUD"):
+                            await file.write(chunk)
+                    await self.hass.async_add_executor_job(tmp_path.rename, cache_path)
+                except Exception:
+                    await self.hass.async_add_executor_job(
+                        functools.partial(tmp_path.unlink, missing_ok=True)
+                    )
+                    raise
+
+                await self.hass.async_add_executor_job(
+                    self._evict_document_cache, cache_path
+                )
+                return cache_path
+            finally:
+                self._document_download_locks.pop(lock_key, None)
 
     def _evict_document_cache(self, keep: Path) -> None:
         """Delete the oldest cached documents once the cache exceeds its budget."""
@@ -536,6 +610,84 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                     "Error while migrating legacy QCM file '%s': %s", file_path_str, err
                 )
 
+    async def _async_update_workspaces(
+        self,
+        client: EDApiClient,
+        previous_data: dict[str, Any] | None,
+    ) -> None:
+        """Fetch workspace data and emit events for changes since the last update."""
+        data_keys = ("workspaces", "wk_activities", "wk_postits")
+        try:
+            workspaces = await client.get_workspaces(client.id, client.account_type)
+            activities_by_workspace: dict[str, list[EDWorkspaceActivity]] = {}
+            postits_by_workspace: dict[str, list[EDWorkspacePostit]] = {}
+
+            for workspace in workspaces:
+                workspace_id = _get_workspace_id(workspace)
+                if workspace_id is None:
+                    LOGGER.warning(
+                        "Ignoring workspace without an identifier: %s", workspace
+                    )
+                    continue
+                activities_by_workspace[
+                    workspace_id
+                ] = await client.get_workspace_activities(
+                    workspace_id,
+                    client.id,
+                    str(client.account_type),
+                )
+                postits_by_workspace[workspace_id] = await client.get_workspace_postits(
+                    workspace_id
+                )
+
+            self.data["workspaces"] = workspaces
+            self.data["wk_activities"] = activities_by_workspace
+            self.data["wk_postits"] = postits_by_workspace
+        except Exception:
+            for key in data_keys:
+                if previous_data is not None and key in previous_data:
+                    self.data[key] = previous_data[key]
+            LOGGER.exception("Error getting workspace data from Ecole Directe")
+            return
+
+        self._compare_workspace_items(
+            previous_data,
+            "wk_postits",
+            "new_postit",
+        )
+        self._compare_workspace_items(
+            previous_data,
+            "wk_activities",
+            "new_activity",
+        )
+
+    def _compare_workspace_items(
+        self,
+        previous_data: dict[str, Any] | None,
+        data_key: str,
+        event_type: str,
+    ) -> None:
+        """Emit events only for workspace items with new identifiers or timestamps."""
+        if previous_data is None or data_key not in previous_data:
+            return
+
+        previous_items = previous_data[data_key]
+        current_items = self.data.get(data_key, {})
+        previous_signatures = {
+            (workspace_id, _workspace_item_signature(item))
+            for workspace_id, items in previous_items.items()
+            for item in items
+            if _workspace_item_signature(item) is not None
+        }
+        for workspace_id, items in current_items.items():
+            for item in items:
+                signature = _workspace_item_signature(item)
+                if (
+                    signature is not None
+                    and (workspace_id, signature) not in previous_signatures
+                ):
+                    self.trigger_event(event_type, None, item)
+
     async def _async_update_data(self) -> Any:
         """
         Fetch data from API endpoint.
@@ -615,6 +767,7 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                     "qcm_questions": previous_qcm_questions,
                     "qcm_selected_options": previous_qcm_selected_options,
                 }
+                await self._async_update_workspaces(client, previous_data)
 
                 current_year = datetime.now(self.timezone).year
                 if datetime.now(self.timezone).month >= AUGUST:
@@ -811,6 +964,18 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                                 )
                             )
 
+                            timetable_week1_key = (
+                                f"{eleve.get_fullname_lower()}_timetable_1"
+                            )
+                            timetable_week2_key = (
+                                f"{eleve.get_fullname_lower()}_timetable_2"
+                            )
+                            timetable_week3_key = (
+                                f"{eleve.get_fullname_lower()}_timetable_3"
+                            )
+
+                            self.compare_timetables(previous_data, eleve)
+
                         except Exception:
                             LOGGER.exception(
                                 "Error getting homeworks from ecole directe"
@@ -962,6 +1127,92 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                                 )
                             )
 
+                            if (
+                                previous_data is not None
+                                and timetable_week1_key in previous_data
+                                and timetable_week1_key in self.data
+                                and self._is_same_week(
+                                    previous_data[timetable_week1_key],
+                                    current_week_begin,
+                                )
+                                and self._is_same_week(
+                                    self.data[timetable_week1_key], current_week_begin
+                                )
+                            ):
+                                self.compare_data_with_identifier(
+                                    previous_data,
+                                    timetable_week1_key,
+                                    [
+                                        "start_at",
+                                        "end_at",
+                                        "lesson",
+                                        "salle",
+                                        "prof",
+                                        "is_modifie",
+                                        "is_annule",
+                                    ],
+                                    "edt_changement",
+                                    eleve,
+                                    item_identifier="id",
+                                )
+                            if (
+                                previous_data is not None
+                                and timetable_week2_key in previous_data
+                                and timetable_week2_key in self.data
+                                and self._is_same_week(
+                                    previous_data[timetable_week2_key],
+                                    next_week_begin,
+                                )
+                                and self._is_same_week(
+                                    self.data[timetable_week2_key], next_week_begin
+                                )
+                            ):
+                                self.compare_data_with_identifier(
+                                    previous_data,
+                                    timetable_week2_key,
+                                    [
+                                        "start_at",
+                                        "end_at",
+                                        "lesson",
+                                        "salle",
+                                        "prof",
+                                        "is_modifie",
+                                        "is_annule",
+                                    ],
+                                    "edt_changement",
+                                    eleve,
+                                    item_identifier="id",
+                                )
+
+                            if (
+                                previous_data is not None
+                                and timetable_week3_key in previous_data
+                                and timetable_week3_key in self.data
+                                and self._is_same_week(
+                                    previous_data[timetable_week3_key],
+                                    after_next_week_begin,
+                                )
+                                and self._is_same_week(
+                                    self.data[timetable_week3_key],
+                                    after_next_week_begin,
+                                )
+                            ):
+                                self.compare_data_with_identifier(
+                                    previous_data,
+                                    timetable_week3_key,
+                                    [
+                                        "start_at",
+                                        "end_at",
+                                        "lesson",
+                                        "salle",
+                                        "prof",
+                                        "is_modifie",
+                                        "is_annule",
+                                    ],
+                                    "edt_changement",
+                                    eleve,
+                                    item_identifier="id",
+                                )
                         except Exception:
                             LOGGER.exception("Error getting Lessons from ecole directe")
 
@@ -1069,7 +1320,7 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                         }:
                             found = True
                             break
-                    if found is False:
+                    if not found:
                         not_found_items.append(item)
                 for not_found_item in not_found_items:
                     self.trigger_event(event_type, eleve, not_found_item)
@@ -1081,6 +1332,106 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
                 data_key,
             )
 
+    def compare_data_with_identifier(
+        self,
+        previous_data: dict | None,
+        data_key: str,
+        compare_keys: list[str],
+        event_type: str,
+        eleve: EDEleve | None,
+        item_identifier: str | None = None,
+    ) -> None:
+        """Compare data and include matching previous item when available.
+
+        Returns events with a payload containing both the `previous` and
+        `current` item when a matching previous item exists (or `None` if not).
+        Matching is attempted first by `item_identifier` (if provided) and
+        then by `compare_keys` as a fallback.
+        """
+        try:
+            if (
+                previous_data is None
+                or data_key not in previous_data
+                or data_key not in self.data
+            ):
+                return
+
+            not_found_items: list[dict] = []
+
+            for item in self.data[data_key]:
+                found = False
+                matched_previous = None
+
+                for previous_item in previous_data[data_key]:
+                    # Identifier le même cours avec son ID
+                    if (
+                        item_identifier is not None
+                        and item_identifier in item
+                        and item_identifier in previous_item
+                        and item[item_identifier] == previous_item[item_identifier]
+                    ):
+                        matched_previous = previous_item
+
+                        previous_values = {
+                            key: previous_item.get(key) for key in compare_keys
+                        }
+
+                        current_values = {key: item.get(key) for key in compare_keys}
+
+                        if previous_values == current_values:
+                            found = True
+                        break
+
+                if not found:
+                    changes = {}
+
+                    if matched_previous is not None:
+                        for key in compare_keys:
+                            previous_value = matched_previous.get(key)
+                            current_value = item.get(key)
+
+                            if previous_value != current_value:
+                                changes[key] = {
+                                    "previous": previous_value,
+                                    "current": current_value,
+                                }
+
+                    not_found_items.append(
+                        {
+                            "id": item.get(item_identifier)
+                            if item_identifier
+                            else None,
+                            "lesson": item.get("lesson"),
+                            "start": item.get("start"),
+                            "end": item.get("end"),
+                            "previous": matched_previous,
+                            "current": item,
+                            "changes": changes,
+                        }
+                    )
+
+            for not_found_item in not_found_items:
+                self.trigger_event(
+                    event_type,
+                    eleve,
+                    not_found_item,
+                )
+
+        except Exception:
+            LOGGER.exception(
+                "Error comparing data: self[%s] previous_data[%s] data_key[%s]",
+                self,
+                previous_data,
+                data_key,
+            )
+
+    def _is_same_week(self, lessons: list, week_begin: date) -> bool:
+        """Return True if lesson list belongs to the requested week."""
+        if len(lessons) == 0:
+            return False
+        lesson_date = lessons[0]["start"].astimezone(self.timezone).date()
+        return week_begin <= lesson_date <= week_begin + timedelta(days=6)
+
     def trigger_event(self, event_type: str, eleve: EDEleve | None, data: Any) -> None:
         """Trigger an event if there is new data."""
         name = "" if eleve is None else eleve.get_fullname()
@@ -1091,6 +1442,108 @@ class EDDataUpdateCoordinator(TimestampDataUpdateCoordinator):
             "data": data,
         }
         self.hass.bus.fire(EVENT_TYPE, event_data)
+
+    @staticmethod
+    def _lesson_key(lesson: dict) -> tuple:
+        """Clé d'identification d'un cours (id si dispo, sinon créneau)."""
+        if lesson.get("id") is not None:
+            return ("id", lesson["id"])
+        return (
+            "slot",
+            lesson.get("start_at"),
+            lesson.get("lesson"),
+            lesson.get("groupe_id"),
+        )
+
+    def compare_timetables(self, previous_data: dict | None, eleve: EDEleve) -> None:
+        """Détecte les changements d'EDT sur les 3 semaines, jour par jour."""
+        if previous_data is None:
+            return
+        try:
+            prefix = eleve.get_fullname_lower()
+            keys = [f"{prefix}_timetable_{i}" for i in (1, 2, 3)]
+            previous = [m for k in keys for m in (previous_data.get(k) or [])]
+            current = [n for k in keys for n in (self.data.get(k) or [])]
+            if not previous:
+                return
+
+            compare_keys = [
+                "start_at",
+                "end_at",
+                "lesson",
+                "salle",
+                "prof",
+                "is_modifie",
+                "is_annule",
+            ]
+            previous_by_key = {self._lesson_key(m): m for m in previous}
+            known_days = {n["start"].astimezone(self.timezone).date() for n in previous}
+
+            for item in current:
+                day = item["start"].astimezone(self.timezone).date()
+                if day not in known_days:
+                    continue  # jour/semaine qui vient d'apparaître : pas un changement
+
+                matched_previous = previous_by_key.get(self._lesson_key(item))
+                changes = {}
+                if matched_previous is not None:
+                    for key in compare_keys:
+                        if matched_previous.get(key) != item.get(key):
+                            changes[key] = {
+                                "previous": matched_previous.get(key),
+                                "current": item.get(key),
+                            }
+                    if not changes:
+                        continue  # cours identique
+
+                self.trigger_event(
+                    "edt_changement",
+                    eleve,
+                    {
+                        "id": item.get("id"),
+                        "lesson": item.get("lesson"),
+                        "start": item.get("start"),
+                        "end": item.get("end"),
+                        "previous": matched_previous,
+                        "current": item,
+                        "changes": changes,
+                    },
+                )
+        except Exception:
+            LOGGER.exception("Error comparing timetables")
+
+
+def _get_workspace_id(workspace: dict[str, Any]) -> str | None:
+    """Return a workspace identifier from an API object."""
+    for key in ("id", "idEspace", "espaceId", "workspaceId"):
+        value = workspace.get(key)
+        if value is not None:
+            return str(value)
+    return None
+
+
+def _workspace_item_signature(
+    item: dict[str, Any],
+) -> tuple[str | None, str | None] | None:
+    """Return an identifier/timestamp pair for an activity or post-it."""
+    identifier = next(
+        (str(item[key]) for key in ("id") if item.get(key) is not None),
+        None,
+    )
+    timestamp = next(
+        (
+            str(item[key])
+            for key in (
+                "dateCreation",
+                "date",
+            )
+            if item.get(key) is not None
+        ),
+        None,
+    )
+    if identifier is None and timestamp is None:
+        return None
+    return identifier, timestamp
 
 
 def get_next_day_list(

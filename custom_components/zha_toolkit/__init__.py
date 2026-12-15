@@ -6,12 +6,18 @@ from typing import Any, Optional
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
+from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 
 try:
     from homeassistant.components.zha import Gateway as ZHAGateway
 except ImportError:
-    from homeassistant.components.zha.core.gateway import ZHAGateway
+    try:
+        from homeassistant.components.zha.core.gateway import ZHAGateway
+    except ImportError:
+        # zha library not importable (e.g. minimal test environment);
+        # ZHAGateway is only used for type annotations.
+        ZHAGateway = Any
 
 from homeassistant.util import dt as dt_util
 from zigpy import types as t
@@ -432,6 +438,14 @@ SERVICE_SCHEMAS = {
         },
         extra=vol.ALLOW_EXTRA,
     ),
+    S.RECONFIGURE: vol.Schema(
+        {
+            vol.Required(ATTR_IEEE): vol.Any(
+                cv.entity_id_or_uuid, t.EUI64.convert
+            ),
+        },
+        extra=vol.ALLOW_EXTRA,
+    ),
     S.REJOIN: vol.Schema(
         {
             vol.Required(ATTR_IEEE): vol.Any(
@@ -623,6 +637,7 @@ CMD_TO_INTERNAL_MAP = {
     S.HANDLE_JOIN: ["misc", S.HANDLE_JOIN],
     S.IEEE_PING: ["zdo", S.IEEE_PING],
     S.LEAVE: ["zdo", S.LEAVE],
+    S.RECONFIGURE: ["misc", S.RECONFIGURE],
     S.REJOIN: ["misc", S.REJOIN],
     S.REMOVE_ALL_GROUPS: ["groups", S.REMOVE_ALL_GROUPS],
     S.REMOVE_FROM_GROUP: ["groups", S.REMOVE_FROM_GROUP],
@@ -642,6 +657,17 @@ async def async_setup(hass, config):
     if DOMAIN not in config:
         return True
 
+    # Start an import flow so the legacy 'zha_toolkit:' YAML block is
+    # migrated to a config entry (current HA core no longer auto-imports
+    # YAML; integrations must trigger SOURCE_IMPORT themselves).
+    hass.async_create_task(
+        hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_IMPORT},
+            data=config[DOMAIN],
+        )
+    )
+
     try:
         global DEFAULT_OTAU  # pylint: disable=global-statement
         DEFAULT_OTAU = os.path.join(
@@ -655,6 +681,27 @@ async def async_setup(hass, config):
         # Ignore if the value is not set
         pass
 
+    LOGGER.debug("Setup services from async_setup")
+    return await _async_setup_toolkit(hass)
+
+
+async def async_setup_entry(hass, config_entry: ConfigEntry):
+    """Set up ZHA Toolkit from a config entry (UI configuration)."""
+    LOGGER.debug("Setup services from async_setup_entry")
+    return await _async_setup_toolkit(hass)
+
+
+async def async_unload_entry(hass, config_entry: ConfigEntry):
+    """Unload a config entry: remove all registered toolkit services."""
+    for service in SERVICE_SCHEMAS:
+        hass.services.async_remove(DOMAIN, service)
+    if DOMAIN in hass.data:
+        hass.data[DOMAIN]["services_registered"] = False
+    return True
+
+
+async def _async_setup_toolkit(hass):
+    """Shared setup for YAML and config entry paths."""
     try:
         if hass.data["zha"] is None:
             LOGGER.error(
@@ -671,10 +718,19 @@ async def async_setup(hass, config):
         )
         return True
 
-    LOGGER.debug("Setup services from async_setup")
-    await register_services(hass)
-
+    await _register_services_once(hass)
     return True
+
+
+async def _register_services_once(hass):
+    """Register the toolkit services only once, even when both a YAML
+    configuration and a config entry are present."""
+    hass.data.setdefault(DOMAIN, {})
+    if hass.data[DOMAIN].get("services_registered"):
+        LOGGER.debug("zha_toolkit services already registered")
+        return
+    await register_services(hass)
+    hass.data[DOMAIN]["services_registered"] = True
 
 
 async def register_services(hass):  # noqa: C901
@@ -714,7 +770,7 @@ async def register_services(hass):  # noqa: C901
             module = importlib.import_module(mod_path)
         except ImportError as err:
             LOGGER.error("Couldn't load %s module: %s", DOMAIN, err)
-            return
+            return None
 
         # Disabled reloading ourselves because of "non-blocking" requirements by HA
         # module, currentVersion = await _reload_module(hass)
@@ -845,6 +901,8 @@ async def register_services(hass):  # noqa: C901
 
                 return handler_result
 
+        return None
+
     # Set up all service schemas
     for key, value in SERVICE_SCHEMAS.items():
         value.extend(COMMON_SCHEMA)
@@ -903,26 +961,26 @@ async def command_handler_default(
         # User library in 'local' directory (user.py)
 
         LOGGER.debug("Import user path")
-        from .local import user
+        user = importlib.import_module(".local.user", package=__package__)
 
         importlib.reload(user)
 
         handler = getattr(user, cmd)
-        await handler(
+        return await handler(
             app, listener, ieee, cmd, data, service, params, event_data
         )
-    else:
-        from . import default
 
-        importlib.reload(default)
+    from . import default
 
-        # Use default handler for generic command loading
-        if cmd in CMD_TO_INTERNAL_MAP:
-            cmd = CMD_TO_INTERNAL_MAP.get(cmd)
+    importlib.reload(default)
 
-        return await default.default(
-            app, listener, ieee, cmd, data, service, params, event_data
-        )
+    # Use default handler for generic command loading
+    if cmd in CMD_TO_INTERNAL_MAP:
+        cmd = CMD_TO_INTERNAL_MAP.get(cmd)
+
+    return await default.default(
+        app, listener, ieee, cmd, data, service, params, event_data
+    )
 
 
 def reload_services_yaml(hass):
@@ -994,7 +1052,7 @@ async def async_migrate_entry(hass, config_entry: ConfigEntry):
     hass.config_entries.async_update_entry(
         config_entry,
         data=new_data,
-        minor_version=CF.MIN_VERSION,
+        minor_version=CF.MINOR_VERSION,
         version=CF.VERSION,
     )
 

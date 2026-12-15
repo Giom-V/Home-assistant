@@ -2,6 +2,7 @@
   "domain": "cellarion",
   "name": "Cellarion",
   "after_dependencies": ["lovelace"],
+  "categories": ["productivity_information"],
   "codeowners": ["@jagduvi1"],
   "config_flow": true,
   "dependencies": ["http"],
@@ -12,5 +13,5 @@
   "loggers": ["custom_components.cellarion", "pycellarion"],
   "quality_scale": "platinum",
   "requirements": ["pycellarion==0.2.1"],
-  "version": "1.14.1"
+  "version": "1.14.2"
 }

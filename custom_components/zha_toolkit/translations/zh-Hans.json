@@ -1,4 +1,15 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "启用 ZHA Toolkit",
+        "description": "启用 ZHA Toolkit 集成。这将注册 zha_toolkit 服务。请从 configuration.yaml 中移除任何 'zha_toolkit:' 配置块。"
+      }
+    },
+    "abort": {
+      "already_configured": "ZHA Toolkit 已配置。仅支持单个实例。"
+    }
+  },
   "services": {
     "execute": {
       "name": "执行任意 zha toolkit 服务",
@@ -1037,6 +1048,16 @@
     "misc_reinterview": {
       "name": "重新采访设备",
       "description": "相当于 ZHA 设备页面上的重新配置按钮，在不将设备从网络中移除的情况下重新采访设备",
+      "fields": {
+        "ieee": {
+          "name": "设备引用",
+          "description": "要执行命令的节点的实体名称、设备名称或 IEEE 地址"
+        }
+      }
+    },
+    "reconfigure": {
+      "name": "重新配置设备",
+      "description": "重新配置设备，相当于 ZHA 设备页面上「重新配置」按钮（设备操作）的、可在动作/自动化中调用的版本",
       "fields": {
         "ieee": {
           "name": "设备引用",

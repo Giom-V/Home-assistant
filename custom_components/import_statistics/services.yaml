@@ -25,6 +25,16 @@ import_from_file:
       selector:
         boolean:
 
+    allow_future_timestamps:
+      required: true
+      selector:
+        boolean:
+
+    aggregate_to_hours:
+      required: true
+      selector:
+        boolean:
+
     define_import_format:
       collapsed: false
       fields:
@@ -87,6 +97,16 @@ import_from_json:
             - "delta"
 
     ignore_unknown_entities:
+      required: true
+      selector:
+        boolean:
+
+    allow_future_timestamps:
+      required: true
+      selector:
+        boolean:
+
+    aggregate_to_hours:
       required: true
       selector:
         boolean:

@@ -1,4 +1,15 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Enable ZHA Toolkit",
+        "description": "Enable the ZHA Toolkit integration. This registers the zha_toolkit services. Remove any 'zha_toolkit:' block from configuration.yaml."
+      }
+    },
+    "abort": {
+      "already_configured": "ZHA Toolkit is already configured. Only a single instance is supported."
+    }
+  },
   "services": {
     "execute": {
       "name": "Execute any zha toolkit service",
@@ -1037,6 +1048,16 @@
     "misc_reinterview": {
       "name": "Reinterview Device",
       "description": "Re-interview a device without removing it from the network, the equivalent of the Reconfigure button on the ZHA device page",
+      "fields": {
+        "ieee": {
+          "name": "Device Reference",
+          "description": "Entity name, device name, or IEEE address of the node to execute command"
+        }
+      }
+    },
+    "reconfigure": {
+      "name": "Reconfigure Device",
+      "description": "Reconfigure a device, the action/automation-callable equivalent of the Reconfigure button (device action) on the ZHA device page",
       "fields": {
         "ieee": {
           "name": "Device Reference",

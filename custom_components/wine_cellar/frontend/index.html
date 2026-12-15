@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cork Dork - Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Roboto', 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      --primary-text-color: #e0e0e0;
+      --secondary-text-color: #9e9e9e;
+      --divider-color: #333;
+      --card-background-color: #1e1e2f;
+      --ha-card-background: #1e1e2f;
+      --ha-card-box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    ha-card {
+      display: block;
+      background: var(--ha-card-background);
+      border-radius: 12px;
+      box-shadow: var(--ha-card-box-shadow);
+      max-width: 1200px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div style="width: 100%; max-width: 1200px;">
+    <wine-cellar-card></wine-cellar-card>
+  </div>
+
+  <script>
+    // Mock Home Assistant hass object for preview
+    const mockWines = [
+      { id: "1", barcode: "3760083360017", name: "Château Margaux 2015", winery: "Château Margaux", region: "Margaux, Bordeaux", country: "France", vintage: 2015, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 4832, image_url: "https://images.vivino.com/thumbs/ApnxEJsiSaCuFadP5WMFKQ_375x500.jpg", price: 450, purchase_date: "2024-01-15", drink_by: "2040", notes: "Investment bottle", description: "A powerful, complex wine with layers of dark fruit, cedar, and tobacco. Incredibly refined tannins.", food_pairings: "Beef, Lamb, Game", alcohol: "13.5%", cabinet_id: "cabinet-1", row: 0, col: 0, depth: 0, zone: "", disposition: "H", added_at: "2024-01-15T10:00:00Z" },
+      { id: "2", barcode: "", name: "Opus One 2018", winery: "Opus One", region: "Napa Valley", country: "USA", vintage: 2018, type: "red", grape_variety: "Bordeaux Blend", rating: 4.5, ratings_count: 3215, image_url: "https://images.vivino.com/thumbs/uPSbEkRKQJmmlsmtgBMpwQ_375x500.jpg", price: 380, purchase_date: "2024-02-10", drink_by: "2038", notes: "", description: "Rich and opulent with cassis, blackberry, and hints of violet. Silky texture.", food_pairings: "Beef, Lamb, Poultry", alcohol: "14.5%", cabinet_id: "cabinet-1", row: 0, col: 1, depth: 0, zone: "", disposition: "H", added_at: "2024-02-10T10:00:00Z" },
+      { id: "3", barcode: "", name: "Cloudy Bay Sauvignon Blanc 2022", winery: "Cloudy Bay", region: "Marlborough", country: "New Zealand", vintage: 2022, type: "white", grape_variety: "Sauvignon Blanc", rating: 4.1, ratings_count: 8920, image_url: "https://images.vivino.com/thumbs/nJLfB4FiTk639gJwqDJMdw_375x500.jpg", price: 25, purchase_date: "2024-03-01", drink_by: "2026", notes: "", description: "Vibrant citrus and tropical notes with a crisp, refreshing finish.", food_pairings: "Shellfish, Salad, Goat Cheese", alcohol: "13.0%", cabinet_id: "cabinet-2", row: 0, col: 0, depth: 0, zone: "", disposition: "D", added_at: "2024-03-01T10:00:00Z" },
+      { id: "3b", barcode: "", name: "Sancerre 2021", winery: "Pascal Jolivet", region: "Loire Valley", country: "France", vintage: 2021, type: "white", grape_variety: "Sauvignon Blanc", rating: 4.0, ratings_count: 2100, image_url: "", price: 28, purchase_date: "2024-03-10", drink_by: "2027", notes: "Behind Cloudy Bay", description: "Crisp and mineral with citrus and floral notes.", food_pairings: "Shellfish, Goat Cheese", alcohol: "13.0%", cabinet_id: "cabinet-2", row: 0, col: 0, depth: 1, zone: "", disposition: "D", added_at: "2024-03-10T10:00:00Z" },
+      { id: "4", barcode: "", name: "Whispering Angel Rosé 2023", winery: "Caves d'Esclans", region: "Provence", country: "France", vintage: 2023, type: "rosé", grape_variety: "Grenache blend", rating: 3.9, ratings_count: 15430, image_url: "https://images.vivino.com/thumbs/VJxAUpSKTVyjFBIplOSbXg_375x500.jpg", price: 22, purchase_date: "2024-04-15", drink_by: "2025", notes: "Summer wine", description: "Pale salmon color, delicate and fresh with notes of peach and strawberry.", food_pairings: "Salad, Shellfish, Appetizers", alcohol: "13.0%", cabinet_id: "cabinet-2", row: 0, col: 1, depth: 0, zone: "", disposition: "D", added_at: "2024-04-15T10:00:00Z" },
+      { id: "5", barcode: "", name: "Dom Pérignon 2012", winery: "Moët & Chandon", region: "Champagne", country: "France", vintage: 2012, type: "sparkling", grape_variety: "Chardonnay/Pinot Noir", rating: 4.7, ratings_count: 6780, image_url: "https://images.vivino.com/thumbs/gEbzMut8TSWKHAxYP2LoIw_375x500.jpg", price: 250, purchase_date: "2024-05-20", drink_by: "2035", notes: "Special occasions", description: "Exceptional vintage with great intensity, precision, and length.", food_pairings: "Shellfish, Appetizers, Poultry", alcohol: "12.5%", cabinet_id: "cabinet-3", row: 0, col: 0, depth: 0, zone: "", disposition: "H", added_at: "2024-05-20T10:00:00Z" },
+      { id: "6", barcode: "", name: "Château Guiraud 2017", winery: "Château Guiraud", region: "Sauternes", country: "France", vintage: 2017, type: "dessert", grape_variety: "Sémillon/Sauvignon Blanc", rating: 4.3, ratings_count: 1205, image_url: "https://images.vivino.com/thumbs/q2s9wLm_TVmgR5qPEqifOw_375x500.jpg", price: 45, purchase_date: "2024-06-01", drink_by: "2040", notes: "From the cellar box", description: "Luscious and honeyed with apricot, citrus peel, and botrytis complexity.", food_pairings: "Dessert, Blue Cheese, Foie Gras", alcohol: "14.0%", cabinet_id: "cabinet-3", row: 0, col: 1, depth: 0, zone: "", disposition: "H", added_at: "2024-06-01T10:00:00Z" },
+      { id: "7", barcode: "", name: "Pio Cesare Barolo 2018", winery: "Pio Cesare", region: "Barolo, Piedmont", country: "Italy", vintage: 2018, type: "red", grape_variety: "Nebbiolo", rating: 4.4, ratings_count: 2340, image_url: "https://images.vivino.com/thumbs/RYfmTMjBRTKmhJ0kNnxnog_375x500.jpg", price: 65, purchase_date: "2024-06-15", drink_by: "2038", notes: "", description: "Classic Barolo with tar, roses, and dark cherry. Firm tannins.", food_pairings: "Beef, Pasta, Game", alcohol: "14.0%", cabinet_id: "cabinet-1", row: 0, col: 2, depth: 0, zone: "", disposition: "H", added_at: "2024-06-15T10:00:00Z" },
+      { id: "8", barcode: "", name: "Penfolds Grange 2017", winery: "Penfolds", region: "South Australia", country: "Australia", vintage: 2017, type: "red", grape_variety: "Shiraz", rating: 4.8, ratings_count: 1890, image_url: "https://images.vivino.com/thumbs/B38BBCz2T8KJphgJa6FMYQ_375x500.jpg", price: 700, purchase_date: "2024-07-01", drink_by: "2045", notes: "Collector", description: "Australia's most iconic wine. Deep, complex, multi-layered.", food_pairings: "Beef, Lamb, Game", alcohol: "14.5%", cabinet_id: "cabinet-1", row: 0, col: 3, depth: 0, zone: "", disposition: "H", added_at: "2024-07-01T10:00:00Z" },
+      { id: "9", barcode: "", name: "Sassicaia 2019", winery: "Tenuta San Guido", region: "Bolgheri, Tuscany", country: "Italy", vintage: 2019, type: "red", grape_variety: "Cabernet Sauvignon/Franc", rating: 4.6, ratings_count: 4120, image_url: "https://images.vivino.com/thumbs/I64BJ-p-T2awMGz0X-nGwQ_375x500.jpg", price: 280, purchase_date: "2024-07-15", drink_by: "2040", notes: "", description: "Elegant Super Tuscan with blackcurrant, herbs, and fine tannins.", food_pairings: "Beef, Lamb, Pasta", alcohol: "14.0%", cabinet_id: "cabinet-1", row: 1, col: 0, depth: 0, zone: "", disposition: "D", added_at: "2024-07-15T10:00:00Z" },
+      { id: "10", barcode: "", name: "Vega Sicilia Unico 2011", winery: "Vega Sicilia", region: "Ribera del Duero", country: "Spain", vintage: 2011, type: "red", grape_variety: "Tempranillo", rating: 4.7, ratings_count: 2560, image_url: "https://images.vivino.com/thumbs/1SprQfT5TeGkfnyaYwWbpg_375x500.jpg", price: 450, purchase_date: "2024-08-01", drink_by: "2045", notes: "", description: "Spain's most prestigious wine. Exquisite complexity and aging potential.", food_pairings: "Beef, Lamb, Game", alcohol: "14.0%", cabinet_id: "cabinet-1", row: 1, col: 1, depth: 0, zone: "", disposition: "H", added_at: "2024-08-01T10:00:00Z" },
+      { id: "11", barcode: "", name: "Château d'Yquem 2015", winery: "Château d'Yquem", region: "Sauternes", country: "France", vintage: 2015, type: "white", grape_variety: "Sémillon", rating: 4.9, ratings_count: 3890, image_url: "https://images.vivino.com/thumbs/FUfxvPjcTVqByy8FBjuUJA_375x500.jpg", price: 400, purchase_date: "2024-08-15", drink_by: "2060", notes: "Premier Cru Supérieur", description: "The world's greatest sweet wine. Extraordinary depth and longevity.", food_pairings: "Foie Gras, Blue Cheese, Dessert", alcohol: "14.0%", cabinet_id: "cabinet-2", row: 1, col: 0, depth: 0, zone: "", disposition: "H", added_at: "2024-08-15T10:00:00Z" },
+      { id: "12", barcode: "", name: "Chablis Grand Cru 2020", winery: "William Fèvre", region: "Chablis, Burgundy", country: "France", vintage: 2020, type: "white", grape_variety: "Chardonnay", rating: 4.3, ratings_count: 1670, image_url: "https://images.vivino.com/thumbs/RQf52a0TX0GN3Bl7giH5-Q_375x500.jpg", price: 85, purchase_date: "2024-09-01", drink_by: "2032", notes: "", description: "Mineral-driven with citrus, flint, and subtle oak influence.", food_pairings: "Shellfish, Fish, Poultry", alcohol: "13.0%", cabinet_id: "cabinet-2", row: 2, col: 0, depth: 0, zone: "", disposition: "D", added_at: "2024-09-01T10:00:00Z" },
+      { id: "b1", barcode: "", name: "Pio Cesare Barolo (Bulk)", winery: "Pio Cesare", region: "Barolo", country: "Italy", vintage: 2019, type: "red", grape_variety: "Nebbiolo", rating: 4.3, ratings_count: 1100, image_url: "", price: 60, purchase_date: "2024-10-01", drink_by: "2035", notes: "Bulk storage", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-1", row: null, col: null, depth: 0, zone: "storage-9", disposition: "", added_at: "2024-10-01T10:00:00Z" },
+      { id: "b2", barcode: "", name: "Château Margaux 2018 (Case)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-10-15", drink_by: "2045", notes: "12-bottle case", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 0, zone: "storage-9", disposition: "", added_at: "2024-10-15T10:00:00Z" },
+      { id: "b3", barcode: "", name: "Château Margaux 2018 (Case #2)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-10-15", drink_by: "2045", notes: "12-bottle case", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 1, zone: "storage-9", disposition: "", added_at: "2024-10-15T10:00:00Z" },
+      { id: "b4", barcode: "", name: "Château Margaux 2018 (Case #3)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-10-15", drink_by: "2045", notes: "12-bottle case", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 2, zone: "storage-9", disposition: "", added_at: "2024-10-15T10:00:00Z" },
+      { id: "bx1", barcode: "", name: "Pomerol 2019 (Box)", winery: "Château Lafleur", region: "Pomerol", country: "France", vintage: 2019, type: "red", grape_variety: "Merlot", rating: 4.5, ratings_count: 800, image_url: "", price: 200, purchase_date: "2024-12-01", drink_by: "2040", notes: "In box", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 0, zone: "storage-8", disposition: "", added_at: "2024-12-01T10:00:00Z" },
+      { id: "bx2", barcode: "", name: "Pomerol 2019 (Box #2)", winery: "Château Lafleur", region: "Pomerol", country: "France", vintage: 2019, type: "red", grape_variety: "Merlot", rating: 4.5, ratings_count: 800, image_url: "", price: 200, purchase_date: "2024-12-01", drink_by: "2040", notes: "In box", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 1, zone: "storage-8", disposition: "", added_at: "2024-12-01T10:00:00Z" },
+      { id: "bx3", barcode: "", name: "Margaux 2018 (Box)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-12-05", drink_by: "2045", notes: "In 12-pack box", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 6, zone: "storage-8", disposition: "", added_at: "2024-12-05T10:00:00Z" },
+      { id: "bx4", barcode: "", name: "Margaux 2018 (Box #2)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-12-05", drink_by: "2045", notes: "In 12-pack box", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 7, zone: "storage-8", disposition: "", added_at: "2024-12-05T10:00:00Z" },
+      { id: "bx5", barcode: "", name: "Margaux 2018 (Box #3)", winery: "Château Margaux", region: "Margaux", country: "France", vintage: 2018, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.6, ratings_count: 980, image_url: "", price: 400, purchase_date: "2024-12-05", drink_by: "2045", notes: "In 12-pack box", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-2", row: null, col: null, depth: 8, zone: "storage-8", disposition: "", added_at: "2024-12-05T10:00:00Z" },
+      { id: "h1", barcode: "", name: "Opus One 2020 (Wall)", winery: "Opus One", region: "Napa Valley", country: "USA", vintage: 2020, type: "red", grape_variety: "Bordeaux Blend", rating: 4.5, ratings_count: 2100, image_url: "", price: 400, purchase_date: "2024-11-01", drink_by: "2040", notes: "Wall display", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-3", row: null, col: null, depth: 0, zone: "storage-9", disposition: "", added_at: "2024-11-01T10:00:00Z" },
+      { id: "h2", barcode: "", name: "Sassicaia 2020 (Wall)", winery: "Tenuta San Guido", region: "Bolgheri", country: "Italy", vintage: 2020, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.5, ratings_count: 3200, image_url: "", price: 300, purchase_date: "2024-11-05", drink_by: "2040", notes: "Wall display", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-3", row: null, col: null, depth: 1, zone: "storage-9", disposition: "", added_at: "2024-11-05T10:00:00Z" },
+      // "Capacity Test" cabinet below: a Bulk Bin already at its configured
+      // capacity, plus a Spare Bin with one bottle to drag/move/copy over —
+      // reproduces the "can overfill a full bin" class of bug (see history
+      // entry "Fix drag-and-drop into bulk bins/boxes bypassing capacity
+      // check") without needing to hand-populate a bin to capacity yourself.
+      { id: "cap-1", barcode: "", name: "Capacity Test Wine 1", winery: "Test Winery", region: "", country: "", vintage: 2022, type: "red", grape_variety: "", rating: null, ratings_count: null, image_url: "", price: 20, purchase_date: "", drink_by: "", notes: "", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-4", row: null, col: null, depth: 0, zone: "storage-0", disposition: "D", added_at: "2026-01-01T10:00:00Z" },
+      { id: "cap-2", barcode: "", name: "Capacity Test Wine 2", winery: "Test Winery", region: "", country: "", vintage: 2022, type: "white", grape_variety: "", rating: null, ratings_count: null, image_url: "", price: 20, purchase_date: "", drink_by: "", notes: "", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-4", row: null, col: null, depth: 1, zone: "storage-0", disposition: "H", added_at: "2026-01-01T10:00:00Z" },
+      { id: "cap-3", barcode: "", name: "Capacity Test Wine 3", winery: "Test Winery", region: "", country: "", vintage: 2022, type: "rosé", grape_variety: "", rating: null, ratings_count: null, image_url: "", price: 20, purchase_date: "", drink_by: "", notes: "", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-4", row: null, col: null, depth: 2, zone: "storage-0", disposition: "D", added_at: "2026-01-01T10:00:00Z" },
+      { id: "cap-4", barcode: "", name: "Capacity Test Wine 4 (drag me)", winery: "Test Winery", region: "", country: "", vintage: 2022, type: "sparkling", grape_variety: "", rating: null, ratings_count: null, image_url: "", price: 20, purchase_date: "", drink_by: "", notes: "", description: "", food_pairings: "", alcohol: "", cabinet_id: "cabinet-4", row: null, col: null, depth: 0, zone: "storage-1", disposition: "D", added_at: "2026-01-01T10:00:00Z" },
+    ];
+
+    const mockCabinets = [
+      { id: "cabinet-1", name: "Section 1", type: "grid", rows: 10, cols: 9, depth: 1, has_bottom_zone: false, bottom_zone_name: "", storage_rows: [{ row: 9, name: "Bulk Bin", type: "bulk", capacity: 20 }], order: 0 },
+      { id: "cabinet-2", name: "Section 2", type: "grid", rows: 9, cols: 10, depth: 2, has_bottom_zone: false, bottom_zone_name: "", storage_rows: [{ row: 8, name: "Bordeaux Case", type: "box", capacity: 18, boxes: [6, 12] }], order: 1 },
+      { id: "cabinet-3", name: "Section 3", type: "grid", rows: 10, cols: 9, depth: 1, has_bottom_zone: false, bottom_zone_name: "", storage_rows: [{ row: 9, name: "Wall Rack", type: "bulk", capacity: 6 }], order: 2 },
+      { id: "cabinet-4", name: "Capacity Test", type: "zone", rows: 2, cols: 1, depth: 1, has_bottom_zone: false, bottom_zone_name: "", storage_rows: [
+        { row: 0, name: "Full Bin", type: "bulk", capacity: 3 },
+        { row: 1, name: "Spare Bin", type: "bulk", capacity: 5 },
+      ], order: 3 },
+    ];
+
+    let mockIdSeq = 1;
+    let mockBackupKeep = 10;
+    const mockServerBackups = [
+      { filename: "wine_cellar_20260307_150000.json", timestamp: "2026-03-07T15:00:00Z", wines: 19, cabinets: 3, buy_list: 4, size: 12500 },
+      { filename: "wine_cellar_20260306_120000.json", timestamp: "2026-03-06T12:00:00Z", wines: 17, cabinets: 3, buy_list: 3, size: 11200 },
+      { filename: "wine_cellar_20260305_090000.json", timestamp: "2026-03-05T09:00:00Z", wines: 15, cabinets: 3, buy_list: 2, size: 9800 },
+    ];
+
+    const mockSettings = { dismissed_arrangements: [] };
+    const mockBuyList = [
+      { id: "bl-1", name: "Caymus Cabernet Sauvignon 2021", winery: "Caymus Vineyards", region: "Napa Valley", country: "USA", vintage: 2021, type: "red", grape_variety: "Cabernet Sauvignon", rating: 4.3, ratings_count: 7850, image_url: "https://images.vivino.com/thumbs/pC4wjq1BRtOFfWNi8IkFGA_375x500.jpg", price: null, retail_price: 90, notes: "", description: "Rich and full-bodied with ripe dark fruit and vanilla oak.", food_pairings: "Beef, Lamb", alcohol: "14.6%", disposition: "D", drink_window: "2024-2030", ai_ratings: { rating_ws: 92, rating_rp: 93 }, added_at: "2026-03-01T10:00:00Z" },
+      { id: "bl-2", name: "Tignanello 2020", winery: "Antinori", region: "Tuscany", country: "Italy", vintage: 2020, type: "red", grape_variety: "Sangiovese/Cabernet", rating: 4.5, ratings_count: 5200, image_url: "https://images.vivino.com/thumbs/xmN-caL0R42OILQL67PLIA_375x500.jpg", price: null, retail_price: 120, notes: "Saw at restaurant", description: "Super Tuscan icon. Dark cherry, spice, and leather.", food_pairings: "Beef, Pasta, Game", alcohol: "14.0%", disposition: "H", drink_window: "2025-2035", ai_ratings: { rating_ws: 95, rating_rp: 94, rating_jd: 96 }, added_at: "2026-03-02T10:00:00Z" },
+      { id: "bl-3", name: "Krug Grande Cuvée", winery: "Krug", region: "Champagne", country: "France", vintage: null, type: "sparkling", grape_variety: "Chardonnay/Pinot Noir/Pinot Meunier", rating: 4.6, ratings_count: 9100, image_url: "https://images.vivino.com/thumbs/pAUYc6kMTVakGjmSQb8VSQ_375x500.jpg", price: null, retail_price: 200, notes: "Anniversary gift idea", description: "The benchmark for prestige Champagne. Rich, toasty, complex.", food_pairings: "Shellfish, Appetizers", alcohol: "12.0%", disposition: "D", drink_window: "", ai_ratings: null, added_at: "2026-03-03T10:00:00Z" },
+      { id: "bl-4", name: "Penfolds Bin 389 2020", winery: "Penfolds", region: "South Australia", country: "Australia", vintage: 2020, type: "red", grape_variety: "Cabernet/Shiraz", rating: 4.2, ratings_count: 3400, image_url: "https://images.vivino.com/thumbs/Erl91FhwTMadO2v2NR1PzA_375x500.jpg", price: null, retail_price: 55, notes: "", description: "Baby Grange. Dark fruit, chocolate, and spice.", food_pairings: "Beef, BBQ, Game", alcohol: "14.5%", disposition: "D", drink_window: "2024-2032", ai_ratings: { rating_ws: 91 }, added_at: "2026-03-04T10:00:00Z" },
+    ];
+
+    const mockWineHistory = [
+      { id: "h-1", original_id: "old-1", name: "Penfolds Grange 2016", winery: "Penfolds", vintage: 2016, type: "red", region: "South Australia", country: "Australia", grape_variety: "Shiraz", rating: 4.7, price: 750, image_url: "https://images.vivino.com/thumbs/KVQJznT6T2u7ggCzLaFLvQ_375x500.jpg", added_at: "2023-06-01T10:00:00Z", removed_at: "2026-02-14T19:30:00Z", reason: "drank" },
+      { id: "h-2", original_id: "old-2", name: "Sassicaia 2019", winery: "Tenuta San Guido", vintage: 2019, type: "red", region: "Tuscany", country: "Italy", grape_variety: "Cabernet Sauvignon", rating: 4.6, price: 280, image_url: "", added_at: "2024-01-10T10:00:00Z", removed_at: "2026-01-20T20:00:00Z", reason: "gifted" },
+      { id: "h-3", original_id: "old-3", name: "Veuve Clicquot Yellow Label NV", winery: "Veuve Clicquot", vintage: null, type: "sparkling", region: "Champagne", country: "France", grape_variety: "Pinot Noir/Chardonnay", rating: 4.1, price: 55, image_url: "https://images.vivino.com/thumbs/GUOWATSjTXKDQiVnOVB-Bw_375x500.jpg", added_at: "2025-12-25T10:00:00Z", removed_at: "2026-01-01T00:05:00Z", reason: "drank" },
+    ];
+
+    const mockStats = {
+      total_bottles: mockWines.length,
+      total_capacity: 81 + 162 + 90 + 8, // s1: 9*9*1, s2: 9*9*2, s3: 10*9*1, s4: 3+5
+      available_slots: (81 + 162 + 90 + 8) - mockWines.length,
+      total_value: mockWines.reduce((sum, w) => sum + (w.retail_price || w.price || 0), 0),
+      total_cost: mockWines.reduce((sum, w) => sum + (w.price || 0), 0),
+      by_type: { red: 7, white: 4, "rosé": 1, sparkling: 1, dessert: 2 },
+      by_cabinet: { "cabinet-1": 8, "cabinet-2": 6, "cabinet-3": 2 },
+    };
+
+    // Mock hass object
+    // The card subscribes to wine_cellar_updated so that work the backend does
+    // on its own becomes visible without the user prodding it. Mirrored here so
+    // that path is exercisable in the preview.
+    const mockEventListeners = new Set();
+    const fireWineCellarUpdated = () => {
+      for (const cb of mockEventListeners) cb({ event_type: "wine_cellar_updated" });
+    };
+    // Exposed so the event path can be driven from the console.
+    window.fireWineCellarUpdated = fireWineCellarUpdated;
+
+    const mockHass = {
+      connection: {
+        subscribeEvents: async (cb, eventType) => {
+          if (eventType !== "wine_cellar_updated") return () => {};
+          mockEventListeners.add(cb);
+          return () => mockEventListeners.delete(cb);
+        },
+      },
+      callWS: async (msg) => {
+        switch (msg.type) {
+          case "wine_cellar/get_wines":
+            return { wines: mockWines };
+          case "wine_cellar/get_cabinets":
+            return { cabinets: mockCabinets };
+          case "wine_cellar/get_stats":
+            return mockStats;
+          case "wine_cellar/get_capabilities":
+            return { has_gemini: true, dismissed_arrangements: mockSettings.dismissed_arrangements || [] };
+          case "wine_cellar/lookup_barcode":
+            return { result: { name: "Test Wine", winery: "Test Winery", region: "Test Region", country: "France", vintage: 2020, type: "red", grape_variety: "Merlot", rating: 4.0, ratings_count: 500, image_url: "https://images.vivino.com/thumbs/ApnxEJsiSaCuFadP5WMFKQ_375x500.jpg", price: 30, description: "A rich, full-bodied red.", food_pairings: "Beef, Pasta", alcohol: "13.5%", source: "mock" }, cached: false };
+          case "wine_cellar/search_wine":
+            return { results: [{ name: "Search Result Wine", winery: "Found Winery", region: "Found Region", country: "Italy", vintage: 2021, type: "red", grape_variety: "Sangiovese", rating: 3.8, ratings_count: 1200, image_url: "https://images.vivino.com/thumbs/I64BJ-p-T2awMGz0X-nGwQ_375x500.jpg", price: 25, description: "Fresh and fruity with cherry notes.", food_pairings: "Pasta, Pizza, Poultry", alcohol: "13.0%", source: "mock" }] };
+          case "wine_cellar/add_cabinet":
+            const newCab = { ...msg.cabinet, id: "cabinet-" + Date.now() };
+            mockCabinets.push(newCab);
+            return { cabinet: newCab };
+          case "wine_cellar/update_cabinet":
+            const cabToUpdate = mockCabinets.find(c => c.id === msg.cabinet_id);
+            if (cabToUpdate && msg.updates) Object.assign(cabToUpdate, msg.updates);
+            return { cabinet: cabToUpdate };
+          case "wine_cellar/remove_cabinet":
+            const cabIdx = mockCabinets.findIndex(c => c.id === msg.cabinet_id);
+            if (cabIdx >= 0) mockCabinets.splice(cabIdx, 1);
+            return { success: true };
+          case "wine_cellar/add_wine":
+            mockWines.push({ ...msg.wine, id: "new-" + (mockIdSeq++), added_at: new Date().toISOString() });
+            return { wine: mockWines[mockWines.length - 1] };
+          case "wine_cellar/remove_wine":
+            const idx = mockWines.findIndex(w => w.id === msg.wine_id);
+            if (idx >= 0) {
+              const removed = mockWines[idx];
+              mockWineHistory.unshift({
+                id: "h-" + Date.now(), original_id: removed.id,
+                name: removed.name, winery: removed.winery, vintage: removed.vintage,
+                type: removed.type, region: removed.region || "", country: removed.country || "",
+                grape_variety: removed.grape_variety || "", rating: removed.rating,
+                price: removed.price, image_url: removed.image_url || "",
+                added_at: removed.added_at || "", removed_at: new Date().toISOString(),
+                reason: msg.reason || "other",
+              });
+              mockWines.splice(idx, 1);
+            }
+            return { success: true };
+          case "wine_cellar/get_wine_history":
+            return { history: mockWineHistory };
+          case "wine_cellar/clear_wine_history":
+            mockWineHistory.length = 0;
+            return { success: true };
+          case "wine_cellar/restore_wine":
+            const hIdx = mockWineHistory.findIndex(h => h.id === msg.history_id);
+            if (hIdx >= 0) {
+              const h = mockWineHistory[hIdx];
+              const restored = {
+                barcode: "", name: h.name, winery: h.winery, region: h.region || "", country: h.country || "",
+                vintage: h.vintage, type: h.type, grape_variety: h.grape_variety || "", rating: h.rating,
+                ratings_count: null, image_url: h.image_url || "", back_image_url: "", price: h.price,
+                retail_price: null, retail_price_currency: null, purchase_date: "", drink_by: "", notes: "",
+                description: "", food_pairings: "", alcohol: "", cabinet_id: "", row: null, col: null, depth: 0,
+                zone: "", user_rating: null, tasting_notes: null, disposition: "", drink_window: "",
+                ai_ratings: null, vivino_updated_at: null, ai_updated_at: null, vivino_id: null,
+                id: "restored-" + Date.now(), added_at: new Date().toISOString(),
+              };
+              mockWines.push(restored);
+              mockWineHistory.splice(hIdx, 1);
+              return { wine: restored };
+            }
+            return { wine: null };
+          case "wine_cellar/update_wine":
+            const wine = mockWines.find(w => w.id === msg.wine_id);
+            if (wine && msg.updates) Object.assign(wine, msg.updates);
+            return { wine };
+          case "wine_cellar/analyze_wines":
+            return { updated: mockWines.length, total: mockWines.length };
+          case "wine_cellar/refresh_wine":
+            const rw = mockWines.find(w => w.id === msg.wine_id);
+            if (rw) {
+              rw.description = rw.description || "Rich and complex with great depth.";
+              rw.food_pairings = rw.food_pairings || "Beef, Lamb, Pasta";
+              rw.alcohol = rw.alcohol || "14.0%";
+              rw.ratings_count = rw.ratings_count || 2500;
+            }
+            return { wine: rw, updated_fields: ["description", "food_pairings", "alcohol", "ratings_count"] };
+          case "wine_cellar/analyze_single_wine":
+            const aw = mockWines.find(w => w.id === msg.wine_id);
+            if (aw) {
+              aw.disposition = aw.disposition || "D";
+              aw.drink_by = aw.drink_by || "2030";
+              aw.drink_window = "2025-2035";
+              aw.ai_ratings = { rating_ws: 94, rating_rp: 96, rating_jd: 95, rating_ag: 93 };
+              aw.description = aw.description || "Complex and elegant with refined tannins.";
+            }
+            return { wine: aw, analysis: {} };
+          case "wine_cellar/get_capabilities":
+            return { has_gemini: true, dismissed_arrangements: mockSettings.dismissed_arrangements || [] };
+          case "wine_cellar/get_buy_list":
+            return { buy_list: mockBuyList };
+          case "wine_cellar/add_to_buy_list":
+            const newBLItem = { ...msg.wine, id: "bl-" + Date.now(), added_at: new Date().toISOString() };
+            mockBuyList.push(newBLItem);
+            return { item: newBLItem };
+          case "wine_cellar/update_buy_list_item":
+            const blUpdate = mockBuyList.find(i => i.id === msg.item_id);
+            if (blUpdate && msg.updates) Object.assign(blUpdate, msg.updates);
+            return { item: blUpdate };
+          case "wine_cellar/remove_from_buy_list":
+            const blIdx = mockBuyList.findIndex(i => i.id === msg.item_id);
+            if (blIdx >= 0) mockBuyList.splice(blIdx, 1);
+            return { success: true };
+          case "wine_cellar/move_to_cellar":
+            const blItem = mockBuyList.find(i => i.id === msg.item_id);
+            if (blItem) {
+              const cellarWine = { ...blItem, ...msg, id: "new-" + Date.now(), added_at: new Date().toISOString() };
+              mockWines.push(cellarWine);
+              const blRemIdx = mockBuyList.findIndex(i => i.id === msg.item_id);
+              if (blRemIdx >= 0) mockBuyList.splice(blRemIdx, 1);
+              return { wine: cellarWine };
+            }
+            return { wine: null };
+          case "wine_cellar/move_wine":
+            const mw = mockWines.find(w => w.id === msg.wine_id);
+            if (mw) {
+              mw.cabinet_id = msg.cabinet_id;
+              mw.row = msg.row;
+              mw.col = msg.col;
+              mw.zone = msg.zone || "";
+              mw.depth = msg.depth || 0;
+            }
+            return { wine: mw };
+          case "wine_cellar/extract_wine_list":
+            return {
+              restaurant_name: "Mock Restaurant",
+              currency: "USD",
+              wines: [
+                { name: "Caymus Cabernet Sauvignon 2019", winery: "Caymus Vineyards", region: "Napa Valley", country: "USA", vintage: 2019, type: "red", grape_variety: "Cabernet Sauvignon", price: 85 },
+                { name: "Sancerre Les Baronnes 2022", winery: "Henri Bourgeois", region: "Loire Valley", country: "France", vintage: 2022, type: "white", grape_variety: "Sauvignon Blanc", price: 32 },
+                { name: "Barolo Monfortino 2016", winery: "Giacomo Conterno", region: "Piedmont", country: "Italy", vintage: 2016, type: "red", grape_variety: "Nebbiolo", price: 450 },
+              ],
+            };
+          case "wine_cellar/update_settings":
+            if (msg.updates && msg.updates.server_backup_keep !== undefined) {
+              mockBackupKeep = msg.updates.server_backup_keep;
+            }
+            if (msg.updates && msg.updates.dismissed_arrangements !== undefined) {
+              mockSettings.dismissed_arrangements = msg.updates.dismissed_arrangements;
+            }
+            return { settings: msg.updates || {} };
+          case "wine_cellar/server_backup_save":
+            return { success: true, filename: "wine_cellar_" + new Date().toISOString().replace(/[:.]/g, "").slice(0, 15) + ".json", wines: mockWines.length, cabinets: mockCabinets.length, buy_list: mockBuyList.length, timestamp: new Date().toISOString() };
+          case "wine_cellar/server_backup_list":
+            return { backups: mockServerBackups, keep: mockBackupKeep, keep_choices: [0, 5, 10, 20, 50] };
+          case "wine_cellar/server_backup_delete": {
+            const bIdx = mockServerBackups.findIndex((b) => b.filename === msg.filename);
+            if (bIdx < 0) return { error: "Backup not found: " + msg.filename };
+            mockServerBackups.splice(bIdx, 1);
+            return { success: true, filename: msg.filename };
+          }
+          case "wine_cellar/batch_refresh_vivino": {
+            const vIds = msg.wine_ids || mockWines.map((w) => w.id);
+            let vN = 0, vSame = 0;
+            for (const w of mockWines) {
+              if (!vIds.includes(w.id)) continue;
+              // Every third wine is "not in Vivino's catalogue": checked, nothing new.
+              const known = (mockWines.indexOf(w) % 3) !== 0;
+              const now = new Date().toISOString();
+              if (known) {
+                if (!w.food_pairings) w.food_pairings = "Beef, Pasta";
+                if (!w.description) w.description = "Mock Vivino description.";
+                if (!w.rating) w.rating = 4.0;
+                w.vivino_updated_at = now;
+                vN++;
+              } else {
+                vSame++;
+              }
+              // The check is recorded either way — that is the whole point.
+              w.vivino_checked_at = now;
+            }
+            return { updated: vN, unchanged: vSame, total: vIds.length, errors: 0 };
+          }
+          case "wine_cellar/batch_analyze_wines": {
+            const aIds = msg.wine_ids || mockWines.map((w) => w.id);
+            let aN = 0;
+            for (const w of mockWines) {
+              if (!aIds.includes(w.id)) continue;
+              const aiNow = new Date().toISOString();
+              if (!w.disposition) w.disposition = "D";
+              if (!w.drink_window) w.drink_window = "2026-2030";
+              if (!w.ai_ratings) w.ai_ratings = { rating_ws: 92 };
+              w.ai_updated_at = aiNow;
+              w.ai_checked_at = aiNow;
+              aN++;
+            }
+            return { updated: aN, unchanged: 0, total: aIds.length, errors: 1 };
+          }
+          case "wine_cellar/reorder_zone": {
+            const inZone = mockWines.filter(
+              (w) => w.cabinet_id === msg.cabinet_id && (w.zone || "") === msg.zone
+            );
+            const byId = Object.fromEntries(inZone.map((w) => [w.id, w]));
+            const listed = (msg.wine_ids || []).map((id) => byId[id]).filter(Boolean);
+            const listedIds = new Set(listed.map((w) => w.id));
+            const rest = inZone
+              .filter((w) => !listedIds.has(w.id))
+              .sort((a, b) => (a.depth || 0) - (b.depth || 0));
+            [...listed, ...rest].forEach((w, i) => { w.depth = i; });
+            return { reordered: listed.length + rest.length };
+          }
+          case "wine_cellar/get_storage_info": {
+            const bytes = (v) => new TextEncoder().encode(JSON.stringify(v)).length;
+            return {
+              total_bytes: bytes({ wines: mockWines, cabinets: mockCabinets, buy_list: mockBuyList, wine_history: mockWineHistory }),
+              wines_bytes: bytes(mockWines),
+              wines_count: mockWines.length,
+              history_bytes: bytes(mockWineHistory),
+              history_count: mockWineHistory.length,
+              barcode_cache_bytes: 0,
+              barcode_cache_count: 0,
+            };
+          }
+          case "wine_cellar/server_backup_restore":
+            return { success: true, filename: msg.filename, wines: mockWines.length, cabinets: mockCabinets.length, buy_list: mockBuyList.length, timestamp: new Date().toISOString() };
+          case "wine_cellar/backup_data":
+            return { wines: mockWines, cabinets: mockCabinets, buy_list: mockBuyList };
+          case "wine_cellar/vivino_enrich":
+            return { rating: 4.2, ratings_count: 3500, price: msg.price || 50, image_url: "https://images.vivino.com/thumbs/ApnxEJsiSaCuFadP5WMFKQ_375x500.jpg" };
+          case "wine_cellar/ai_enrich_wine":
+            return { description: "A complex and elegant wine with great structure.", disposition: "H", drink_window: "2025-2035", estimated_price: 75, ai_ratings: { rating_ws: 93, rating_rp: 94, rating_jd: 92, rating_ag: 91 } };
+          default:
+            return {};
+        }
+      },
+      callService: async () => {},
+    };
+
+    // Wait for card to load then inject hass
+    window.addEventListener("DOMContentLoaded", () => {
+      const card = document.querySelector("wine-cellar-card");
+      if (card) {
+        card.setConfig({ type: "custom:wine-cellar-card", title: "Cork Dork" });
+        card.hass = mockHass;
+      }
+    });
+  </script>
+  <script type="module" src="./wine-cellar-card.js"></script>
+</body>
+</html>

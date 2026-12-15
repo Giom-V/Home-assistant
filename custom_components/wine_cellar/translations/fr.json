@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ma Cave à Vin",
+        "description": "Configurez Ma Cave à Vin. Cela crée votre inventaire avec des zones de stockage personnalisables.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ma Cave à Vin est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options — Ma Cave à Vin",
+        "description": "Configurez votre clé API Google Gemini (avec Google Search Grounding actif) et votre connexion Vivino.",
+        "data": {
+          "default_wine_type": "Type de vin par défaut",
+          "gemini_api_key": "Clé API Google Gemini",
+          "gemini_model": "Modèle Gemini",
+          "vivino_cellar_url": "URL de la cave Vivino",
+          "vivino_session_cookie": "Cookie de session Vivino (_ruby-web_session)",
+          "vivino_mode": "Mode de synchronisation Vivino",
+          "vivino_auto_sync": "Synchroniser automatiquement la cave Vivino deux fois par jour"
+        },
+        "data_description": {
+          "gemini_model": "Ex. : gemini-2.5-flash (Google Search Grounding actif pour les prix et millésimes réels)",
+          "vivino_cellar_url": "Ouvrez votre cave sur vivino.com et copiez l'URL complète (se termine par /cellars/XXXXXXX).",
+          "vivino_mode": "Import : miroir lecture seule depuis Vivino. Synchronize : synchronisation bidirectionnelle (les bouteilles ajoutées ou bues dans Home Assistant sont renvoyées vers Vivino)."
+        }
+      }
+    },
+    "error": {
+      "vivino_invalid_auth": "Vivino a rejeté le cookie de session (expiré ou invalide). Copiez un cookie frais depuis votre navigateur.",
+      "vivino_cannot_connect": "Impossible de joindre Vivino — vérifiez votre connexion réseau.",
+      "vivino_incomplete": "Renseignez à la fois l'URL de la cave et le cookie de session, ou laissez les deux vides pour désactiver."
+    }
+  },
+  "selector": {
+    "vivino_mode": {
+      "options": {
+        "import": "Import (lecture seule — n'écrit jamais sur Vivino)",
+        "sync": "Synchronisation (bidirectionnelle — renvoie vos changements vers Vivino)"
+      }
+    }
+  }
+}

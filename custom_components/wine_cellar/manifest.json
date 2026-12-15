@@ -1,0 +1,20 @@
+{
+  "domain": "wine_cellar",
+  "name": "Ma Cave à Vin",
+  "codeowners": [
+    "@Giom-V",
+    "@giom-hermes-agent"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "lovelace",
+    "persistent_notification",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/giom-hermes-agent/ha-wine-cellar",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/giom-hermes-agent/ha-wine-cellar/issues",
+  "requirements": [],
+  "version": "2.16.1"
+}

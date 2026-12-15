@@ -1,0 +1,103 @@
+{
+  "title": "Govee Native",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Govee Native — Android account",
+        "description": "Provide the Govee Home email/password to use the private Android app API. Developer API key is optional for full capability controls. An email code may be required.",
+        "data": {
+          "email": "Govee Home account email",
+          "password": "Govee account password",
+          "api_key": "Optional Govee Developer API key"
+        }
+      },
+      "verify": {
+        "title": "Verify Govee Home account",
+        "description": "Enter the verification code Govee emailed to your account. Codes expire after roughly 15 minutes.",
+        "data": {
+          "code": "Email verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect Govee Home account",
+        "data": {
+          "password": "Govee account password",
+          "api_key": "Developer API key (optional)"
+        }
+      },
+      "reauth_verify": {
+        "title": "Verify account again",
+        "data": {
+          "code": "Email verification code"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Enter email and password together, or provide a Developer API key",
+      "invalid_auth": "Govee account login failed",
+      "invalid_key": "Developer API key rejected",
+      "invalid_code": "The verification code was rejected",
+      "cannot_send_code": "Could not send the Govee verification email",
+      "cannot_connect": "Could not connect to Govee"
+    },
+    "abort": {
+      "already_configured": "This Govee account is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Govee Native options",
+        "data": {
+          "poll_seconds": "Cloud polling interval (seconds)",
+          "app_mqtt": "Use private AWS IoT MQTT (Govee app account)",
+          "app_catalogs": "Read Android app catalogs",
+          "lan_control": "Enable local LAN control",
+          "mqtt_events": "Enable official Developer API events",
+          "private_mutations": "Allow advanced private-app write methods (experimental)",
+          "bluetooth_control": "Enable direct Bluetooth control (H6199 / H1270)",
+          "prefer_bluetooth": "Prefer Bluetooth before LAN and cloud",
+          "configure_bluetooth": "Set a Bluetooth address for a supported light",
+          "h6199_profile": "H6199 firmware protocol profile",
+          "daily_request_budget": "Developer API read budget per day (control keeps a reserve)",
+          "configure_segments": "Configure segment controls for devices",
+          "configure_temperature": "Configure OpenAPI temperature units by device",
+          "h60a1_openapi_color_devices": "Use Developer API for cloud color on these H60A1 lights"
+        }
+      },
+      "bluetooth": {
+        "title": "Bluetooth address",
+        "description": "Select a supported light and enter its six-byte Bluetooth MAC address from Govee device information or Home Assistant Bluetooth discovery.",
+        "data": {
+          "device_id": "Light",
+          "address": "Bluetooth MAC address (AA:BB:CC:DD:EE:FF)"
+        }
+      },
+      "segments": {
+        "title": "Segment controls",
+        "description": "Choose devices and how their segment lights appear. Colours are remembered across restarts. Brightness is offered only when independently supported.",
+        "data": {
+          "device_ids": "Devices",
+          "mode": "Segment controls"
+        }
+      },
+      "temperature": {
+        "title": "OpenAPI temperature units",
+        "description": "Select devices that report temperatures through OpenAPI. Automatic uses reported units, the app preference and known model defaults. Choose Celsius or Fahrenheit to specify the OpenAPI input unit.",
+        "data": {
+          "device_ids": "Temperature devices",
+          "unit": "OpenAPI input unit"
+        }
+      }
+    },
+    "error": {
+      "invalid_bluetooth_address": "Select a supported light and enter its six-byte Bluetooth MAC address.",
+      "invalid_segment_selection": "Select discovered devices and a segment display mode.",
+      "invalid_temperature_selection": "Select discovered temperature devices and a valid input unit."
+    },
+    "abort": {
+      "no_bluetooth_devices": "No supported H6199 or H1270 light was discovered.",
+      "no_segment_devices": "No devices advertise addressable RGBIC segments."
+    }
+  }
+}
