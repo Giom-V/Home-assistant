@@ -93,7 +93,7 @@ recorder:
       - binary_sensor.tv_is_in_use
       - sensor.swap_free
       - sensor.swap_use
-      - device_tracker.ecran_domotique_rdc
+      - device_tracker.unifi_ecran_domotique_rdc
       - sensor.conso_pac_energy_weekly
       - sensor.conso_pac_energy_monthly
       - sensor.date_time_utc
