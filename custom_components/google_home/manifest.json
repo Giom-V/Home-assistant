@@ -6,6 +6,10 @@
     "http",
     "zeroconf"
   ],
+  "categories": [
+    "ai_voice.voice_assistants",
+    "media_entertainment.speakers_audio"
+  ],
   "codeowners": [
     "@leikoilja",
     "@DurgNomis-drol",
@@ -21,10 +25,12 @@
     "glocaltokens"
   ],
   "requirements": [
-    "glocaltokens==1.2.0"
+    "bluetooth-data-tools>=1.29.24",
+    "ghome-local-api==0.1.0",
+    "glocaltokens==2.1.1"
   ],
   "single_config_entry": true,
-  "version": "1.16.0",
+  "version": "1.18.0",
   "zeroconf": [
     "_googlecast._tcp.local."
   ]

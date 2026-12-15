@@ -2,7 +2,7 @@ from dataclasses import replace
 import logging
 from typing import cast
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_DEVICE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry
@@ -60,6 +60,7 @@ def get_related_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
     Devices are related when they were split off from the same legacy composite device, or when they
     share any identifier or connection. Both happen when a single physical device is provided by more
     than one config entry.
+    Channel and scanner entries also include their physical discovery source.
     `device_id` may be the ID of a registered device, or of a legacy composite device.
     """
     device_reg = device_registry.async_get(hass)
@@ -82,7 +83,71 @@ def get_related_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
             for linked_device in get_devices(identifiers=device.identifiers, connections=device.connections)
         )
 
+    for related_id in related.copy():
+        related_device = device_reg.async_get(related_id)
+        if isinstance(related_device, DeviceEntry):
+            related.add(resolve_device_discovery_source(hass, related_device).id)
+
     return related
+
+
+def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry:
+    """Resolve channel and scanner representations to the physical device used for discovery."""
+    visited = {device.id}
+    while (parent := _get_device_discovery_parent(hass, device)) is not None:
+        if parent.id in visited:
+            break
+        visited.add(parent.id)
+        device = parent
+    return device
+
+
+def _get_device_discovery_parent(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry | None:
+    """Follow explicit scanner ownership or Shelly's channel identifier convention."""
+    for entry_id in get_config_entry_ids(device):
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is None:
+            continue
+
+        if (
+            entry.domain == "bluetooth"
+            and entry.source == SOURCE_INTEGRATION_DISCOVERY
+            and (source_device := _get_bluetooth_source_device(hass, entry)) is not None
+        ):
+            return source_device
+
+        if entry.domain == "shelly" and (parent := _get_shelly_channel_parent(hass, device, entry_id)) is not None:
+            return parent
+
+    return None
+
+
+def _get_shelly_channel_parent(hass: HomeAssistant, device: DeviceEntry, entry_id: str) -> DeviceEntry | None:
+    if not device.via_device_id:
+        return None
+    parent = device_registry.async_get(hass).async_get(device.via_device_id)
+    if not isinstance(parent, DeviceEntry) or entry_id not in get_config_entry_ids(parent):
+        return None
+
+    prefixes = tuple(f"{identifier}-" for domain, identifier in parent.identifiers if domain == "shelly")
+    for domain, identifier in device.identifiers:
+        if domain == "shelly" and identifier.startswith(prefixes):
+            return parent
+    return None
+
+
+def _get_bluetooth_source_device(hass: HomeAssistant, entry: ConfigEntry) -> DeviceEntry | None:
+    source_device_id = entry.data.get("source_device_id")
+    if not source_device_id:
+        return None
+    device_reg = device_registry.async_get(hass)
+    source_device = device_reg.async_get(source_device_id)
+    if source_device is None or entry.data.get("source_config_entry_id") not in get_config_entry_ids(source_device):
+        return None
+    # A remote scanner can belong to a structural child device in newer HA versions.
+    if parent_id := getattr(source_device, "parent_device_id", None):
+        source_device = device_reg.async_get(parent_id)
+    return source_device if isinstance(source_device, DeviceEntry) else None
 
 
 def _get_composite_split_devices(

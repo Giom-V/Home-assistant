@@ -1,34 +1,20 @@
 """Sensor platform for nodered."""
 
 from datetime import time
-import logging
 from typing import Any
 
 from dateutil import parser
+import voluptuous as vol
 
 from homeassistant.components.time import TimeEntity
-from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.components.websocket_api.messages import event_message
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ICON, CONF_ID, CONF_TYPE
+from homeassistant.const import CONF_ICON, CONF_STATE, CONF_TYPE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import (
-    CONF_CONFIG,
-    CONF_TIME,
-    EVENT_VALUE_CHANGE,
-    NODERED_DISCOVERY_NEW,
-    TIME_ICON,
-)
-from .entity import NodeRedEntity
-
-_LOGGER = logging.getLogger(__name__)
-
-
-CONF_STATE = "state"
-CONF_VALUE = "value"
+from .const import CONF_CONFIG, CONF_TIME, CONF_VALUE, EVENT_VALUE_CHANGE, TIME_ICON
+from .entity import NodeRedEntity, async_setup_discovery
 
 
 async def async_setup_entry(
@@ -38,28 +24,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up the time platform."""
 
-    async def async_discover(
-        config: dict[str, Any], connection: ActiveConnection
-    ) -> None:
-        await _async_setup_entity(hass, config, async_add_entities, connection)
-
-    config_entry.async_on_unload(
-        async_dispatcher_connect(
-            hass,
-            NODERED_DISCOVERY_NEW.format(CONF_TIME),
-            async_discover,
-        )
-    )
-
-
-async def _async_setup_entity(
-    hass: HomeAssistant,
-    config: dict[str, Any],
-    async_add_entities: AddEntitiesCallback,
-    connection: ActiveConnection,
-) -> None:
-    """Set up the Node-RED time."""
-    async_add_entities([NodeRedTime(hass, config, connection)])
+    async_setup_discovery(hass, config_entry, NodeRedTime, async_add_entities)
 
 
 def _convert_string_to_time(value: str | None) -> None | time:
@@ -68,9 +33,8 @@ def _convert_string_to_time(value: str | None) -> None | time:
         return None
     try:
         return parser.parse(value).time()
-    except ValueError:
-        _LOGGER.exception("Unable to parse time: %s", value)
-        return None
+    except (ValueError, TypeError, OverflowError) as err:
+        raise vol.Invalid(f"'{value}' is not a valid time", path=[CONF_STATE]) from err
 
 
 class NodeRedTime(NodeRedEntity, TimeEntity):
@@ -79,17 +43,10 @@ class NodeRedTime(NodeRedEntity, TimeEntity):
     _attr_native_value = None
     _bidirectional = True
     component = CONF_TIME
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        config: dict[str, Any],
-        connection: ActiveConnection,
-    ) -> None:
-        """Initialize the time."""
-        super().__init__(hass, config)
-        self._message_id = config[CONF_ID]
-        self._connection = connection
+    update_attrs = (
+        *NodeRedEntity.update_attrs,
+        "_attr_native_value",
+    )
 
     async def async_set_value(self, value: time) -> None:
         """Set new value."""

@@ -37,7 +37,7 @@
         entity_id:
           - switch.guirlande_switch
           - switch.guirlande_terrasse
-          - switch.guirlande_escalier_ext_power_switch
+          - light.guirlande_escalier_ext
   mode: single
 - id: "1701885292744"
   alias: "Turn off Guirlande "
@@ -54,7 +54,7 @@
         entity_id:
           - switch.guirlande_switch
           - switch.guirlande_terrasse
-          - switch.guirlande_escalier_ext_power_switch
+          - light.guirlande_escalier_ext
           - light.lampe_exterieure_2
           - light.lampe_exterieure_3
   mode: single
@@ -74,5 +74,5 @@
           - group.outsidelamps
           - switch.guirlande_switch
           - switch.guirlande_terrasse
-          - switch.guirlande_escalier_ext_power_switch
+          - light.guirlande_escalier_ext
   mode: single

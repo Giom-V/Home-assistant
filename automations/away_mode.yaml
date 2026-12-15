@@ -561,7 +561,7 @@
       for: "00:01:00"
       id: "guillaume_proximity"
     - platform: state
-      entity_id: device_tracker.giom_pixel_9_pro_xl
+      entity_id: device_tracker.unifi_giom_pixel_9_pro_xl
       to: "home"
       id: "guillaume_wifi"
 
@@ -572,7 +572,7 @@
       for: "00:01:00"
       id: "claire_proximity"
     - platform: state
-      entity_id: device_tracker.claire_pixel_8_pro
+      entity_id: device_tracker.unifi_claire_pixel_8_pro
       to: "home"
       id: "claire_wifi"
 

@@ -1,15 +1,15 @@
-var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototype.html,ze=I.prototype.css,B=class extends I{static get properties(){return{config:{},hass:{},header_title:{type:String},no_data_message:{type:String}}}getCardHeader(){let e=this.hass.states[this.config.entity].attributes;if(e){let t=typeof e.prenom=="string"&&e.prenom.length>0?e.prenom:e.nom_complet;return C`<div class="ed-card-header">
-        ${this.header_title} ${t}
-      </div>`}return C`<div class="ed-card-no-data">
+var Z=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),H=Z.prototype.html,Ze=Z.prototype.css,X=class extends Z{static get properties(){return{config:{},hass:{},header_title:{type:String},no_data_message:{type:String}}}getCardHeader(){let t=this.hass.states[this.config.entity].attributes;if(t){let e=typeof t.prenom=="string"&&t.prenom.length>0?t.prenom:t.nom_complet;return H`<div class="ed-card-header">
+        ${this.header_title} ${e}
+      </div>`}return H`<div class="ed-card-no-data">
       Veuillez choisir une autre entité
-    </div>`}noDataMessage(){return C`<div class="ed-card-no-data">${this.no_data_message}</div>`}render(){return!this.config||!this.hass?C`<div class="ed-card-no-data">
+    </div>`}noDataMessage(){return H`<div class="ed-card-no-data">${this.no_data_message}</div>`}render(){return!this.config||!this.hass?H`<div class="ed-card-no-data">
         Veuillez configurer la carte
-      </div>`:this.hass.states[this.config.entity]?(this.initCard(),C` <ha-card id="${this.config.entity}-card">
+      </div>`:this.hass.states[this.config.entity]?(this.initCard(),H` <ha-card id="${this.config.entity}-card">
         ${this.config.display_header?this.getCardHeader():""}
         ${this.getCardContent()}
-      </ha-card>`):C`<div class="ed-card-no-data">
+      </ha-card>`):H`<div class="ed-card-no-data">
       Veuillez choisir une autre entité
-    </div>`}setConfig(e){if(!e.entity)throw new Error("Vous devez d\xE9finir une entit\xE9");this.config={...this.getDefaultConfig(),...e}}getItems(){let e=[],t=this.hass.states[this.config.entity];return t&&t.attributes[this.items_attribute_key]&&e.push(...t.attributes[this.items_attribute_key]),e}static get styles(){return ze`
+    </div>`}setConfig(t){if(!t.entity)throw new Error("Vous devez d\xE9finir une entit\xE9");this.config={...this.getDefaultConfig(),...t}}getItems(){let t=[],e=this.hass.states[this.config.entity];return e&&e.attributes[this.items_attribute_key]&&t.push(...e.attributes[this.items_attribute_key]),t}static get styles(){return Ze`
       .ed-card-header {
         text-align: center;
       }
@@ -24,78 +24,94 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
         text-align: center;
         font-style: italic;
       }
-    `}},_=B;var me=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),m=me.prototype.html,Be=me.prototype.css;Date.prototype.getWeekNumber=function(){var o=new Date(+this);return o.setHours(0,0,0,0),o.setDate(o.getDate()+4-(o.getDay()||7)),Math.ceil(((o-new Date(o.getFullYear(),0,1))/864e5+1)/7)};function Ie(o,e){return o.getFullYear()===e.getFullYear()&&o.getMonth()===e.getMonth()&&o.getDate()===e.getDate()}var V=class extends _{constructor(){super(...arguments);this.lunchBreakRendered=!1}initCard(){}getBreakRow(t,i){return m` <tr class="lunch-break ${i?"lesson-ended":""}">
+    `}},w=X;var Ee=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),y=Ee.prototype.html,Je=Ee.prototype.css;Date.prototype.getWeekNumber=function(){var r=new Date(+this);return r.setHours(0,0,0,0),r.setDate(r.getDate()+4-(r.getDay()||7)),Math.ceil(((r-new Date(r.getFullYear(),0,1))/864e5+1)/7)};function Qe(r,t){return r.getFullYear()===t.getFullYear()&&r.getMonth()===t.getMonth()&&r.getDate()===t.getDate()}var J=class extends w{constructor(){super(...arguments);this.lunchBreakRendered=!1}initCard(){}getEndedLessonsMode(){let e=this.config.ended_lessons;return e==="hide"||e==="hidden"||e==="cache"||e==="cach\xE9"?"hide":e==="dim"?"dim":e==="none"||e==="normal"?"none":this.config.hide_ended_lessons||this.config.hide_past_lessons?"hide":this.config.dim_ended_lessons===!1?"none":"dim"}getBreakRow(e,i){return y` <tr class="lunch-break ${i?"lesson-ended":""}">
       <td></td>
       <td><span></span></td>
       <td colspan="2">
-        <span class="lesson-name">${t}</span>
+        <span class="lesson-name">${e}</span>
       </td>
-    </tr>`}getTimetableRow(t){let i=new Date().getTime(),a=Date.parse(t.start_at),s=Date.parse(t.end_at),n=m``;this.config.display_lunch_break&&t.is_afternoon&&!this.lunchBreakRendered&&(n=this.getBreakRow("Repas",this.config.dim_ended_lessons&&a<i),this.lunchBreakRendered=!0);let r=m`
+    </tr>`}getTimetableRow(e){let i=new Date().getTime(),s=Date.parse(e.start_at),a=Date.parse(e.end_at),o=this.getEndedLessonsMode(),n=o==="hide",l=o==="dim",p=y``;if(this.config.display_lunch_break&&e.is_afternoon&&!this.lunchBreakRendered){let d=s<i;n&&d||(p=this.getBreakRow("Repas",l&&d)),this.lunchBreakRendered=!0}let c=y`
       <tr
-        class="${t.is_annule?"lesson-canceled":t.is_modifie?"lesson-modified":""} ${this.config.dim_ended_lessons&&s<i?"lesson-ended":""}"
+        class="${e.is_annule?"lesson-canceled":e.is_modifie?"lesson-modified":""} ${l&&a<i?"lesson-ended":""}"
       >
         <td>
-          ${t.start_time}<br />
-          ${t.end_time}
+          ${e.start_time}<br />
+          ${e.end_time}
         </td>
         <td>
-          <span style="background-color:${t.background_color}"></span>
+          <span style="background-color:${e.background_color}"></span>
         </td>
         <td>
           <span class="lesson-name">
-            ${t.lesson}${t.remplace?m`<span class="lesson-replaced"> (remplace ${t.remplace})</span>`:""}
-            ${t.is_modifie?m`<span class="lesson-modified-dot"></span>`:""}
+            ${e.lesson}${e.remplace?y`<span class="lesson-replaced"> (remplace ${e.remplace})</span>`:""}
+            ${e.is_modifie?y`<span class="lesson-modified-dot"></span>`:""}
           </span>
-          ${this.config.display_classroom?m`<span class="lesson-classroom">
-                ${t.salle?"Salle "+t.salle:""}
-                ${t.salle&&this.config.display_teacher?", ":""}
+          ${this.config.display_classroom?y`<span class="lesson-classroom">
+                ${e.salle?"Salle "+e.salle:""}
+                ${e.salle&&this.config.display_teacher?", ":""}
               </span>`:""}
-          ${this.config.display_teacher?m`<span class="lesson-teacher"> ${t.prof} </span>`:""}
+          ${this.config.display_teacher?y`<span class="lesson-teacher"> ${e.prof} </span>`:""}
         </td>
         <td>
-          ${t.dispense?m`<span class="lesson-status">${t.dispense}</span>`:""}
+          ${e.dispense?y`<span class="lesson-status">${e.dispense}</span>`:""}
         </td>
       </tr>
-    `;return m`${n}${r}`}getFormattedDate(t){return new Date(t.start_at).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"}).replace(/^(.)/,i=>i.toUpperCase())}getFormattedTime(t){return new Intl.DateTimeFormat("fr-FR",{hour:"numeric",minute:"numeric"}).format(new Date(t))}getDayHeader(t,i,a,s){return m`<div class="ed-timetable-header">
-      ${this.config.enable_slider?m`<span
-            class="ed-timetable-header-arrow-left ${s===0?"disabled":""}"
+    `;return y`${p}${c}`}getFormattedDate(e){return new Date(e.start_at).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"}).replace(/^(.)/,i=>i.toUpperCase())}getFormattedTime(e){return new Intl.DateTimeFormat("fr-FR",{hour:"numeric",minute:"numeric"}).format(new Date(e))}getDayHeader(e,i,s,a,o=!1){return y`<div class="ed-timetable-header">
+      ${this.config.enable_slider?y`<span
+            class="ed-timetable-header-arrow-left ${a===0?"disabled":""}"
             @click=${n=>this.changeDay("previous",n)}
             >←</span
           >`:""}
       <span class="ed-timetable-header-date"
-        >${this.getFormattedDate(t)}</span
+        >${this.getFormattedDate(e)}</span
       >
-      ${this.config.display_day_hours&&i&&a?m`<span class="ed-timetable-header-hours">
+      ${this.config.display_day_hours&&i&&s?y`<span class="ed-timetable-header-hours">
             ${this.getFormattedTime(i)} -
-            ${this.getFormattedTime(a)}
+            ${this.getFormattedTime(s)}
           </span>`:""}
-      ${this.config.enable_slider?m`<span
-            class="ed-timetable-header-arrow-right"
+      ${this.config.enable_slider?y`<span
+            class="ed-timetable-header-arrow-right ${o?"disabled":""}"
             @click=${n=>this.changeDay("next",n)}
             >→</span
           >`:""}
-    </div>`}changeDay(t,i){if(i.preventDefault(),i.target.classList.contains("disabled"))return;let a=i.target.parentElement.parentElement,s=a.previousElementSibling&&a.previousElementSibling.classList.contains("ed-timetable-day-wrapper"),n=a.nextElementSibling&&a.nextElementSibling.classList.contains("ed-timetable-day-wrapper"),r=null;t==="previous"&&s?r=a.previousElementSibling:t==="next"&&n&&(r=a.nextElementSibling),r&&(a.classList.remove("active"),r.classList.add("active"),s=r.previousElementSibling&&r.previousElementSibling.classList.contains("ed-timetable-day-wrapper"),n=r.nextElementSibling&&r.nextElementSibling.classList.contains("ed-timetable-day-wrapper"),s||r.querySelector(".ed-timetable-header-arrow-left").classList.add("disabled"),n||r.querySelector(".ed-timetable-header-arrow-right").classList.add("disabled"))}render(){if(!this.config||!this.hass)return m`<div class="ed-card-no-data">
+    </div>`}changeDay(e,i){if(i.preventDefault(),i.target.classList.contains("disabled"))return;let s=i.target.parentElement.parentElement,a=s.previousElementSibling&&s.previousElementSibling.classList.contains("ed-timetable-day-wrapper"),o=s.nextElementSibling&&s.nextElementSibling.classList.contains("ed-timetable-day-wrapper"),n=null;e==="previous"&&a?n=s.previousElementSibling:e==="next"&&o&&(n=s.nextElementSibling),n&&(s.classList.remove("active"),n.classList.add("active"),a=n.previousElementSibling&&n.previousElementSibling.classList.contains("ed-timetable-day-wrapper"),o=n.nextElementSibling&&n.nextElementSibling.classList.contains("ed-timetable-day-wrapper"),n.querySelector(".ed-timetable-header-arrow-left")?.classList.toggle("disabled",!a),n.querySelector(".ed-timetable-header-arrow-right")?.classList.toggle("disabled",!o))}findRelatedWeekEntity(e,i,s){if(!e)return null;let a=["semaine_en_cours","semaine_suivante","semaine_apres_suivante","aujourd_hui","demain","jour_suivant"],o=null;for(let p of a)if(e.includes(p)){let c=e.replace(p,i);if(this.hass?.states?.[c])return c;o||(o=c);break}let n=["_1","_2","_3","_today","_tomorrow","_next_day"],l=null;for(let p of n)if(e.endsWith(p)){let c=e.slice(0,-p.length)+s;if(this.hass?.states?.[c])return c;l||(l=c);break}if(this.hass?.states){let c=this.hass.states[e]?.attributes?.prenom;for(let d of Object.keys(this.hass.states))if(d.startsWith("sensor.")&&d.includes(i)){let f=this.hass.states[d];if(c&&f?.attributes?.prenom===c)return d}for(let d of Object.keys(this.hass.states))if(d.startsWith("sensor.")&&(d.endsWith(s)||d.includes(`timetable${s}`))){let f=this.hass.states[d];if(c&&f?.attributes?.prenom===c)return d}}return o||l}getEntities(){if(this.config.entities&&Array.isArray(this.config.entities)&&this.config.entities.length>0)return this.config.entities;let e=this.config.entity;if(!e)return[];let i=[e];if(Array.isArray(this.config.display_weeks)){for(let n of this.config.display_weeks)if(typeof n=="string"){if(n.startsWith("sensor."))i.includes(n)||i.push(n);else if(n.includes("suivante")&&!n.includes("apres")&&!n.includes("apr\xE8s")){let l=this.findRelatedWeekEntity(e,"semaine_suivante","_2");l&&!i.includes(l)&&i.push(l)}else if(n.includes("apres")||n.includes("apr\xE8s")){let l=this.findRelatedWeekEntity(e,"semaine_apres_suivante","_3");l&&!i.includes(l)&&i.push(l)}}}let s=Number(this.config.show_weeks||this.config.weeks||0),a=this.config.display_next_week===!0||s>=2,o=this.config.display_week_after_next===!0||s>=3;if(a){let n=this.findRelatedWeekEntity(e,"semaine_suivante","_2");n&&!i.includes(n)&&i.push(n)}if(o){let n=this.findRelatedWeekEntity(e,"semaine_apres_suivante","_3");n&&!i.includes(n)&&i.push(n)}return i}getCardHeader(){let e=this.config.entity||this.config.entities&&this.config.entities[0];if(e&&this.hass?.states?.[e]){let i=this.hass.states[e].attributes;if(i){let s=typeof i.prenom=="string"&&i.prenom.length>0?i.prenom:i.nom_complet;return y`<div class="ed-card-header">
+          ${this.header_title} ${s}
+        </div>`}}return super.getCardHeader()}render(){if(!this.config||!this.hass)return y`<div class="ed-card-no-data">
         Veuillez configurer la carte
-      </div>`;let t=this.hass.states[this.config.entity];if(t){let i=t.attributes["Emploi du temps"];if(i){if(i.length>0&&i[0].stored_in_store){let d=i[0].store_key;if(this._storedData&&this._storedData[d])i=this._storedData[d];else return this._fetchingKeys||(this._fetchingKeys={}),this._fetchingKeys[d]||(this._fetchingKeys[d]=!0,this.hass.callWS({type:"ecole_directe/get_stored_data",key:d}).then(h=>{this._storedData||(this._storedData={}),this._storedData[d]=h.data||[],this.requestUpdate()}).catch(h=>{console.error("Error fetching stored data for key",d,h)})),m`<div class="ed-card-no-data">Chargement de l'emploi du temps...</div>`}this.lunchBreakRendered=!1;let a=[],s=[],n=0,r=null,l=null,p=new Date,u=0;for(let d=0;d<i.length;d++){let h=i[d],y=this.getFormattedDate(h),x=new Date(h.end_at);if(h.isAnnule||(r===null&&(r=h.start_at),l=h.end_at),h.isAnnule&&d<i.length-1){let P=i[d+1];if(h.start_at===P.start_at&&!P.isAnnule)continue}if(s.push(this.getTimetableRow(h)),d+1>=i.length||d+1<i.length&&y!==this.getFormattedDate(i[d+1]))this.config.enable_slider&&this.config.switch_to_next_day&&Ie(x,p)&&x<p&&(u=n+1),a.push(m`
-              <div
-                class="${this.config.enable_slider?"slider-enabled":""} ed-timetable-day-wrapper ${n===u?"active":""}"
-              >
-                ${this.getDayHeader(h,r,l,n)}
-                <table>
-                  ${s}
-                </table>
-              </div>
-            `),s=[],this.lunchBreakRendered=!1,r=null,l=null,n++;else if(this.config.display_free_time_slots&&d+1<i.length){let P=new Date(h.end_at),ue=i[d+1],ge=new Date(ue.start_at);if(h.is_morning===ue.is_morning&&Math.floor((ge-P)/1e3/60)>30){let Ue=new Date;s.push(this.getBreakRow("Pas de cours",this.config.dim_ended_lessons&&ge<Ue))}}}return s.length>0&&a.push(m`<table>
-              ${s}
-            </table>`),m` <ha-card
-          id="${this.config.entity}-card"
-          class="${this.config.enable_slider?"ed-timetable-card-slider":""}"
+      </div>`;let e=this.getEntities();if(e.length===0)return y`<div class="ed-card-no-data">
+        Veuillez choisir une autre entité
+      </div>`;let i=[],s=!1,a=!1;for(let h of e){let g=this.hass.states[h];if(!g)continue;a=!0;let u=g.attributes["Emploi du temps"];if(!(!u||!Array.isArray(u))){if(u.length>0&&u[0]?.stored_in_store){let _=u[0].store_key;this._storedData&&this._storedData[_]?u=this._storedData[_]:(s=!0,this._fetchingKeys||(this._fetchingKeys={}),this._fetchingKeys[_]||(this._fetchingKeys[_]=!0,this.hass.callWS({type:"ecole_directe/get_stored_data",key:_}).then($=>{this._storedData||(this._storedData={}),this._storedData[_]=$.data||[],this.requestUpdate()}).catch($=>{console.error("Error fetching stored data for key",_,$)})))}Array.isArray(u)&&!u[0]?.stored_in_store&&i.push(...u)}}if(s)return y`<div class="ed-card-no-data">
+        Chargement de l'emploi du temps...
+      </div>`;if(!a)return y`<div class="ed-card-no-data">
+        Veuillez choisir une autre entité
+      </div>`;if(i.length===0)return y` <ha-card
+        id="${this.config.entity}-card"
+        class="${this.config.enable_slider?"ed-timetable-card-slider":""}"
+      >
+        ${this.config.display_header?this.getCardHeader():""}
+        <div class="ed-card-no-data">${this.no_data_message}</div>
+      </ha-card>`;let o=[],n=new Set;for(let h of i){if(!h||!h.start_at)continue;let g=`${h.start_at}_${h.end_at}_${h.lesson||""}_${h.groupe_id||""}`;n.has(g)||(n.add(g),o.push(h))}o.sort((h,g)=>{let u=new Date(h.start_at).getTime(),_=new Date(g.start_at).getTime();return u-_});let l=this.getEndedLessonsMode(),p=l==="hide",c=l==="dim",d=o;if(p){let h=Date.now();d=o.filter(g=>Date.parse(g.end_at)>h)}if(d.length===0)return y` <ha-card
+        id="${this.config.entity}-card"
+        class="${this.config.enable_slider?"ed-timetable-card-slider":""}"
+      >
+        ${this.config.display_header?this.getCardHeader():""}
+        <div class="ed-card-no-data">${this.no_data_message}</div>
+      </ha-card>`;let f=[],b=[];for(let h=0;h<d.length;h++){let g=d[h];if(g.isAnnule&&h<d.length-1){let C=d[h+1];if(g.start_at===C.start_at&&!C.isAnnule)continue}b.push(g);let u=this.getFormattedDate(g),_=h+1<d.length?d[h+1]:null,$=_?this.getFormattedDate(_):null;(!_||u!==$)&&b.length>0&&(f.push(b),b=[])}let k=0;if(this.config.enable_slider){let h=new Date,g=-1;for(let u=0;u<f.length;u++){let _=f[u],$=_[_.length-1],C=new Date($.end_at);if(Qe(C,h)){g=u,this.config.switch_to_next_day&&C<h?k=Math.min(u+1,f.length-1):k=u;break}}if(g===-1&&this.config.switch_to_next_day)for(let u=0;u<f.length;u++){let _=f[u],$=_[_.length-1];if(new Date($.end_at)>=h){k=u;break}}}let be=[];for(let h=0;h<f.length;h++){let g=f[h];this.lunchBreakRendered=!1;let u=null,_=null;for(let A of g)A.isAnnule||(u===null&&(u=A.start_at),_=A.end_at);u===null&&g.length>0&&(u=g[0].start_at,_=g[g.length-1].end_at);let $=[];for(let A=0;A<g.length;A++){let G=g[A];if($.push(this.getTimetableRow(G)),this.config.display_free_time_slots&&A+1<g.length){let Xe=new Date(G.end_at),$e=g[A+1],we=new Date($e.start_at);if(G.is_morning===$e.is_morning&&Math.floor((we-Xe)/1e3/60)>30){let xe=we<new Date;p&&xe||$.push(this.getBreakRow("Pas de cours",c&&xe))}}}let C=h===f.length-1;be.push(y`
+        <div
+          class="${this.config.enable_slider?"slider-enabled":""} ed-timetable-day-wrapper ${h===k?"active":""}"
         >
-          ${this.config.display_header?this.getCardHeader():""}
-          ${a}
-        </ha-card>`}}return m`<div class="ed-card-no-data">
-      Veuillez choisir une autre entité
-    </div>`}setConfig(t){if(!t.entity)throw new Error("Vous devez d\xE9finir une entit\xE9");let i={entity:null,display_header:!0,display_classroom:!0,display_teacher:!0,display_day_hours:!0,display_lunch_break:!0,dim_ended_lessons:!0,enable_slider:!1,switch_to_next_day:!1,display_free_time_slots:!0};this.config={...i,...t},this.header_title="Emploi du temps de ",this.no_data_message="Pas d'emploi du temps \xE0 afficher"}static get styles(){return Be`
+          ${this.getDayHeader(g[0],u,_,h,C)}
+          <table>
+            ${$}
+          </table>
+        </div>
+      `)}return y` <ha-card
+      id="${this.config.entity}-card"
+      class="${this.config.enable_slider?"ed-timetable-card-slider":""}"
+    >
+      ${this.config.display_header?this.getCardHeader():""}
+      ${be}
+    </ha-card>`}setConfig(e){if(!e.entity&&(!e.entities||e.entities.length===0))throw new Error("Vous devez d\xE9finir une entit\xE9");let i={entity:null,entities:null,display_next_week:!1,display_week_after_next:!1,ended_lessons:"dim",display_header:!0,display_classroom:!0,display_teacher:!0,display_day_hours:!0,display_lunch_break:!0,enable_slider:!1,switch_to_next_day:!1,display_free_time_slots:!0};this.config={...i,...e},!this.config.entity&&Array.isArray(this.config.entities)&&this.config.entities.length>0&&(this.config.entity=this.config.entities[0]),this.header_title="Emploi du temps de ",this.no_data_message="Pas d'emploi du temps \xE0 afficher"}static get styles(){return Je`
       ${super.styles}
       .ed-timetable-card-slider .ed-timetable-day-wrapper {
         display: none;
@@ -192,102 +208,107 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
         + div:not(.slider-enabled).ed-timetable-day-wrapper {
         border-top: 1px solid white;
       }
-    `}static getStubConfig(){return{display_header:!0,display_lunch_break:!0,display_classroom:!0,display_teacher:!0,display_day_hours:!0,dim_ended_lessons:!0,enable_slider:!1,display_free_time_slots:!0,switch_to_next_day:!1}}static getConfigElement(){return document.createElement("ecole_directe-emploi_temps-card-editor")}};customElements.define("ecole_directe-emploi_temps-card",V);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-emploi_temps-card",name:"Carte de l'emploi du temps pour Ecole Directe",description:"Affiche l'emploi du temps pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#emploi_temps"});var T=globalThis,_e=o=>o,N=T.trustedTypes,fe=N?N.createPolicy("lit-html",{createHTML:o=>o}):void 0,xe="$lit$",$=`lit$${Math.random().toFixed(9).slice(2)}$`,Ae="?"+$,Ve=`<${Ae}>`,D=document,q=()=>D.createComment(""),O=o=>o===null||typeof o!="object"&&typeof o!="function",J=Array.isArray,Ke=o=>J(o)||typeof o?.[Symbol.iterator]=="function",K=`[ 	
-\f\r]`,L=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ye=/-->/g,ve=/>/g,A=RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),be=/'/g,$e=/"/g,Ee=/^(?:script|style|textarea|title)$/i,Q=o=>(e,...t)=>({_$litType$:o,strings:e,values:t}),pt=Q(1),ht=Q(2),ut=Q(3),k=Symbol.for("lit-noChange"),g=Symbol.for("lit-nothing"),we=new WeakMap,E=D.createTreeWalker(D,129);function De(o,e){if(!J(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return fe!==void 0?fe.createHTML(e):e}var We=(o,e)=>{let t=o.length-1,i=[],a,s=e===2?"<svg>":e===3?"<math>":"",n=L;for(let r=0;r<t;r++){let l=o[r],p,u,d=-1,h=0;for(;h<l.length&&(n.lastIndex=h,u=n.exec(l),u!==null);)h=n.lastIndex,n===L?u[1]==="!--"?n=ye:u[1]!==void 0?n=ve:u[2]!==void 0?(Ee.test(u[2])&&(a=RegExp("</"+u[2],"g")),n=A):u[3]!==void 0&&(n=A):n===A?u[0]===">"?(n=a??L,d=-1):u[1]===void 0?d=-2:(d=n.lastIndex-u[2].length,p=u[1],n=u[3]===void 0?A:u[3]==='"'?$e:be):n===$e||n===be?n=A:n===ye||n===ve?n=L:(n=A,a=void 0);let y=n===A&&o[r+1].startsWith("/>")?" ":"";s+=n===L?l+Ve:d>=0?(i.push(p),l.slice(0,d)+xe+l.slice(d)+$+y):l+$+(d===-2?r:y)}return[De(o,s+(o[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),i]},H=class o{constructor({strings:e,_$litType$:t},i){let a;this.parts=[];let s=0,n=0,r=e.length-1,l=this.parts,[p,u]=We(e,t);if(this.el=o.createElement(p,i),E.currentNode=this.el.content,t===2||t===3){let d=this.el.content.firstChild;d.replaceWith(...d.childNodes)}for(;(a=E.nextNode())!==null&&l.length<r;){if(a.nodeType===1){if(a.hasAttributes())for(let d of a.getAttributeNames())if(d.endsWith(xe)){let h=u[n++],y=a.getAttribute(d).split($),x=/([.?@])?(.*)/.exec(h);l.push({type:1,index:s,name:x[2],strings:y,ctor:x[1]==="."?Y:x[1]==="?"?G:x[1]==="@"?X:F}),a.removeAttribute(d)}else d.startsWith($)&&(l.push({type:6,index:s}),a.removeAttribute(d));if(Ee.test(a.tagName)){let d=a.textContent.split($),h=d.length-1;if(h>0){a.textContent=N?N.emptyScript:"";for(let y=0;y<h;y++)a.append(d[y],q()),E.nextNode(),l.push({type:2,index:++s});a.append(d[h],q())}}}else if(a.nodeType===8)if(a.data===Ae)l.push({type:2,index:s});else{let d=-1;for(;(d=a.data.indexOf($,d+1))!==-1;)l.push({type:7,index:s}),d+=$.length-1}s++}}static createElement(e,t){let i=D.createElement("template");return i.innerHTML=e,i}};function S(o,e,t=o,i){if(e===k)return e;let a=i!==void 0?t._$Co?.[i]:t._$Cl,s=O(e)?void 0:e._$litDirective$;return a?.constructor!==s&&(a?._$AO?.(!1),s===void 0?a=void 0:(a=new s(o),a._$AT(o,t,i)),i!==void 0?(t._$Co??(t._$Co=[]))[i]=a:t._$Cl=a),a!==void 0&&(e=S(o,a._$AS(o,e.values),a,i)),e}var W=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:i}=this._$AD,a=(e?.creationScope??D).importNode(t,!0);E.currentNode=a;let s=E.nextNode(),n=0,r=0,l=i[0];for(;l!==void 0;){if(n===l.index){let p;l.type===2?p=new U(s,s.nextSibling,this,e):l.type===1?p=new l.ctor(s,l.name,l.strings,this,e):l.type===6&&(p=new Z(s,this,e)),this._$AV.push(p),l=i[++r]}n!==l?.index&&(s=E.nextNode(),n++)}return E.currentNode=D,a}p(e){let t=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}},U=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,a){this.type=2,this._$AH=g,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=a,this._$Cv=a?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=S(this,e,t),O(e)?e===g||e==null||e===""?(this._$AH!==g&&this._$AR(),this._$AH=g):e!==this._$AH&&e!==k&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Ke(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==g&&O(this._$AH)?this._$AA.nextSibling.data=e:this.T(D.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:i}=e,a=typeof i=="number"?this._$AC(e):(i.el===void 0&&(i.el=H.createElement(De(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===a)this._$AH.p(t);else{let s=new W(a,this),n=s.u(this.options);s.p(t),this.T(n),this._$AH=s}}_$AC(e){let t=we.get(e.strings);return t===void 0&&we.set(e.strings,t=new H(e)),t}k(e){J(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,i,a=0;for(let s of e)a===t.length?t.push(i=new o(this.O(q()),this.O(q()),this,this.options)):i=t[a],i._$AI(s),a++;a<t.length&&(this._$AR(i&&i._$AB.nextSibling,a),t.length=a)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let i=_e(e).nextSibling;_e(e).remove(),e=i}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},F=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,a,s){this.type=1,this._$AH=g,this._$AN=void 0,this.element=e,this.name=t,this._$AM=a,this.options=s,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=g}_$AI(e,t=this,i,a){let s=this.strings,n=!1;if(s===void 0)e=S(this,e,t,0),n=!O(e)||e!==this._$AH&&e!==k,n&&(this._$AH=e);else{let r=e,l,p;for(e=s[0],l=0;l<s.length-1;l++)p=S(this,r[i+l],t,l),p===k&&(p=this._$AH[l]),n||(n=!O(p)||p!==this._$AH[l]),p===g?e=g:e!==g&&(e+=(p??"")+s[l+1]),this._$AH[l]=p}n&&!a&&this.j(e)}j(e){e===g?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Y=class extends F{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===g?void 0:e}},G=class extends F{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==g)}},X=class extends F{constructor(e,t,i,a,s){super(e,t,i,a,s),this.type=5}_$AI(e,t=this){if((e=S(this,e,t,0)??g)===k)return;let i=this._$AH,a=e===g&&i!==g||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,s=e!==g&&(i===g||a);a&&this.element.removeEventListener(this.name,this,i),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Z=class{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){S(this,e)}};var Ye=T.litHtmlPolyfillSupport;Ye?.(H,U),(T.litHtmlVersions??(T.litHtmlVersions=[])).push("3.3.2");var ke={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Ce=o=>(...e)=>({_$litDirective$:o,values:e}),z=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,i){this._$Ct=e,this._$AM=t,this._$Ci=i}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}};var j=class extends z{constructor(e){if(super(e),this.it=g,e.type!==ke.CHILD)throw Error(this.constructor.directiveName+"() can only be used in child bindings")}render(e){if(e===g||e==null)return this._t=void 0,this.it=e;if(e===k)return e;if(typeof e!="string")throw Error(this.constructor.directiveName+"() called with a non-string value");if(e===this.it)return this._t;this.it=e;let t=[e];return t.raw=t,this._t={_$litType$:this.constructor.resultType,strings:t,values:[]}}};j.directiveName="unsafeHTML",j.resultType=1;var Se=Ce(j);var Fe=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),c=Fe.prototype.html,Ge=Fe.prototype.css;Date.prototype.getWeekNumber=function(){var o=new Date(+this);return o.setHours(0,0,0,0),o.setDate(o.getDate()+4-(o.getDay()||7)),Math.ceil(((o-new Date(o.getFullYear(),0,1))/864e5+1)/7)};var Xe=["mp3","m4a","aac","wav","ogg","oga","opus","flac"],Ze=["mp4","webm","mov","m4v"],ee=class extends _{constructor(){super(...arguments);this.lunchBreakRendered=!1}initCard(){}getFormattedDate(t){return new Date(t).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"}).replace(/^(.)/,i=>i.toUpperCase())}getDayHeader(t,i){return c`<div class="ed-devoir-header">
-      ${this.config.enable_slider?c`<span
+    `}static getStubConfig(){return{display_header:!0,display_lunch_break:!0,display_classroom:!0,display_teacher:!0,display_day_hours:!0,ended_lessons:"dim",enable_slider:!1,display_free_time_slots:!0,switch_to_next_day:!1,display_next_week:!1,display_week_after_next:!1}}static getConfigElement(){return document.createElement("ecole_directe-emploi_temps-card-editor")}};customElements.define("ecole_directe-emploi_temps-card",J);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-emploi_temps-card",name:"Carte de l'emploi du temps pour Ecole Directe",description:"Affiche l'emploi du temps pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/hass-ecoledirecte/blob/main/docs/user/cartes.md#carte-emploi-du-temps-ecole_directe-emploi_temps-card"});var q=globalThis,ke=r=>r,V=q.trustedTypes,Ae=V?V.createPolicy("lit-html",{createHTML:r=>r}):void 0,Re="$lit$",S=`lit$${Math.random().toFixed(9).slice(2)}$`,Oe="?"+S,et=`<${Oe}>`,O=document,W=()=>O.createComment(""),B=r=>r===null||typeof r!="object"&&typeof r!="function",ne=Array.isArray,tt=r=>ne(r)||typeof r?.[Symbol.iterator]=="function",Q=`[ 	
+\f\r]`,N=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,De=/-->/g,Ce=/>/g,L=RegExp(`>|${Q}(?:([^\\s"'>=/]+)(${Q}*=${Q}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),Se=/'/g,Fe=/"/g,Te=/^(?:script|style|textarea|title)$/i,oe=r=>(t,...e)=>({_$litType$:r,strings:t,values:e}),$t=oe(1),wt=oe(2),xt=oe(3),T=Symbol.for("lit-noChange"),v=Symbol.for("lit-nothing"),Le=new WeakMap,R=O.createTreeWalker(O,129);function He(r,t){if(!ne(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return Ae!==void 0?Ae.createHTML(t):t}var it=(r,t)=>{let e=r.length-1,i=[],s,a=t===2?"<svg>":t===3?"<math>":"",o=N;for(let n=0;n<e;n++){let l=r[n],p,c,d=-1,f=0;for(;f<l.length&&(o.lastIndex=f,c=o.exec(l),c!==null);)f=o.lastIndex,o===N?c[1]==="!--"?o=De:c[1]!==void 0?o=Ce:c[2]!==void 0?(Te.test(c[2])&&(s=RegExp("</"+c[2],"g")),o=L):c[3]!==void 0&&(o=L):o===L?c[0]===">"?(o=s??N,d=-1):c[1]===void 0?d=-2:(d=o.lastIndex-c[2].length,p=c[1],o=c[3]===void 0?L:c[3]==='"'?Fe:Se):o===Fe||o===Se?o=L:o===De||o===Ce?o=N:(o=L,s=void 0);let b=o===L&&r[n+1].startsWith("/>")?" ":"";a+=o===N?l+et:d>=0?(i.push(p),l.slice(0,d)+Re+l.slice(d)+S+b):l+S+(d===-2?n:b)}return[He(r,a+(r[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},U=class r{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let a=0,o=0,n=t.length-1,l=this.parts,[p,c]=it(t,e);if(this.el=r.createElement(p,i),R.currentNode=this.el.content,e===2||e===3){let d=this.el.content.firstChild;d.replaceWith(...d.childNodes)}for(;(s=R.nextNode())!==null&&l.length<n;){if(s.nodeType===1){if(s.hasAttributes())for(let d of s.getAttributeNames())if(d.endsWith(Re)){let f=c[o++],b=s.getAttribute(d).split(S),k=/([.?@])?(.*)/.exec(f);l.push({type:1,index:a,name:k[2],strings:b,ctor:k[1]==="."?te:k[1]==="?"?ie:k[1]==="@"?se:j}),s.removeAttribute(d)}else d.startsWith(S)&&(l.push({type:6,index:a}),s.removeAttribute(d));if(Te.test(s.tagName)){let d=s.textContent.split(S),f=d.length-1;if(f>0){s.textContent=V?V.emptyScript:"";for(let b=0;b<f;b++)s.append(d[b],W()),R.nextNode(),l.push({type:2,index:++a});s.append(d[f],W())}}}else if(s.nodeType===8)if(s.data===Oe)l.push({type:2,index:a});else{let d=-1;for(;(d=s.data.indexOf(S,d+1))!==-1;)l.push({type:7,index:a}),d+=S.length-1}a++}}static createElement(t,e){let i=O.createElement("template");return i.innerHTML=t,i}};function M(r,t,e=r,i){if(t===T)return t;let s=i!==void 0?e._$Co?.[i]:e._$Cl,a=B(t)?void 0:t._$litDirective$;return s?.constructor!==a&&(s?._$AO?.(!1),a===void 0?s=void 0:(s=new a(r),s._$AT(r,e,i)),i!==void 0?(e._$Co??(e._$Co=[]))[i]=s:e._$Cl=s),s!==void 0&&(t=M(r,s._$AS(r,t.values),s,i)),t}var ee=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??O).importNode(e,!0);R.currentNode=s;let a=R.nextNode(),o=0,n=0,l=i[0];for(;l!==void 0;){if(o===l.index){let p;l.type===2?p=new K(a,a.nextSibling,this,t):l.type===1?p=new l.ctor(a,l.name,l.strings,this,t):l.type===6&&(p=new ae(a,this,t)),this._$AV.push(p),l=i[++n]}o!==l?.index&&(a=R.nextNode(),o++)}return R.currentNode=O,s}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},K=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=v,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=M(this,t,e),B(t)?t===v||t==null||t===""?(this._$AH!==v&&this._$AR(),this._$AH=v):t!==this._$AH&&t!==T&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):tt(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==v&&B(this._$AH)?this._$AA.nextSibling.data=t:this.T(O.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=U.createElement(He(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let a=new ee(s,this),o=a.u(this.options);a.p(e),this.T(o),this._$AH=a}}_$AC(t){let e=Le.get(t.strings);return e===void 0&&Le.set(t.strings,e=new U(t)),e}k(t){ne(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let a of t)s===e.length?e.push(i=new r(this.O(W()),this.O(W()),this,this.options)):i=e[s],i._$AI(a),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=ke(t).nextSibling;ke(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},j=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,a){this.type=1,this._$AH=v,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=a,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=v}_$AI(t,e=this,i,s){let a=this.strings,o=!1;if(a===void 0)t=M(this,t,e,0),o=!B(t)||t!==this._$AH&&t!==T,o&&(this._$AH=t);else{let n=t,l,p;for(t=a[0],l=0;l<a.length-1;l++)p=M(this,n[i+l],e,l),p===T&&(p=this._$AH[l]),o||(o=!B(p)||p!==this._$AH[l]),p===v?t=v:t!==v&&(t+=(p??"")+a[l+1]),this._$AH[l]=p}o&&!s&&this.j(t)}j(t){t===v?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},te=class extends j{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===v?void 0:t}},ie=class extends j{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==v)}},se=class extends j{constructor(t,e,i,s,a){super(t,e,i,s,a),this.type=5}_$AI(t,e=this){if((t=M(this,t,e,0)??v)===T)return;let i=this._$AH,s=t===v&&i!==v||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,a=t!==v&&(i===v||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},ae=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t)}};var st=q.litHtmlPolyfillSupport;st?.(U,K),(q.litHtmlVersions??(q.litHtmlVersions=[])).push("3.3.2");var Me={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},je=r=>(...t)=>({_$litDirective$:r,values:t}),Y=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}};var z=class extends Y{constructor(t){if(super(t),this.it=v,t.type!==Me.CHILD)throw Error(this.constructor.directiveName+"() can only be used in child bindings")}render(t){if(t===v||t==null)return this._t=void 0,this.it=t;if(t===T)return t;if(typeof t!="string")throw Error(this.constructor.directiveName+"() called with a non-string value");if(t===this.it)return this._t;this.it=t;let e=[t];return e.raw=e,this._t={_$litType$:this.constructor.resultType,strings:e,values:[]}}};z.directiveName="unsafeHTML",z.resultType=1;var Pe=je(z);var Ne=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),m=Ne.prototype.html,at=Ne.prototype.css;Date.prototype.getWeekNumber=function(){var r=new Date(+this);return r.setHours(0,0,0,0),r.setDate(r.getDate()+4-(r.getDay()||7)),Math.ceil(((r-new Date(r.getFullYear(),0,1))/864e5+1)/7)};var nt=["mp3","m4a","aac","wav","ogg","oga","opus","flac"],ot=["mp4","webm","mov","m4v"],re=class extends w{constructor(){super(...arguments);this.lunchBreakRendered=!1}initCard(){}getFormattedDate(e){return new Date(e).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"}).replace(/^(.)/,i=>i.toUpperCase())}getDayHeader(e,i){return m`<div class="ed-devoir-header">
+      ${this.config.enable_slider?m`<span
             class="ed-devoir-header-arrow-left ${i===0?"disabled":""}"
-            @click=${a=>this.changeDay("previous",a)}
+            @click=${s=>this.changeDay("previous",s)}
             >←</span
           >`:""}
       <span class="ed-devoir-header-date"
-        >${this.getFormattedDate(t.date)}</span
+        >${this.getFormattedDate(e.date)}</span
       >
-      ${this.config.enable_slider?c`<span
+      ${this.config.enable_slider?m`<span
             class="ed-devoir-header-arrow-right"
-            @click=${a=>this.changeDay("next",a)}
+            @click=${s=>this.changeDay("next",s)}
             >→</span
           >`:""}
-    </div>`}changeDay(t,i){if(i.preventDefault(),i.target.classList.contains("disabled"))return;let a=i.target.parentElement.parentElement,s=a.previousElementSibling&&a.previousElementSibling.classList.contains("ed-devoir-day-wrapper"),n=a.nextElementSibling&&a.nextElementSibling.classList.contains("ed-devoir-day-wrapper"),r=null;t==="previous"&&s?r=a.previousElementSibling:t==="next"&&n&&(r=a.nextElementSibling),r&&(a.classList.remove("active"),r.classList.add("active"),s=r.previousElementSibling&&r.previousElementSibling.classList.contains("ed-devoir-day-wrapper"),n=r.nextElementSibling&&r.nextElementSibling.classList.contains("ed-devoir-day-wrapper"),s||r.querySelector(".ed-devoir-header-arrow-left").classList.add("disabled"),n||r.querySelector(".ed-devoir-header-arrow-right").classList.add("disabled"))}getMediaKind(t){let i=String(t||"").split(".").pop().toLowerCase();return Xe.includes(i)?"audio":Ze.includes(i)?"video":"file"}async getDocumentUrl(t,i){let a=await this.hass.callWS({type:"auth/sign_path",path:`/api/ecole_directe/document/${encodeURIComponent(t.id)}${i?"?download=1":""}`,expires:3600});return this.hass.hassUrl(a.path)}setDocumentState(t,i){this._documentStates={...this._documentStates||{},[t.id]:i},this.requestUpdate()}async downloadDocument(t,i){i.preventDefault(),i.stopPropagation(),this.setDocumentState(t,"loading");try{let a=window.document.createElement("a");a.href=await this.getDocumentUrl(t,!0),a.download=t.libelle||"",a.rel="noopener",window.document.body.appendChild(a),a.click(),a.remove(),this.setDocumentState(t,null)}catch(a){console.error("Error downloading document",t.id,a),this.setDocumentState(t,"error")}}async playDocument(t,i,a){a.preventDefault(),a.stopPropagation();let s=this._player&&this._player.id===t.id;if(this.closePlayer(),!s){this.setDocumentState(t,"loading");try{let n=await this.getDocumentUrl(t,!1);this._player={id:t.id,kind:i,url:n},this.setDocumentState(t,null)}catch(n){console.error("Error opening document",t.id,n),this.setDocumentState(t,"error")}}}closePlayer(t=null){t&&(t.preventDefault(),t.stopPropagation());let i=this.shadowRoot?.querySelector(".devoir-document-player audio, .devoir-document-player video");i&&(i.pause(),i.removeAttribute("src"),i.load()),this._player&&(this._player=null,this.requestUpdate())}disconnectedCallback(){this.closePlayer(),super.disconnectedCallback()}getDocumentRow(t){let i=this.getMediaKind(t.libelle),a=this._documentStates?.[t.id],s=this._player&&this._player.id===t.id?this._player:null;return c`
+    </div>`}changeDay(e,i){if(i.preventDefault(),i.target.classList.contains("disabled"))return;let s=i.target.parentElement.parentElement,a=s.previousElementSibling&&s.previousElementSibling.classList.contains("ed-devoir-day-wrapper"),o=s.nextElementSibling&&s.nextElementSibling.classList.contains("ed-devoir-day-wrapper"),n=null;e==="previous"&&a?n=s.previousElementSibling:e==="next"&&o&&(n=s.nextElementSibling),n&&(s.classList.remove("active"),n.classList.add("active"),a=n.previousElementSibling&&n.previousElementSibling.classList.contains("ed-devoir-day-wrapper"),o=n.nextElementSibling&&n.nextElementSibling.classList.contains("ed-devoir-day-wrapper"),a||n.querySelector(".ed-devoir-header-arrow-left").classList.add("disabled"),o||n.querySelector(".ed-devoir-header-arrow-right").classList.add("disabled"))}getMediaKind(e){let i=String(e||"").split(".").pop().toLowerCase();return nt.includes(i)?"audio":ot.includes(i)?"video":"file"}async getDocumentUrl(e,i){let s=await this.hass.callWS({type:"auth/sign_path",path:`/api/ecole_directe/document/${encodeURIComponent(e.id)}${i?"?download=1":""}`,expires:3600});return this.hass.hassUrl(s.path)}setDocumentState(e,i){this._documentStates={...this._documentStates||{},[e.id]:i},this.requestUpdate()}async downloadDocument(e,i){i.preventDefault(),i.stopPropagation(),this.setDocumentState(e,"loading");try{let s=window.document.createElement("a");s.href=await this.getDocumentUrl(e,!0),s.download=e.libelle||"",s.rel="noopener",window.document.body.appendChild(s),s.click(),s.remove(),this.setDocumentState(e,null)}catch(s){console.error("Error downloading document",e.id,s),this.setDocumentState(e,"error")}}async playDocument(e,i,s){s.preventDefault(),s.stopPropagation();let a=this._player&&this._player.id===e.id;if(this.closePlayer(),!a){this.setDocumentState(e,"loading");try{let o=await this.getDocumentUrl(e,!1);this._player={id:e.id,kind:i,url:o},this.setDocumentState(e,null)}catch(o){console.error("Error opening document",e.id,o),this.setDocumentState(e,"error")}}}closePlayer(e=null){e&&(e.preventDefault(),e.stopPropagation());let i=this.shadowRoot?.querySelector(".devoir-document-player audio, .devoir-document-player video");i&&(i.pause(),i.removeAttribute("src"),i.load()),this._player&&(this._player=null,this.requestUpdate())}disconnectedCallback(){this.closePlayer(),super.disconnectedCallback()}getDocumentRow(e){let i=this.getMediaKind(e.libelle),s=this._documentStates?.[e.id],a=this._player&&this._player.id===e.id?this._player:null;return m`
       <div class="devoir-document">
         <span
           class="devoir-document-link"
           title="${i==="file"?"T\xE9l\xE9charger":"Lire"}"
-          @click=${r=>i==="file"?this.downloadDocument(t,r):this.playDocument(t,i,r)}
+          @click=${n=>i==="file"?this.downloadDocument(e,n):this.playDocument(e,i,n)}
         >
           <ha-icon icon="${i==="audio"?"mdi:file-music-outline":i==="video"?"mdi:file-video-outline":"mdi:file-document-outline"}"></ha-icon>
-          <span>${t.libelle}</span>
+          <span>${e.libelle}</span>
         </span>
-        ${i!=="file"?c`<ha-icon
+        ${i!=="file"?m`<ha-icon
               class="devoir-document-action"
               icon="mdi:download"
               title="Télécharger"
-              @click=${r=>this.downloadDocument(t,r)}
-            ></ha-icon>`:c``}
-        ${a==="loading"?c`<span class="devoir-document-status">Chargement…</span>`:a==="error"?c`<span class="devoir-document-status error">Erreur</span>`:c``}
+              @click=${n=>this.downloadDocument(e,n)}
+            ></ha-icon>`:m``}
+        ${s==="loading"?m`<span class="devoir-document-status">Chargement…</span>`:s==="error"?m`<span class="devoir-document-status error">Erreur</span>`:m``}
       </div>
-      ${s?c`<div class="devoir-document-player">
-            ${s.kind==="audio"?c`<audio controls autoplay src="${s.url}"></audio>`:c`<video
+      ${a?m`<div class="devoir-document-player">
+            ${a.kind==="audio"?m`<audio controls autoplay src="${a.url}"></audio>`:m`<video
                   controls
                   autoplay
                   playsinline
-                  src="${s.url}"
+                  src="${a.url}"
                 ></video>`}
             <ha-icon
               class="devoir-document-action"
               icon="mdi:close"
               title="Fermer"
-              @click=${r=>this.closePlayer(r)}
+              @click=${n=>this.closePlayer(n)}
             ></ha-icon>
-          </div>`:c``}
-    `}getdevoirRow(t,i){if(!t)return c``;let a=t.description||t.short_description||"",s=(typeof a=="string"?a:String(a)).trim().replace(/\n/g,"<br />");return c`
-      <tr class="${t.effectue?"devoir-done":""}">
+          </div>`:m``}
+    `}isEffectuePending(e){return this._pendingEffectue?.has(e.devoir_id)??!1}setEffectuePending(e,i){let s=new Set(this._pendingEffectue||[]);i?s.add(e.devoir_id):s.delete(e.devoir_id),this._pendingEffectue=s,this.requestUpdate()}async toggleDevoirEffectue(e,i){if(i.preventDefault(),i.stopPropagation(),e.eleve_id==null||e.devoir_id==null){console.error("ecole_directe-devoirs-card: missing eleve_id/devoir_id on devoir",e);return}if(!this.isEffectuePending(e)){this.setEffectuePending(e,!0);try{await this.hass.callService("ecole_directe","devoir_effectue",{eleve_id:e.eleve_id,devoir_id:e.devoir_id,effectue:!e.effectue})}catch(s){console.error("Error calling devoir_effectue",e.devoir_id,s)}finally{this.setEffectuePending(e,!1)}}}getdevoirRow(e,i){if(!e)return m``;let s=e.description||e.short_description||"",a=(typeof s=="string"?s:String(s)).trim().replace(/\n/g,"<br />"),o=e.effectue,n=this.isEffectuePending(e);return m`
+      <tr class="${o?"devoir-done":""}">
         <td class="devoir-detail">
           <label for="devoir-${i}">
-            <span class="devoir-subject">${t.matiere||""}</span>
-            ${t.interrogation?c`<span class="devoir-controle">(Contrôle)</span>`:c``}
+            <span class="devoir-subject">${e.matiere||""}</span>
+            ${e.interrogation?m`<span class="devoir-controle">(Contrôle)</span>`:m``}
           </label>
           <input type="checkbox" id="devoir-${i}" />
-          <span class="devoir-description">${Se(s)}</span>
-          ${Array.isArray(t.documents)&&t.documents.length>0?c`
+          <span class="devoir-description">${Pe(a)}</span>
+          ${Array.isArray(e.documents)&&e.documents.length>0?m`
                 <div class="devoir-documents">
                   <ha-icon icon="mdi:file-document-multiple-outline"></ha-icon>
                   <span>
-                    ${t.documents.length} document${t.documents.length>1?"s":""}
+                    ${e.documents.length} document${e.documents.length>1?"s":""}
                   </span>
                 </div>
 
                 <div class="devoir-document-list">
-                  ${t.documents.map(n=>this.getDocumentRow(n))}
+                  ${e.documents.map(l=>this.getDocumentRow(l))}
                 </div>
-              `:c``}
+              `:m``}
         </td>
         <td class="devoir-status">
           <span
-            >${t.effectue?c`<ha-icon icon="mdi:check"></ha-icon>`:c`<ha-icon icon="mdi:account-clock"></ha-icon>`}</span
+            class="devoir-status-toggle ${n?"pending":""}"
+            role="button"
+            tabindex="0"
+            title="${n?"Mise \xE0 jour\u2026":o?"Marquer comme non fait":"Marquer comme fait"}"
+            @click=${l=>this.toggleDevoirEffectue(e,l)}
+            >${n?m`<ha-icon class="spin" icon="mdi:loading"></ha-icon>`:o?m`<ha-icon icon="mdi:check"></ha-icon>`:m`<ha-icon icon="mdi:account-clock"></ha-icon>`}</span
           >
         </td>
       </tr>
-    `}getDayRow(t,i,a){return c`
+    `}getDayRow(e,i,s){return m`
       <div
-        class="${this.config.enable_slider?"slider-enabled":""} ed-devoir-day-wrapper ${a===0?"active":""}"
+        class="${this.config.enable_slider?"slider-enabled":""} ed-devoir-day-wrapper ${s===0?"active":""}"
       >
-        ${this.getDayHeader(t,a)}
+        ${this.getDayHeader(e,s)}
         <table class="${this.config.reduce_done_devoir?"reduce-done":""}">
           ${i}
         </table>
       </div>
-    `}render(){if(!this.config||!this.hass)return c`<div class="ed-card-no-data">
+    `}render(){if(!this.config||!this.hass)return m`<div class="ed-card-no-data">
         Veuillez configurer la carte
-      </div>`;let t=this.hass.states[this.config.entity];if(t){let i=t.attributes.Devoirs;if(i){if(i.length>0&&i[0].stored_in_store){let r=i[0].store_key;if(this._storedData&&this._storedData[r])i=this._storedData[r];else return this._fetchingKeys||(this._fetchingKeys={}),this._fetchingKeys[r]||(this._fetchingKeys[r]=!0,this.hass.callWS({type:"ecole_directe/get_stored_data",key:r}).then(l=>{this._storedData||(this._storedData={}),this._storedData[r]=l.data||[],this.requestUpdate()}).catch(l=>{console.error("Error fetching stored data for key",r,l)})),c`<div class="ed-card-no-data">Chargement des devoirs...</div>`}let a=[],s=[],n=0;if(i&&i.length>0){if(i[0].Erreur)return c`<div class="ed-card-no-data">${i[0].Erreur}</div>`;let r=this.getFormattedDate(i[0].date);for(let l=0;l<i.length;l++){let p=i[l],u=this.getFormattedDate(p.date);p.effectue===!0&&this.config.display_done_devoir===!1||(r!==u&&(s.length>0&&(a.push(this.getDayRow(i[l-1],s,n)),s=[]),r=u,n++),s.push(this.getdevoirRow(p,l)))}s.length>0&&a.push(this.getDayRow(i[i.length-1],s,n))}return a.length===0&&a.push(this.noDataMessage()),c` <ha-card
+      </div>`;let e=this.hass.states[this.config.entity];if(e){let i=e.attributes.Devoirs;if(i){if(i.length>0&&i[0].stored_in_store){let n=i[0].store_key;if(this._storedData&&this._storedData[n])i=this._storedData[n];else return this._fetchingKeys||(this._fetchingKeys={}),this._fetchingKeys[n]||(this._fetchingKeys[n]=!0,this.hass.callWS({type:"ecole_directe/get_stored_data",key:n}).then(l=>{this._storedData||(this._storedData={}),this._storedData[n]=l.data||[],this.requestUpdate()}).catch(l=>{console.error("Error fetching stored data for key",n,l)})),m`<div class="ed-card-no-data">Chargement des devoirs...</div>`}let s=[],a=[],o=0;if(i&&i.length>0){if(i[0].Erreur)return m`<div class="ed-card-no-data">${i[0].Erreur}</div>`;let n=this.getFormattedDate(i[0].date);for(let l=0;l<i.length;l++){let p=i[l],c=this.getFormattedDate(p.date);p.effectue===!0&&this.config.display_done_devoir===!1||(n!==c&&(a.length>0&&(s.push(this.getDayRow(i[l-1],a,o)),a=[]),n=c,o++),a.push(this.getdevoirRow(p,l)))}a.length>0&&s.push(this.getDayRow(i[i.length-1],a,o))}return s.length===0&&s.push(this.noDataMessage()),m` <ha-card
           id="${this.config.entity}-card"
           class="${this.config.enable_slider?"ed-devoir-card-slider":""}"
         >
           ${this.config.display_header?this.getCardHeader():""}
-          ${a}
-        </ha-card>`}}return c`<div class="ed-card-no-data">
+          ${s}
+        </ha-card>`}}return m`<div class="ed-card-no-data">
       Veuillez choisir une autre entité
-    </div>`}setConfig(t){if(!t.entity)throw new Error("Vous devez d\xE9finir une entit\xE9");let i={entity:null,display_header:!0,reduce_done_devoir:!0,display_done_devoir:!0,enable_slider:!1};this.config={...i,...t},this.header_title="Devoirs de ",this.no_data_message="Pas de devoirs \xE0 faire"}static get styles(){return Ge`
+    </div>`}setConfig(e){if(!e.entity)throw new Error("Vous devez d\xE9finir une entit\xE9");let i={entity:null,display_header:!0,reduce_done_devoir:!0,display_done_devoir:!0,enable_slider:!1};this.config={...i,...e},this.header_title="Devoirs de ",this.no_data_message="Pas de devoirs \xE0 faire"}static get styles(){return at`
       ${super.styles}
       .ed-devoir-card-slider .ed-devoir-day-wrapper {
         display: none;
@@ -348,6 +369,22 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       }
       td.devoir-status {
         width: 5%;
+      }
+      .devoir-status-toggle {
+        cursor: pointer;
+      }
+      .devoir-status-toggle.pending {
+        cursor: progress;
+      }
+      .devoir-status-toggle ha-icon.spin {
+        /* transform ne s'applique pas à un élément inline */
+        display: inline-flex;
+        animation: devoir-spin 1s linear infinite;
+      }
+      @keyframes devoir-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       .reduce-done .devoir-done label:hover {
         cusor: pointer;
@@ -438,31 +475,31 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       .devoir-document-player ha-icon {
         --mdc-icon-size: 18px;
       }
-    `}static getStubConfig(){return{display_header:!0,reduce_done_devoir:!0,display_done_devoir:!0,enable_slider:!1}}static getConfigElement(){return document.createElement("ecole_directe-devoirs-card-editor")}};customElements.define("ecole_directe-devoirs-card",ee);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-devoirs-card",name:"Carte des devoirs pour Ecole Directe",description:"Affiche les devoirs pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#devoirs"});var Re=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),v=Re.prototype.html,Je=Re.prototype.css,te=class extends _{initCard(){this.items_attribute_key="notes",this.header_title="Notes de ",this.no_data_message="Aucune note disponible"}getFormattedDate(e){return new Date(e).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/^(.)/,t=>t.toUpperCase())}getGradeRow(e){let t=parseFloat(e.note.replace(",",".")),i=[];if(this.config.compare_with_ratio!==null){let s=parseFloat(this.config.compare_with_ratio),n=t/parseFloat(e.sur.replace(",","."));i.push(n>=s?"above-ratio":"below-ratio")}else if(this.config.compare_with_class_average&&e.moyenne_classe){let s=parseFloat(e.moyenne_classe.replace(",","."));i.push(t>=s?"above-average":"below-average")}let a=e.note_sur;if(this.config.grade_format==="short"&&(a=e.note),this.config.display_new_grade_notice&&e.date_saisie){let s=new Date(e.date_saisie),n=new Date;s.getFullYear()===n.getFullYear()&&s.getMonth()===n.getMonth()&&s.getDate()===n.getDate()&&i.push("new-grade")}return v`
+    `}static getStubConfig(){return{display_header:!0,reduce_done_devoir:!0,display_done_devoir:!0,enable_slider:!1}}static getConfigElement(){return document.createElement("ecole_directe-devoirs-card-editor")}};customElements.define("ecole_directe-devoirs-card",re);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-devoirs-card",name:"Carte des devoirs pour Ecole Directe",description:"Affiche les devoirs pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#devoirs"});var qe=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),E=qe.prototype.html,rt=qe.prototype.css,le=class extends w{initCard(){this.items_attribute_key="notes",this.header_title="Notes de ",this.no_data_message="Aucune note disponible"}getFormattedDate(t){return new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/^(.)/,e=>e.toUpperCase())}getGradeRow(t){let e=parseFloat(t.note.replace(",",".")),i=[];if(this.config.compare_with_ratio!==null){let a=parseFloat(this.config.compare_with_ratio),o=e/parseFloat(t.sur.replace(",","."));i.push(o>=a?"above-ratio":"below-ratio")}else if(this.config.compare_with_class_average&&t.moyenne_classe){let a=parseFloat(t.moyenne_classe.replace(",","."));i.push(e>=a?"above-average":"below-average")}let s=t.note_sur;if(this.config.grade_format==="short"&&(s=t.note),this.config.display_new_grade_notice&&t.date_saisie){let a=new Date(t.date_saisie),o=new Date;a.getFullYear()===o.getFullYear()&&a.getMonth()===o.getMonth()&&a.getDate()===o.getDate()&&i.push("new-grade")}return E`
       <tr class="${i.join(" ")}">
         <td class="grade-color"><span></span></td>
         <td class="grade-description">
-          <span class="grade-subject">${e.matiere}</span>
-          ${this.config.display_comment?v`<span class="grade-comment">${e.commentaire}</span>`:""}
-          ${this.config.display_date?v`<span class="grade-date"
-                >${this.getFormattedDate(e.date)}</span
+          <span class="grade-subject">${t.matiere}</span>
+          ${this.config.display_comment?E`<span class="grade-comment">${t.commentaire}</span>`:""}
+          ${this.config.display_date?E`<span class="grade-date"
+                >${this.getFormattedDate(t.date)}</span
               >`:""}
-          ${this.config.display_coefficient&&e.coefficient?v`<span class="grade-coefficient"
-                >Coef. ${e.coefficient}</span
+          ${this.config.display_coefficient&&t.coefficient?E`<span class="grade-coefficient"
+                >Coef. ${t.coefficient}</span
               >`:""}
         </td>
         <td class="grade-detail">
-          ${e.non_significatif?v`<span class="grade-value non-significatif">${a}</span>`:v`<span class="grade-value">${a}</span>`}
-          ${this.config.display_class_average&&e.moyenne_classe?v`<span class="grade-class-average"
-                >Moy. ${e.moyenne_classe}</span
+          ${t.non_significatif?E`<span class="grade-value non-significatif">${s}</span>`:E`<span class="grade-value">${s}</span>`}
+          ${this.config.display_class_average&&t.moyenne_classe?E`<span class="grade-class-average"
+                >Moy. ${t.moyenne_classe}</span
               >`:""}
-          ${this.config.display_class_min&&e.min?v`<span class="grade-class-min">Min. ${e.min}</span>`:""}
-          ${this.config.display_class_max&&e.max?v`<span class="grade-class-max">Max. ${e.max}</span>`:""}
+          ${this.config.display_class_min&&t.min?E`<span class="grade-class-min">Min. ${t.min}</span>`:""}
+          ${this.config.display_class_max&&t.max?E`<span class="grade-class-max">Max. ${t.max}</span>`:""}
         </td>
       </tr>
-    `}getCardContent(){if(this.hass.states[this.config.entity]){let t=this.getItems(),i=this.config.max_grades??t.length,a=[],s=[];for(let n=0;n<i&&!(n>=t.length);n++){let r=t[n];a.push(this.getGradeRow(r))}return a.length>0?s.push(v`<table>
-            ${a}
-          </table>`):s.push(this.noDataMessage()),s}}getDefaultConfig(){return{grade_format:"full",display_header:!0,display_date:!0,display_comment:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_coefficient:!0,display_class_min:!0,display_class_max:!0,display_new_grade_notice:!0,max_grades:null}}static get styles(){return Je`
+    `}getCardContent(){if(this.hass.states[this.config.entity]){let e=this.getItems(),i=this.config.max_grades??e.length,s=[],a=[];for(let o=0;o<i&&!(o>=e.length);o++){let n=e[o];s.push(this.getGradeRow(n))}return s.length>0?a.push(E`<table>
+            ${s}
+          </table>`):a.push(this.noDataMessage()),a}}getDefaultConfig(){return{grade_format:"full",display_header:!0,display_date:!0,display_comment:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_coefficient:!0,display_class_min:!0,display_class_max:!0,display_new_grade_notice:!0,max_grades:null}}static get styles(){return rt`
       ${super.styles}
       table {
         font-size: 0.9em;
@@ -549,42 +586,42 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       .grade-class-min + .grade-class-max:before {
         content: " - ";
       }
-    `}static getStubConfig(){return{grade_format:"full",display_header:!0,display_date:!0,display_comment:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_coefficient:!0,display_class_min:!0,display_class_max:!0,display_new_grade_notice:!0,max_grades:null}}static getConfigElement(){return document.createElement("ecole_directe-notes-card-editor")}};customElements.define("ecole_directe-notes-card",te);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-notes-card",name:"Carte des notes pour Ecole Directe",description:"Affiche les notes pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#notes"});var Le=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),w=Le.prototype.html,Qe=Le.prototype.css,ie=class extends _{initCard(){this.items_attribute_key="Disciplines",this.header_title="Moyennes de ",this.no_data_message="Aucune moyenne"}getOverallAverageRow(){let e=`${this.config.entity}`;if(!this.hass.states[e])return w``;let t=this.hass.states[e].state;if(!t)return w``;let i=parseFloat(t.replace(",",".")),a=[];if(this.config.compare_with_ratio!==null){let s=parseFloat(this.config.compare_with_ratio);a.push(i>=s?"above-ratio":"below-ratio")}return w`
-      <tr class="${a.join(" ")} overall-average">
+    `}static getStubConfig(){return{grade_format:"full",display_header:!0,display_date:!0,display_comment:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_coefficient:!0,display_class_min:!0,display_class_max:!0,display_new_grade_notice:!0,max_grades:null}}static getConfigElement(){return document.createElement("ecole_directe-notes-card-editor")}};customElements.define("ecole_directe-notes-card",le);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-notes-card",name:"Carte des notes pour Ecole Directe",description:"Affiche les notes pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#notes"});var Be=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),F=Be.prototype.html,lt=Be.prototype.css,de=class extends w{initCard(){this.items_attribute_key="Disciplines",this.header_title="Moyennes de ",this.no_data_message="Aucune moyenne"}getOverallAverageRow(){let t=`${this.config.entity}`;if(!this.hass.states[t])return F``;let e=this.hass.states[t].state;if(!e)return F``;let i=parseFloat(e.replace(",",".")),s=[];if(this.config.compare_with_ratio!==null){let a=parseFloat(this.config.compare_with_ratio);s.push(i>=a?"above-ratio":"below-ratio")}return F`
+      <tr class="${s.join(" ")} overall-average">
         <td class="average-color"><span></span></td>
         <td class="average-description">
           <span class="average-subject">Moyenne générale</span>
         </td>
         <td class="average-detail">
           <span class="average-value"
-            ><span>${t.replace(".",",")}</span></span
+            ><span>${e.replace(".",",")}</span></span
           >
         </td>
       </tr>
-    `}getAverageRow(e){let t=parseFloat(e.moyenne.replace(",",".")),i=[];if(this.config.compare_with_ratio!==null){let a=parseFloat(this.config.compare_with_ratio);i.push(t>=a?"above-ratio":"below-ratio")}else if(this.config.compare_with_class_average&&e.moyenneClasse){let a=parseFloat(e.moyenneClasse.replace(",","."));i.push(t>=a?"above-average":"below-average")}return w`
+    `}getAverageRow(t){let e=parseFloat(t.moyenne.replace(",",".")),i=[];if(this.config.compare_with_ratio!==null){let s=parseFloat(this.config.compare_with_ratio);i.push(e>=s?"above-ratio":"below-ratio")}else if(this.config.compare_with_class_average&&t.moyenneClasse){let s=parseFloat(t.moyenneClasse.replace(",","."));i.push(e>=s?"above-average":"below-average")}return F`
       <tr class="${i.join(" ")}">
         <td class="average-color">
           <span style="background-color:Grey"></span>
         </td>
         <td class="average-description">
-          <span class="average-subject">${e.nom}</span>
+          <span class="average-subject">${t.nom}</span>
         </td>
         <td class="average-detail">
-          <span class="average-value">${e.moyenne}</span>
-          ${this.config.display_class_average&&e.moyenneClasse?w`<span class="average-class-average"
-                >Classe ${e.moyenneClasse}</span
+          <span class="average-value">${t.moyenne}</span>
+          ${this.config.display_class_average&&t.moyenneClasse?F`<span class="average-class-average"
+                >Classe ${t.moyenneClasse}</span
               >`:""}
-          ${this.config.display_class_min&&e.moyenneMin?w`<span class="average-class-min"
-                >Min. ${e.moyenneMin}</span
+          ${this.config.display_class_min&&t.moyenneMin?F`<span class="average-class-min"
+                >Min. ${t.moyenneMin}</span
               >`:""}
-          ${this.config.display_class_max&&e.moyenneMax?w`<span class="average-class-max"
-                >Max. ${e.moyenneMax}</span
+          ${this.config.display_class_max&&t.moyenneMax?F`<span class="average-class-max"
+                >Max. ${t.moyenneMax}</span
               >`:""}
         </td>
       </tr>
-    `}getCardContent(){if(this.hass.states[this.config.entity]){let t=this.getItems(),i=[],a=[];this.config.display_overall_average&&a.push(this.getOverallAverageRow());for(let s=0;s<t.length;s++){let n=t[s];a.push(this.getAverageRow(n))}return a.length>0?i.push(w`<table>
-            ${a}
-          </table>`):i.push(this.noDataMessage()),i}return[]}getDefaultConfig(){return{display_header:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_class_min:!0,display_class_max:!0,display_overall_average:!0}}static get styles(){return Qe`
+    `}getCardContent(){if(this.hass.states[this.config.entity]){let e=this.getItems(),i=[],s=[];this.config.display_overall_average&&s.push(this.getOverallAverageRow());for(let a=0;a<e.length;a++){let o=e[a];s.push(this.getAverageRow(o))}return s.length>0?i.push(F`<table>
+            ${s}
+          </table>`):i.push(this.noDataMessage()),i}return[]}getDefaultConfig(){return{display_header:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_class_min:!0,display_class_max:!0,display_overall_average:!0}}static get styles(){return lt`
       ${super.styles}
       table {
         font-size: 0.9em;
@@ -688,57 +725,57 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       .average-class-min + .average-class-max:before {
         content: " - ";
       }
-    `}static getStubConfig(){return{display_header:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_class_min:!0,display_class_max:!0}}static getConfigElement(){return document.createElement("ecole_directe-moyennes-card-editor")}};customElements.define("ecole_directe-moyennes-card",ie);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-moyennes-card",name:"Carte des moyennes pour Ecole Directe",description:"Affiche les moyennes pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#moyennes"});var Te=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),b=Te.prototype.html,et=Te.prototype.css,ae=class extends _{initCard(){this.items_attribute_key="Evaluations",this.header_title="Evaluations de ",this.no_data_message="Pas d'\xE9valuation \xE0 afficher"}getFormattedDate(e){return new Date(e).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/^(.)/,t=>t.toUpperCase())}getAcquisitionRow(e,t){return b`
-      <tr class="acquisition-row acquisition-row-${t}">
+    `}static getStubConfig(){return{display_header:!0,display_class_average:!0,compare_with_class_average:!0,compare_with_ratio:null,display_class_min:!0,display_class_max:!0}}static getConfigElement(){return document.createElement("ecole_directe-moyennes-card-editor")}};customElements.define("ecole_directe-moyennes-card",de);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-moyennes-card",name:"Carte des moyennes pour Ecole Directe",description:"Affiche les moyennes pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#moyennes"});var Ue=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),D=Ue.prototype.html,dt=Ue.prototype.css,ce=class extends w{initCard(){this.items_attribute_key="Evaluations",this.header_title="Evaluations de ",this.no_data_message="Pas d'\xE9valuation \xE0 afficher"}getFormattedDate(t){return new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/^(.)/,e=>e.toUpperCase())}getAcquisitionRow(t,e){return D`
+      <tr class="acquisition-row acquisition-row-${e}">
         <td></td>
         <td colspan="2">
           <div class="acquisition-item">
             <span class="acquisition-description">
-              <span class="acquisition-label">${e.competence}</span>${e.descriptif?b`<span class="acquisition-detail">${e.descriptif}</span>`:""}
+              <span class="acquisition-label">${t.competence}</span>${t.descriptif?D`<span class="acquisition-detail">${t.descriptif}</span>`:""}
             </span>
-            ${this.getAcquisitionIcon(e)}
+            ${this.getAcquisitionIcon(t)}
           </div>
         </td>
       </tr>
-    `}getAcquisitionIcon(e){let t=this.config.mapping_evaluations[e.valeur]||e.valeur,i="";return t==="A+"?i="+":t==="Abs"&&(i="a"),b`
+    `}getAcquisitionIcon(t){let e=this.config.mapping_evaluations[t.valeur]||t.valeur,i="";return e==="A+"?i="+":e==="Abs"&&(i="a"),D`
       <div class="acquisition-status">
         <span
-          title="${e.level||""}"
-          class="acquisition-icon acquisition-icon-${t}"
+          title="${t.level||""}"
+          class="acquisition-icon acquisition-icon-${e}"
         >
           ${i}
         </span>
       </div>
-    `}toggleEvaluation(e){let t=e.currentTarget,i=t.closest(".evaluation-group");i&&i.classList.toggle("open",t.checked)}getEvaluationRow(e,t){let i=e.elements_programme,a=[],s=[],n="grey";for(let r=0;r<i.length;r++)a.push(this.getAcquisitionIcon(i[r])),s.push(this.getAcquisitionRow(i[r],t));return b`
+    `}toggleEvaluation(t){let e=t.currentTarget,i=e.closest(".evaluation-group");i&&i.classList.toggle("open",e.checked)}getEvaluationRow(t,e){let i=t.elements_programme,s=[],a=[],o="grey";for(let n=0;n<i.length;n++)s.push(this.getAcquisitionIcon(i[n])),a.push(this.getAcquisitionRow(i[n],e));return D`
       <tbody class="evaluation-group">
         <tr class="evaluation-row">
           <td class="evaluation-color">
-            <span style="background-color:${n}"></span>
+            <span style="background-color:${o}"></span>
           </td>
           <td class="evaluation-description">
-            <label for="evaluation-full-detail-${t}">
-              <span class="evaluation-subject">${e.matiere}</span>
+            <label for="evaluation-full-detail-${e}">
+              <span class="evaluation-subject">${t.matiere}</span>
             </label>
-            <input type="checkbox" id="evaluation-full-detail-${t}" @change="${this.toggleEvaluation}" />
-            ${this.config.display_comment?b`<span class="evaluation-comment">${e.devoir}</span>`:""}
-            ${this.config.display_date?b`<span class="evaluation-date"
-                  >${this.getFormattedDate(e.date)}</span
+            <input type="checkbox" id="evaluation-full-detail-${e}" @change="${this.toggleEvaluation}" />
+            ${this.config.display_comment?D`<span class="evaluation-comment">${t.devoir}</span>`:""}
+            ${this.config.display_date?D`<span class="evaluation-date"
+                  >${this.getFormattedDate(t.date)}</span
                 >`:""}
           </td>
-          <td class="evaluation-detail">${a}</td>
+          <td class="evaluation-detail">${s}</td>
         </tr>
-        ${s}
+        ${a}
       </tbody>
-    `}getLegendHeader(){let t=this.hass.states[this.config.entity]?.attributes?.level_mapping;return t?b`
+    `}getLegendHeader(){let e=this.hass.states[this.config.entity]?.attributes?.level_mapping;return e?D`
       <div class="evaluation-legend">
-        <span class="legend-item"><span class="acquisition-icon acquisition-icon-4"></span> ${t[4]}</span>
-        <span class="legend-item"><span class="acquisition-icon acquisition-icon-3"></span> ${t[3]}</span>
-        <span class="legend-item"><span class="acquisition-icon acquisition-icon-2"></span> ${t[2]}</span>
-        <span class="legend-item"><span class="acquisition-icon acquisition-icon-1"></span> ${t[1]}</span>
+        <span class="legend-item"><span class="acquisition-icon acquisition-icon-4"></span> ${e[4]}</span>
+        <span class="legend-item"><span class="acquisition-icon acquisition-icon-3"></span> ${e[3]}</span>
+        <span class="legend-item"><span class="acquisition-icon acquisition-icon-2"></span> ${e[2]}</span>
+        <span class="legend-item"><span class="acquisition-icon acquisition-icon-1"></span> ${e[1]}</span>
       </div>
-    `:b``}getCardContent(){if(this.hass.states[this.config.entity]){let t=this.getItems(),i=this.config.max_evaluations??t.length,a=[],s=[];s.push(this.getLegendHeader());for(let n=0;n<i&&!(n>=t.length);n++){let r=t[n];a.push(this.getEvaluationRow(r,n))}return a.length>0?s.push(b`<table>
-            ${a}
-          </table>`):s.push(this.noDataMessage()),s}return[]}getDefaultConfig(){return{display_header:!0,display_description:!0,display_teacher:!0,display_date:!0,display_comment:!0,max_evaluations:null,mapping_evaluations:{}}}static get styles(){return et`
+    `:D``}getCardContent(){if(this.hass.states[this.config.entity]){let e=this.getItems(),i=this.config.max_evaluations??e.length,s=[],a=[];a.push(this.getLegendHeader());for(let o=0;o<i&&!(o>=e.length);o++){let n=e[o];s.push(this.getEvaluationRow(n,o))}return s.length>0?a.push(D`<table>
+            ${s}
+          </table>`):a.push(this.noDataMessage()),a}return[]}getDefaultConfig(){return{display_header:!0,display_description:!0,display_teacher:!0,display_date:!0,display_comment:!0,max_evaluations:null,mapping_evaluations:{}}}static get styles(){return dt`
       ${super.styles}
       table {
         font-size: 0.9em;
@@ -902,29 +939,29 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       .acquisition-row td:nth-child(2) {
         text-align: left;
       }
-    `}static getStubConfig(){return{display_header:!0,display_description:!0,display_teacher:!0,display_date:!0,display_comment:!0,max_evaluations:null,mapping_evaluations:{}}}static getConfigElement(){return document.createElement("ecole_directe-evaluations-card-editor")}};customElements.define("ecole_directe-evaluations-card",ae);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-evaluations-card",name:"Carte des \xE9valuations pour Ecole Directe",description:"Affiche les \xE9valuations pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#evaluations"});var Oe=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),M=Oe.prototype.html,tt=Oe.prototype.css,se=class extends _{getAbsencesRetardsRow(e){let t=M`
+    `}static getStubConfig(){return{display_header:!0,display_description:!0,display_teacher:!0,display_date:!0,display_comment:!0,max_evaluations:null,mapping_evaluations:{}}}static getConfigElement(){return document.createElement("ecole_directe-evaluations-card-editor")}};customElements.define("ecole_directe-evaluations-card",ce);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-evaluations-card",name:"Carte des \xE9valuations pour Ecole Directe",description:"Affiche les \xE9valuations pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#evaluations"});var ze=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),I=ze.prototype.html,ct=ze.prototype.css,pe=class extends w{getAbsencesRetardsRow(t){let e=I`
       <tr>
         <td class="absence-status">
           <span
-            >${e.justifie?M`<ha-icon icon="mdi:check"></ha-icon>`:M`<ha-icon icon="mdi:clock-alert-outline"></ha-icon>`}</span
+            >${t.justifie?I`<ha-icon icon="mdi:check"></ha-icon>`:I`<ha-icon icon="mdi:clock-alert-outline"></ha-icon>`}</span
           >
         </td>
         <td>
           <span
-            style="background-color:${e.justifie?"#107c41":"#e73a1f"}"
+            style="background-color:${t.justifie?"#107c41":"#e73a1f"}"
           ></span>
         </td>
         <td>
-          <span class="absence-from">${e.display_date}</span
-          ><br /><span class="absence-hours">${e.libelle}</span>
+          <span class="absence-from">${t.display_date}</span
+          ><br /><span class="absence-hours">${t.libelle}</span>
         </td>
         <td>
-          <span class="absence-reason">${e.motif}</span>
+          <span class="absence-reason">${t.motif}</span>
         </td>
       </tr>
-    `;return M`${t}`}initCard(){this.hass.states[this.config.entity].attributes.Absences?(this.items_attribute_key="Absences",this.header_title="Absences de ",this.no_data_message="Aucune absence"):(this.items_attribute_key="Retards",this.header_title="Retards de ",this.no_data_message="Aucun retard")}getCardContent(){if(this.hass.states[this.config.entity]){let t=this.getItems(),i=[],a=[];for(let s=0;s<t.length&&!(this.config.max&&this.config.max<s);s++)a.push(this.getAbsencesRetardsRow(t[s]));return t.length>0?i.push(M`<table>
-            ${a}
-          </table>`):i.push(this.noDataMessage()),i}}getDefaultConfig(){return{display_header:!0,max:null}}static get styles(){return tt`
+    `;return I`${e}`}initCard(){this.hass.states[this.config.entity].attributes.Absences?(this.items_attribute_key="Absences",this.header_title="Absences de ",this.no_data_message="Aucune absence"):(this.items_attribute_key="Retards",this.header_title="Retards de ",this.no_data_message="Aucun retard")}getCardContent(){if(this.hass.states[this.config.entity]){let e=this.getItems(),i=[],s=[];for(let a=0;a<e.length&&!(this.config.max&&this.config.max<a);a++)s.push(this.getAbsencesRetardsRow(e[a]));return e.length>0?i.push(I`<table>
+            ${s}
+          </table>`):i.push(this.noDataMessage()),i}}getDefaultConfig(){return{display_header:!0,max:null}}static get styles(){return ct`
       ${super.styles}
       table {
         clear: both;
@@ -974,58 +1011,58 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       table + div {
         border-top: 1px solid white;
       }
-    `}static getStubConfig(){return{display_header:!0,max:null}}static getConfigElement(){return document.createElement("ecole_directe-absences-retards-card-editor")}};customElements.define("ecole_directe-absences-retards-card",se);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-absences-retards-card",name:"Carte Absences/Retards pour Ecole Directe",description:"Affiche les absences ou les retards pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#absences"});var oe=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),R=oe.prototype.html,it=oe.prototype.css,ne=class extends oe{static get properties(){return{hass:{},_config:{}}}setConfig(e){this._config=e,this.loadEntityPicker()}_valueChanged(e){let t=Object.assign({},this._config);typeof e.target.checked<"u"?t[e.target.configValue]=e.target.checked:t[e.target.configValue]=e.target.value==""?null:e.target.value,this._config=t;let i=new CustomEvent("config-changed",{detail:{config:t},bubbles:!0,composed:!0});this.dispatchEvent(i)}buildSelectField(e,t,i,a,s){let n=[];for(let r=0;r<i.length;r++){let l=i[r];n.push(R`<ha-list-item .value="${l.value}"
+    `}static getStubConfig(){return{display_header:!0,max:null}}static getConfigElement(){return document.createElement("ecole_directe-absences-retards-card-editor")}};customElements.define("ecole_directe-absences-retards-card",pe);window.customCards=window.customCards||[];window.customCards.push({type:"ecole_directe-absences-retards-card",name:"Carte Absences/Retards pour Ecole Directe",description:"Affiche les absences ou les retards pour Ecole Directe",documentationURL:"https://github.com/hacf-fr/EcoleDirecteHACards?tab=readme-ov-file#absences"});var ue=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),P=ue.prototype.html,pt=ue.prototype.css,he=class extends ue{static get properties(){return{hass:{},_config:{}}}setConfig(t){this._config=t,this.loadEntityPicker()}_valueChanged(t){let e=Object.assign({},this._config);typeof t.target.checked<"u"?e[t.target.configValue]=t.target.checked:e[t.target.configValue]=t.target.value==""?null:t.target.value,this._config=e;let i=new CustomEvent("config-changed",{detail:{config:e},bubbles:!0,composed:!0});this.dispatchEvent(i)}buildSelectField(t,e,i,s,a){let o=[];for(let n=0;n<i.length;n++){let l=i[n];o.push(P`<ha-list-item .value="${l.value}"
           >${l.label}</ha-list-item
-        >`)}return R`
+        >`)}return P`
       <ha-select
-        label="${e}"
-        .value=${a||s}
-        .configValue=${t}
+        label="${t}"
+        .value=${s||a}
+        .configValue=${e}
         @change=${this._valueChanged}
-        @closed=${r=>r.stopPropagation()}
+        @closed=${n=>n.stopPropagation()}
       >
-        ${n}
+        ${o}
       </ha-select>
-    `}buildSwitchField(e,t,i,a){return typeof i!="boolean"&&(i=a),R`
-      <ha-formfield class="switch-wrapper" .label="${e}">
+    `}buildSwitchField(t,e,i,s){return typeof i!="boolean"&&(i=s),P`
+      <ha-formfield class="switch-wrapper" .label="${t}">
         <ha-switch
-          name="${t}"
+          name="${e}"
           .checked=${i}
-          .configValue="${t}"
+          .configValue="${e}"
           @change=${this._valueChanged}
         ></ha-switch>
       </ha-formfield>
-    `}buildNumberField(e,t,i,a,s){return R`
+    `}buildNumberField(t,e,i,s,a){return P`
       <ha-textfield
         type="number"
-        step="${s||1}"
-        label="${e}"
-        .value=${i||a}
-        .configValue=${t}
+        step="${a||1}"
+        label="${t}"
+        .value=${i||s}
+        .configValue=${e}
         @change=${this._valueChanged}
       >
       </ha-textfield>
-    `}buildTextField(e,t,i,a){return R`
+    `}buildTextField(t,e,i,s){return P`
       <ha-textfield
-        label="${e}"
-        .value=${i||a}
-        .configValue=${t}
+        label="${t}"
+        .value=${i||s}
+        .configValue=${e}
         @change=${this._valueChanged}
         @keyup=${this._valueChanged}
       >
       </ha-textfield>
-    `}buildEntityPickerField(e,t,i,a){let s=new RegExp("ed_(.*)_"+a);return R`
+    `}buildEntityPickerField(t,e,i,s){let a=new RegExp("ed_(.*)_"+s);return P`
       <ha-entity-picker
-        label="${e}"
+        label="${t}"
         .hass=${this.hass}
         .value=${i||""}
-        .configValue=${t}
+        .configValue=${e}
         .includeDomains="sensor"
-        .entityFilter="${n=>s.test(n.entity_id)}"
+        .entityFilter="${o=>a.test(o.entity_id)}"
         @value-changed=${this._valueChanged}
         allow-custom-entity
       ></ha-entity-picker>
-    `}async loadEntityPicker(){if(window.customElements.get("ha-entity-picker"))return;await(await(await window.loadCardHelpers()).createCardElement({type:"entities",entities:[]})).constructor.getConfigElement()}static get styles(){return it`
+    `}async loadEntityPicker(){if(window.customElements.get("ha-entity-picker"))return;await(await(await window.loadCardHelpers()).createCardElement({type:"entities",entities:[]})).constructor.getConfigElement()}static get styles(){return pt`
       ha-formfield {
         display: block;
         padding-top: 20px;
@@ -1040,24 +1077,26 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
         width: 100%;
         padding-top: 15px;
       }
-    `}},f=ne;var at=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),He=at.prototype.html,re=class extends f{render(){return!this.hass||!this._config?He``:He`
-      ${this.buildEntityPickerField("Timetable entity","entity",this._config.entity,"emploi_du_temps_(semaine_en_cours|semaine_suivante|semaine_apres_suivante|aujourd_hui|demain|jour_suivant)")}
+    `}},x=he;var ht=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ie=ht.prototype.html,ge=class extends x{render(){if(!this.hass||!this._config)return Ie``;let t=this._config.entity||Array.isArray(this._config.entities)&&this._config.entities[0]||"";return Ie`
+      ${this.buildEntityPickerField("Timetable entity","entity",t,"emploi_du_temps_(semaine_en_cours|semaine_suivante|semaine_apres_suivante|aujourd_hui|demain|jour_suivant)")}
+      ${this.buildSwitchField("Display next week","display_next_week",this._config.display_next_week,!1)}
+      ${this.buildSwitchField("Display week after next","display_week_after_next",this._config.display_week_after_next,!1)}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header,!0)}
       ${this.buildSwitchField("Display classroom","display_classroom",this._config.display_classroom,!0)}
       ${this.buildSwitchField("Display teacher","display_teacher",this._config.display_teacher,!0)}
       ${this.buildSwitchField("Display day hours","display_day_hours",this._config.display_day_hours,!0)}
       ${this.buildSwitchField("Display lunch break","display_lunch_break",this._config.display_lunch_break,!0)}
-      ${this.buildSwitchField("Dim ended lessons","dim_ended_lessons",this._config.dim_ended_lessons,!0)}
+      ${this.buildSelectField("Ended lessons","ended_lessons",[{value:"none",label:"Normal"},{value:"dim",label:"Dim"},{value:"hide",label:"Cach\xE9"}],this._config.ended_lessons,"dim")}
       ${this.buildSwitchField("Enable slider","enable_slider",this._config.enable_slider,!1)}
       ${this.buildSwitchField("Auto switch to next day (if slider enabled)","switch_to_next_day",this._config.switch_to_next_day,!1)}
       ${this.buildSwitchField("Display free time slots","display_free_time_slots",this._config.display_free_time_slots,!0)}
-    `}};customElements.define("ecole_directe-emploi_temps-card-editor",re);var st=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),je=st.prototype.html,le=class extends f{render(){return!this.hass||!this._config?je``:je`
+    `}};customElements.define("ecole_directe-emploi_temps-card-editor",ge);var ut=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ve=ut.prototype.html,me=class extends x{render(){return!this.hass||!this._config?Ve``:Ve`
       ${this.buildEntityPickerField("Devoir entity","entity",this._config.entity,"devoirs($|_(semaine_en_cours|semaine_suivante|semaine_apres_suivante|aujourd_hui|demain|jour_suivant))")}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header)}
       ${this.buildSwitchField("Reduce done devoir","reduce_done_devoir",this._config.reduce_done_devoir)}
       ${this.buildSwitchField("Display done devoir","display_done_devoir",this._config.display_done_devoir)}
       ${this.buildSwitchField("Enable slider","enable_slider",this._config.enable_slider,!1)}
-    `}};customElements.define("ecole_directe-devoirs-card-editor",le);var nt=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Me=nt.prototype.html,de=class extends f{render(){return!this.hass||!this._config?Me``:Me`
+    `}};customElements.define("ecole_directe-devoirs-card-editor",me);var gt=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),We=gt.prototype.html,fe=class extends x{render(){return!this.hass||!this._config?We``:We`
       ${this.buildEntityPickerField("Notes entity","entity",this._config.entity,"notes")}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header)}
       ${this.buildSwitchField("Display date","display_date",this._config.display_date)}
@@ -1069,7 +1108,7 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       ${this.buildSwitchField("Display class min","display_class_min",this._config.display_class_min)}
       ${this.buildSwitchField("Display class max","display_class_max",this._config.display_class_max)}
       ${this.buildSwitchField("Display new grade notice","display_new_grade_notice",this._config.display_new_grade_notice)}
-    `}};customElements.define("ecole_directe-notes-card-editor",de);var ot=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Pe=ot.prototype.html,ce=class extends f{render(){return!this.hass||!this._config?Pe``:Pe`
+    `}};customElements.define("ecole_directe-notes-card-editor",fe);var mt=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ke=mt.prototype.html,_e=class extends x{render(){return!this.hass||!this._config?Ke``:Ke`
       ${this.buildEntityPickerField("Evaluations entity","entity",this._config.entity,"evaluations")}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header)}
       ${this.buildSwitchField("Display description","display_description",this._config.display_description)}
@@ -1077,7 +1116,7 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       ${this.buildSwitchField("Display date","display_date",this._config.display_date)}
       ${this.buildSwitchField("Display comment","display_comment",this._config.display_comment)}
       ${this.buildNumberField("Max evaluations","max_evaluations",this._config.max_evaluations)}
-    `}};customElements.define("ecole_directe-evaluations-card-editor",ce);var rt=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ne=rt.prototype.html,pe=class extends f{render(){return!this.hass||!this._config?Ne``:Ne`
+    `}};customElements.define("ecole_directe-evaluations-card-editor",_e);var ft=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ye=ft.prototype.html,ye=class extends x{render(){return!this.hass||!this._config?Ye``:Ye`
       ${this.buildEntityPickerField("Cpateur moyennes","entity",this._config.entity,"moyenne_generale")}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header)}
       ${this.buildSwitchField("Display class average","display_class_average",this._config.display_class_average)}
@@ -1086,11 +1125,11 @@ var I=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),C=I.prototy
       ${this.buildSwitchField("Display class min","display_class_min",this._config.display_class_min)}
       ${this.buildSwitchField("Display class max","display_class_max",this._config.display_class_max)}
       ${this.buildSwitchField("Display overall average","display_overall_average",this._config.display_overall_average,!0)}
-    `}};customElements.define("ecole_directe-moyennes-card-editor",pe);var lt=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),qe=lt.prototype.html,he=class extends f{render(){return!this.hass||!this._config?qe``:qe`
+    `}};customElements.define("ecole_directe-moyennes-card-editor",ye);var _t=Object.getPrototypeOf(customElements.get("ha-panel-lovelace")),Ge=_t.prototype.html,ve=class extends x{render(){return!this.hass||!this._config?Ge``:Ge`
       ${this.buildEntityPickerField("Absences/Retards entity","entity",this._config.entity,"(absences|retards)")}
       ${this.buildSwitchField("Display header","display_header",this._config.display_header)}
       ${this.buildNumberField("Max","max",this._config.max)}
-    `}};customElements.define("ecole_directe-absences-retards-card-editor",he);
+    `}};customElements.define("ecole_directe-absences-retards-card-editor",ve);
 /*! Bundled license information:
 
 lit-html/lit-html.js:

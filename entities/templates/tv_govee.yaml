@@ -1,0 +1,136 @@
+- binary_sensor:
+    - name: "PS5 is in use"
+      unique_id: "ps5_is_in_use"
+      device_class: running
+      icon: mdi:sony-playstation
+      delay_on: "00:00:05"
+      delay_off: "00:00:15"
+      state: >-
+        {% set p = states('sensor.tv_active_power') | float(0) %}
+        {% set ps5_mqtt = states('switch.ps5_994_power') %}
+        {% if ps5_mqtt == 'on' %}
+          true
+        {% elif ps5_mqtt in ['unavailable', 'unknown', 'none'] %}
+          {# Failsafe si ps5-mqtt est hors-ligne : la TV seule ne dépasse jamais 136 W, la PS5 consomme >= 140 W #}
+          {{ p >= 140 }}
+        {% else %}
+          false
+        {% endif %}
+      attributes:
+        mode: >-
+          {% set p = states('sensor.tv_active_power') | float(0) %}
+          {% set ps5_mqtt = states('switch.ps5_994_power') %}
+          {% set active = (ps5_mqtt == 'on') or (ps5_mqtt in ['unavailable', 'unknown', 'none'] and p >= 140) %}
+          {% if not active %}
+            off
+          {% elif p > 245 %}
+            tv
+          {% else %}
+            remote_play
+          {% endif %}
+        detection_source: >-
+          {% if states('switch.ps5_994_power') not in ['unavailable', 'unknown', 'none'] %}
+            ps5_mqtt_local_ddp
+          {% else %}
+            power_failsafe
+          {% endif %}
+
+    - name: "Switch is in use"
+      unique_id: "switch_is_in_use"
+      device_class: running
+      icon: mdi:nintendo-switch
+      delay_on: "00:00:10"
+      delay_off: "00:00:30"
+      state: >-
+        {{ is_state('device_tracker.unifi_switch_2', 'home') }}
+      attributes:
+        tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
+        mode: >-
+          {% set p = states('sensor.tv_active_power') | float(0) %}
+          {% set ps5_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
+          {% if not is_state('device_tracker.unifi_switch_2', 'home') %}
+            off
+          {% elif not ps5_on and p > 80 %}
+            docked_tv
+          {% else %}
+            handheld_or_online
+          {% endif %}
+
+    - name: "TV is in use"
+      unique_id: "tv_is_in_use"
+      device_class: running
+      icon: mdi:television
+      delay_on: "00:00:15"
+      delay_off: "00:00:45"
+      state: >-
+        {% set p = states('sensor.tv_active_power') | float(0) %}
+        {% set ps5_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
+        {% if ps5_on %}
+          {{ p > 245 }}
+        {% else %}
+          {{ p > 80 }}
+        {% endif %}
+      attributes:
+        tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
+        ps5_in_use: "{{ is_state('binary_sensor.ps5_is_in_use', 'on') }}"
+        switch_in_use: "{{ is_state('binary_sensor.switch_is_in_use', 'on') }}"
+        ps5_remote_play_only: >-
+          {% set p = states('sensor.tv_active_power') | float(0) %}
+          {{ is_state('binary_sensor.ps5_is_in_use', 'on') and p <= 245 }}
+
+    - name: "Salon suffisamment sombre pour Govee TV"
+      unique_id: "living_room_dark_for_govee"
+      icon: mdi:weather-night
+      delay_on: "00:00:30"
+      delay_off: "00:01:00"
+      state: >-
+        {% set wc_state = states('sensor.wordclock_wordclock_light_sensor') %}
+        {% set wc_thresh = states('input_number.govee_tv_wordclock_dark_threshold') | float(150) %}
+        {% if wc_state not in ['unavailable', 'unknown', 'none'] %}
+          {{ (wc_state | float(0)) < wc_thresh }}
+        {% else %}
+          {# Failsafe si la WordClock est déconnectée : élévation solaire ajustée selon météo et saison #}
+          {% set elev = state_attr('sun.sun', 'elevation') | float(0) %}
+          {% set weather = states('weather.cesson_sevigne') %}
+          {% set clouds = states('sensor.cesson_sevigne_cloud_cover') | float(0) %}
+          {% set season = states('sensor.season') %}
+          {% set base_elev = 2.0 %}
+          {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
+          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+            {% set weather_bonus = 6.0 %}
+          {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
+            {% set weather_bonus = 4.0 %}
+          {% elif weather in ['cloudy'] or clouds >= 60 %}
+            {% set weather_bonus = 2.5 %}
+          {% elif weather in ['partlycloudy'] or clouds >= 30 %}
+            {% set weather_bonus = 1.0 %}
+          {% else %}
+            {% set weather_bonus = 0.0 %}
+          {% endif %}
+          {{ elev < (base_elev + season_bonus + weather_bonus) }}
+        {% endif %}
+      attributes:
+        source: >-
+          {% if states('sensor.wordclock_wordclock_light_sensor') not in ['unavailable', 'unknown', 'none'] %}
+            wordclock_ldr
+          {% else %}
+            sun_weather_season_failsafe
+          {% endif %}
+        failsafe_elevation_threshold: >-
+          {% set weather = states('weather.cesson_sevigne') %}
+          {% set clouds = states('sensor.cesson_sevigne_cloud_cover') | float(0) %}
+          {% set season = states('sensor.season') %}
+          {% set base_elev = 2.0 %}
+          {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
+          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+            {% set weather_bonus = 6.0 %}
+          {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
+            {% set weather_bonus = 4.0 %}
+          {% elif weather in ['cloudy'] or clouds >= 60 %}
+            {% set weather_bonus = 2.5 %}
+          {% elif weather in ['partlycloudy'] or clouds >= 30 %}
+            {% set weather_bonus = 1.0 %}
+          {% else %}
+            {% set weather_bonus = 0.0 %}
+          {% endif %}
+          {{ base_elev + season_bonus + weather_bonus }}

@@ -433,7 +433,7 @@
                   "action": {
                     "service": "cover.toggle"
                   },
-                  "entity": "cover.volets_chambre",
+                  "entity": "cover.volets_chambre_rose",
                   "map_state": {
                     "open": "mdi:window-shutter-open",
                     "closed": "mdi:window-shutter",
@@ -1401,7 +1401,8 @@
               "type": "vertical-stack",
               "cards": [
                 {
-                  "type": "energy-usage-graph"
+                  "type": "energy-usage-graph",
+                  "show_legend": false
                 },
                 {
                   "type": "energy-distribution",
