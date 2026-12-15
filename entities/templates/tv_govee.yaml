@@ -42,13 +42,13 @@
       delay_on: "00:00:10"
       delay_off: "00:00:30"
       state: >-
-        {{ is_state('device_tracker.switch_2', 'home') }}
+        {{ is_state('device_tracker.unifi_switch_2', 'home') }}
       attributes:
         tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
         mode: >-
           {% set p = states('sensor.tv_active_power') | float(0) %}
           {% set ps5_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
-          {% if not is_state('device_tracker.switch_2', 'home') %}
+          {% if not is_state('device_tracker.unifi_switch_2', 'home') %}
             off
           {% elif not ps5_on and p > 80 %}
             docked_tv
