@@ -326,7 +326,110 @@ Automations related to the terrace.
 
 ### [TV](tv.yaml)
 
-Automations related to the television.
+Automations and template sensors controlling the living room **Govee TV** LED
+backlight (`light.govee_tv`, model `H605C` via
+[`Kosztyk/govee_native`](https://github.com/Kosztyk/govee_native)).
+
+The logic is split between:
+
+- [`entities/templates/tv_govee.yaml`](../entities/templates/tv_govee.yaml) for
+  the template `binary_sensor` entities
+- [`entities/input_number/govee_tv.yaml`](../entities/input_number/govee_tv.yaml)
+  for the configurable hysteresis thresholds
+- [`automations/tv.yaml`](tv.yaml) for the reactive turn-on / turn-off
+  automations
+
+#### 1. Distinguishing TV usage from PS5 Remote Play (with dual-threshold hysteresis)
+
+All living room TV equipment (TV, PS5, Nintendo Switch dock, speakers, Govee
+strip, and the salon `U6-Mesh` AP) shares a single Zigbee smart plug
+(`switch.tv_switch` / `sensor.tv_active_power`). Measured power draw by state:
+
+| Devices active | Observed power (`sensor.tv_active_power`) | Desired Govee TV state |
+| --- | --- | --- |
+| Base standby (*talon*: AP, speakers, standby TV/PS5) | `21 – 33 W` | Off |
+| TV only (menus / streaming) or TV + Switch | `120 – 136 W` | **On** |
+| **PS5 alone (Remote Play, TV screen off)** | **`140 – 240 W`** | **Off** |
+| **TV + PS5** | **`225 – 340 W`** *(dips to ~225 W in dark scenes/menus)* | **On** |
+
+To prevent the LED strip from turning on during PS5 Remote Play while avoiding
+on/off "yo-yo" cycling when power fluctuates around a single value (e.g. PS5
+menu or loading screen dips around `225–232 W`), `binary_sensor.tv_is_in_use`
+combines local PS5 state with **dual ON/OFF hysteresis thresholds** and
+debounce timers (`delay_on: 15s`, `delay_off: 45s`):
+
+- **Console detection (`binary_sensor.ps5_is_in_use` & `binary_sensor.switch_is_in_use`)**:
+  - `switch.ps5_994_power` comes from `ps5-mqtt` polling the PS5 directly over
+    local UDP DDP (`192.168.0.227:9302`), requiring **no Sony PSN `NPSSO`
+    token**.
+  - **Power failsafe**: If `ps5-mqtt` is ever offline (`unavailable`/`unknown`),
+    `ps5_is_in_use` falls back to plug power with hysteresis (`ON >= 150 W`,
+    `OFF < 138 W`, since TV without PS5 never exceeds `136 W`).
+  - `binary_sensor.tv_is_in_use` reads `switch.ps5_994_power` directly (zero
+    `delay_on` lag) so waking the PS5 immediately selects the PS5 thresholds
+    without a 5-second race condition.
+  - `binary_sensor.switch_is_in_use` tracks `device_tracker.unifi_switch_2`
+    (`docked_tv` vs `handheld_or_online`).
+- **Hysteresis thresholds (`entities/input_number/govee_tv.yaml`)**:
+  - **When PS5 is OFF / Standby**:
+    - Turn **ON** at **`>= 90 W`** (`input_number.tv_power_on_threshold`)
+    - Turn **OFF** below **`< 65 W`** (`input_number.tv_power_off_threshold`,
+      `25 W` deadband)
+  - **When PS5 is ON (Awake)**:
+    - Turn **ON** at **`>= 255 W`** (`input_number.tv_ps5_power_on_threshold`) —
+      guarantees PS5 Remote Play alone (`140–240 W`) never turns the strip on.
+    - Turn **OFF** below **`< 215 W`**
+      (`input_number.tv_ps5_power_off_threshold`, `40 W` deadband) — keeps the
+      strip solidly ON during `225–235 W` menu/dark-scene dips, while turning
+      the TV screen off drops power by ~100 W into `140–195 W` and cleanly turns
+      Govee TV off.
+
+#### 2. Living room darkness detection & Weather/Season/Sun failsafe
+
+`binary_sensor.salon_suffisamment_sombre_pour_govee_tv` (`delay_on: 30s`,
+`delay_off: 60s`) determines whether the living room is dark enough for
+ambient TV lighting:
+
+- **Primary sensor (WordClock LDR in the living room)**:
+  Compares `sensor.wordclock_wordclock_light_sensor` against dual hysteresis
+  thresholds:
+  - Dark **ON** below **`140 lx`**
+    (`input_number.govee_tv_wordclock_dark_threshold`)
+  - Bright **OFF** at or above **`200 lx`**
+    (`input_number.govee_tv_wordclock_bright_threshold`, `60 lx` deadband)
+  - Because this measures real room brightness, if a living room lamp is on when
+    the TV starts (`>= 140 lx`) and is switched off later (`< 140 lx`), Govee TV
+    turns on automatically as soon as the room goes dark.
+- **Failsafe (if the WordClock is disconnected / `unavailable`)**:
+  Computes a dynamic solar elevation threshold (`state_attr('sun.sun', 'elevation')`)
+  with `+1.5°` hysteresis, adjusted for season and local weather
+  (`weather.cesson_sevigne` / `sensor.cesson_sevigne_cloud_cover`):
+  - Base elevation: `2.0°`
+  - Season bonus: `+2.0°` in `autumn` / `winter` (`0°` in `spring` / `summer`)
+  - Weather bonus: `+6.0°` in heavy rain/storms (`pouring`, `lightning-rainy`,
+    `hail`), `+4.0°` in `rainy`/`snowy`/`fog` or cloud cover `>= 85%`, `+2.5°`
+    when `cloudy` or cloud cover `>= 60%`, `+1.0°` when `partlycloudy` or cloud
+    cover `>= 30%`.
+
+#### 3. Automations & EDF Tempo Red day blocking
+
+- `Turn on Govee LED strip when TV is in use and living room is dark`
+  (`1687101568970`):
+  - Triggers when `binary_sensor.tv_is_in_use` or
+    `binary_sensor.salon_suffisamment_sombre_pour_govee_tv` stays `on` for
+    `15s` (or `1 min` after a Tempo transition), checks that both are `on`, and
+    turns on both `light.govee_tv` and **`switch.govee_tv_dream_view_toggle`**
+    (activating the TV camera DreamView video mode).
+  - **EDF Tempo Red filter**: Blocks turn-on when
+    `sensor.rte_tempo_couleur_actuelle == 'Rouge'` and
+    `binary_sensor.rte_tempo_heures_creuses` is in `["off", "on"]` (currently
+    blocked 24/7 on Red days; removing `"on"` from that list allows off-peak
+    hours `22:00–06:00`).
+- `Turn off Govee LED strip when TV stops or room becomes bright or Tempo Red starts`
+  (`1687101610893`):
+  - Turns off `light.govee_tv` when either binary sensor stays `off` for `30s`
+    (combining with the `45s` sensor `delay_off` for `1m15s` total off-debounce)
+    or `1 min` after a Tempo Red day starts.
 
 ### [Velo](velo.yaml)
 
