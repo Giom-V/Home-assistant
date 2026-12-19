@@ -1,0 +1,150 @@
+- sensor:
+    - name: "Aurore - Moyenne générale"
+      unique_id: "aurore_moyenne_generale"
+      icon: mdi:chart-line
+      state_class: measurement
+      availability: >-
+        {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') %}
+        {% if discs is iterable and discs is not string %}
+          {% set ns = namespace(count=0) %}
+          {% for d in discs %}
+            {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if raw != '' and (raw | is_number) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count > 0 }}
+        {% else %}
+          false
+        {% endif %}
+      state: >-
+        {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+        {% set ns = namespace(sum=0.0, count=0) %}
+        {% for d in discs %}
+          {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+          {% if raw != '' and (raw | is_number) %}
+            {% set ns.sum = ns.sum + (raw | float) %}
+            {% set ns.count = ns.count + 1 %}
+          {% endif %}
+        {% endfor %}
+        {{ (ns.sum / ns.count) | round(2) if ns.count > 0 else none }}
+      attributes:
+        prenom: >-
+          {{ state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'prenom') or 'Aurore' }}
+        Moyenne classe: >-
+          {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+          {% set ns = namespace(sum=0.0, count=0) %}
+          {% for d in discs %}
+            {% set raw = (d.get('moyenneClasse') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if raw != '' and (raw | is_number) %}
+              {% set ns.sum = ns.sum + (raw | float) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ((ns.sum / ns.count) | round(2) | string) if ns.count > 0 else '' }}
+        Moyenne minimum: ""
+        Moyenne maximum: ""
+        Date de calcul: >-
+          {{ state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Date de calcul') or '' }}
+        Nombre de matières: >-
+          {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+          {% set ns = namespace(count=0) %}
+          {% for d in discs %}
+            {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if raw != '' and (raw | is_number) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count }}
+        Disciplines: >-
+          {{ state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] }}
+        Appréciations: ""
+
+    - name: "Aurore - Moyenne matières principales"
+      unique_id: "aurore_moyenne_matieres_principales"
+      icon: mdi:school
+      state_class: measurement
+      availability: >-
+        {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') %}
+        {% set excluded_codes = ['eps', 'edmus', 'a-pla', '211'] %}
+        {% set excluded_names = ['eps', 'sport', 'as', 'association sportive', 'education musicale', 'musique', 'arts plastiques', 'art plastique'] %}
+        {% if discs is iterable and discs is not string %}
+          {% set ns = namespace(count=0) %}
+          {% for d in discs %}
+            {% set code = (d.get('code') | default('', true) | string | trim | lower) %}
+            {% set nom = (d.get('nom') | default('', true) | string | trim | lower) %}
+            {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if code not in excluded_codes and nom not in excluded_names and raw != '' and (raw | is_number) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count > 0 }}
+        {% else %}
+          false
+        {% endif %}
+      state: >-
+        {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+        {% set excluded_codes = ['eps', 'edmus', 'a-pla', '211'] %}
+        {% set excluded_names = ['eps', 'sport', 'as', 'association sportive', 'education musicale', 'musique', 'arts plastiques', 'art plastique'] %}
+        {% set ns = namespace(sum=0.0, count=0) %}
+        {% for d in discs %}
+          {% set code = (d.get('code') | default('', true) | string | trim | lower) %}
+          {% set nom = (d.get('nom') | default('', true) | string | trim | lower) %}
+          {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+          {% if code not in excluded_codes and nom not in excluded_names and raw != '' and (raw | is_number) %}
+            {% set ns.sum = ns.sum + (raw | float) %}
+            {% set ns.count = ns.count + 1 %}
+          {% endif %}
+        {% endfor %}
+        {{ (ns.sum / ns.count) | round(2) if ns.count > 0 else none }}
+      attributes:
+        prenom: >-
+          {{ state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'prenom') or 'Aurore' }}
+        Moyenne classe: >-
+          {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+          {% set excluded_codes = ['eps', 'edmus', 'a-pla', '211'] %}
+          {% set excluded_names = ['eps', 'sport', 'as', 'association sportive', 'education musicale', 'musique', 'arts plastiques', 'art plastique'] %}
+          {% set ns = namespace(sum=0.0, count=0) %}
+          {% for d in discs %}
+            {% set code = (d.get('code') | default('', true) | string | trim | lower) %}
+            {% set nom = (d.get('nom') | default('', true) | string | trim | lower) %}
+            {% set raw = (d.get('moyenneClasse') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if code not in excluded_codes and nom not in excluded_names and raw != '' and (raw | is_number) %}
+              {% set ns.sum = ns.sum + (raw | float) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ((ns.sum / ns.count) | round(2) | string) if ns.count > 0 else '' }}
+        Moyenne minimum: ""
+        Moyenne maximum: ""
+        Date de calcul: >-
+          {{ state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Date de calcul') or '' }}
+        Nombre de matières: >-
+          {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+          {% set excluded_codes = ['eps', 'edmus', 'a-pla', '211'] %}
+          {% set excluded_names = ['eps', 'sport', 'as', 'association sportive', 'education musicale', 'musique', 'arts plastiques', 'art plastique'] %}
+          {% set ns = namespace(count=0) %}
+          {% for d in discs %}
+            {% set code = (d.get('code') | default('', true) | string | trim | lower) %}
+            {% set nom = (d.get('nom') | default('', true) | string | trim | lower) %}
+            {% set raw = (d.get('moyenne') | default('', true) | string | trim | replace(',', '.')) %}
+            {% if code not in excluded_codes and nom not in excluded_names and raw != '' and (raw | is_number) %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count }}
+        Matières exclues: "EPS, AS, Éducation musicale, Arts plastiques"
+        Disciplines: >-
+          {% set discs = state_attr('sensor.ed_aurore_vernade_moyenne_generale', 'Disciplines') or [] %}
+          {% set excluded_codes = ['eps', 'edmus', 'a-pla', '211'] %}
+          {% set excluded_names = ['eps', 'sport', 'as', 'association sportive', 'education musicale', 'musique', 'arts plastiques', 'art plastique'] %}
+          {% set ns = namespace(items=[]) %}
+          {% for d in discs %}
+            {% set code = (d.get('code') | default('', true) | string | trim | lower) %}
+            {% set nom = (d.get('nom') | default('', true) | string | trim | lower) %}
+            {% if code not in excluded_codes and nom not in excluded_names %}
+              {% set ns.items = ns.items + [d] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.items }}
+        Appréciations: ""
