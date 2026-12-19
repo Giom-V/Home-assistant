@@ -159,8 +159,8 @@
     - delay: 00:00:02
     - data:
         message:
-          "Ouverture de porte détectée : {{ trigger.to_state.attributes.friendly_name
-          }} !  Vous n'avez rien à faire ici, merci de partir immédiatement !"
+          "Mouvement détecté : {{ trigger.to_state.attributes.friendly_name
+          }} ! Vous n'avez rien à faire ici, merci de partir immédiatement !"
       target:
         entity_id: media_player.vraiment_partout
       action: tts.google_say
@@ -236,8 +236,8 @@
     - delay: 00:00:02
     - data:
         message:
-          "Ouverture de porte détectée : {{ trigger.to_state.attributes.friendly_name
-          }} !  Vous n'avez rien à faire ici, merci de partir immédiatement !"
+          "Allumage de lumière détecté : {{ trigger.to_state.attributes.friendly_name
+          }} ! Vous n'avez rien à faire ici, merci de partir immédiatement !"
       target:
         entity_id: media_player.vraiment_partout
       action: tts.google_say
