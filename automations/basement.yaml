@@ -30,3 +30,99 @@
       data:
         text: "{{ notification_message }}"
   mode: single
+
+- id: basement_aeration_tempo_rouge_off_during_peak
+  alias: "Tempo Rouge: Turn off basement ventilation during peak hours"
+  description: >-
+    Coupe la prise de l'aération du sous-sol (pilotée en aval par son thermostat)
+    pendant les heures pleines (06h00–22h00) des jours rouges Tempo, et bloque
+    tout rallumage manuel pendant cette plage.
+  triggers:
+    - trigger: state
+      entity_id: sensor.rte_tempo_couleur_actuelle
+      to: "Rouge"
+    - trigger: state
+      entity_id: binary_sensor.heure_creuse
+      to: "off"
+      for:
+        minutes: 1
+    - trigger: state
+      entity_id: switch.aeration_sous_sol
+      to: "on"
+      for:
+        seconds: 15
+    - trigger: homeassistant
+      event: start
+  conditions:
+    - condition: state
+      entity_id: sensor.rte_tempo_couleur_actuelle
+      state: "Rouge"
+    - condition: state
+      entity_id: binary_sensor.heure_creuse
+      state: "off"
+  actions:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.aeration_sous_sol
+  mode: single
+
+- id: basement_aeration_tempo_rouge_restore
+  alias: "Tempo Rouge: Restore basement ventilation outside red peak hours"
+  description: >-
+    Réalimente la prise de l'aération du sous-sol au passage en heures creuses (22h00)
+    lors d'un jour rouge Tempo, à la sortie d'un jour rouge, ou au redémarrage de HA
+    hors heures pleines rouges.
+  triggers:
+    - trigger: state
+      entity_id: sensor.rte_tempo_couleur_actuelle
+      from: "Rouge"
+      id: exit_red
+    - trigger: state
+      entity_id: binary_sensor.heure_creuse
+      to: "on"
+      id: hc_start
+    - trigger: homeassistant
+      event: start
+      id: ha_start
+  conditions:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state:
+            - inconnu
+            - unavailable
+            - unknown
+    - condition: state
+      entity_id: switch.aeration_sous_sol
+      state: "off"
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: exit_red
+        - condition: and
+          conditions:
+            - condition: trigger
+              id: hc_start
+            - condition: state
+              entity_id: sensor.rte_tempo_couleur_actuelle
+              state: "Rouge"
+        - condition: and
+          conditions:
+            - condition: trigger
+              id: ha_start
+            - condition: not
+              conditions:
+                - condition: and
+                  conditions:
+                    - condition: state
+                      entity_id: sensor.rte_tempo_couleur_actuelle
+                      state: "Rouge"
+                    - condition: state
+                      entity_id: binary_sensor.heure_creuse
+                      state: "off"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.aeration_sous_sol
+  mode: single
