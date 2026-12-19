@@ -18,7 +18,7 @@
         message: Chauffe-eau trop froid
   mode: single
 
-- id: "1797690600001"
+- id: "alert_solisart_solar_loop_blocked"
   alias: "Alert when Solisart solar collector loop valve is closed or blocked"
   description: "Alerte si les circulateurs solaires tournent mais que l'écart de température capteurs indique une vanne fermée ou absence de débit"
   triggers:
@@ -42,28 +42,26 @@
         seconds: 0
   conditions: []
   actions:
+    - variables:
+        alert_title: "⚠️ Vanne / boucle solaire Solisart bloquée"
+        alert_msg: >-
+          Les circulateurs solaires tournent depuis 15 min sans évacuer la chaleur des panneaux
+          (sortie {{ states('sensor.temperature_sortie_panneaux') }} °C,
+          entrée {{ states('sensor.temperature_entree_panneaux') }} °C).
+          Vérifier qu'une vanne du circuit solaire n'est pas restée fermée.
     - action: notify.mobile_app_pixel_9_pro_xl
       data:
-        title: "⚠️ Vanne / boucle solaire Solisart bloquée"
-        message: >-
-          Les circulateurs solaires tournent depuis 15 min sans évacuer la chaleur des panneaux
-          (sortie {{ states('sensor.temperature_sortie_panneaux') }} °C,
-          entrée {{ states('sensor.temperature_entree_panneaux') }} °C).
-          Vérifier qu'une vanne du circuit solaire n'est pas restée fermée.
+        title: "{{ alert_title }}"
+        message: "{{ alert_msg }}"
     - action: notify.mobile_app_pixel_8_pro
       data:
-        title: "⚠️ Vanne / boucle solaire Solisart bloquée"
-        message: >-
-          Les circulateurs solaires tournent depuis 15 min sans évacuer la chaleur des panneaux
-          (sortie {{ states('sensor.temperature_sortie_panneaux') }} °C,
-          entrée {{ states('sensor.temperature_entree_panneaux') }} °C).
-          Vérifier qu'une vanne du circuit solaire n'est pas restée fermée.
+        title: "{{ alert_title }}"
+        message: "{{ alert_msg }}"
     - action: notify.slack
       data:
-        title: "⚠️ Vanne / boucle solaire Solisart bloquée"
-        message: >-
-          Les circulateurs solaires tournent depuis 15 min sans évacuer la chaleur des panneaux
-          (sortie {{ states('sensor.temperature_sortie_panneaux') }} °C,
-          entrée {{ states('sensor.temperature_entree_panneaux') }} °C).
-          Vérifier qu'une vanne du circuit solaire n'est pas restée fermée.
+        title: "{{ alert_title }}"
+        message: "{{ alert_msg }}"
+    - action: rest_command.gchatalert
+      data:
+        text: "{{ alert_title }} — {{ alert_msg }}"
   mode: single
