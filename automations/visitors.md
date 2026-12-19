@@ -33,6 +33,19 @@ impacted by the `input_boolean.visitors` value:
 * [**Presence simulation Aurore's bedroom**](away_mode.yaml#L411): This
   automation will not run if `input_boolean.visitors` is `on`.
 
+## UI Automations (`automations.yaml`)
+
+The following automations from [`../automations.yaml`](../automations.yaml) are
+impacted by `input_boolean.visitors` and `binary_sensor.cleaning_lady_present`:
+
+* **Turn on/off camera when we are away**: Disables Reolink camera push
+  notifications and sirens whenever `input_boolean.visitors` or
+  `binary_sensor.cleaning_lady_present` turns `on`, and re-arms them automatically
+  once visitors/cleaning lady leave while `input_boolean.away_mode` is still `on`.
+* **Alarme - Intrusion détectée / Mouvement détectée / Lumière allumée détectée (Away Mode)**:
+  Do not trigger (and cancel the 2-minute confirmation announcement) if
+  `input_boolean.visitors` or `binary_sensor.cleaning_lady_present` is `on`.
+
 ## Vacuum Cleaner Automations
 
 The following vacuum cleaner automation is impacted by the
