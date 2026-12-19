@@ -222,6 +222,10 @@
             - home
           enabled: true
       enabled: true
+    - condition: template
+      value_template: >-
+        {{ trigger.from_state is not none and
+           (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() > 120 }}
   actions:
     - data:
         text:
