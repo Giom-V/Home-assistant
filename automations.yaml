@@ -299,7 +299,7 @@
   mode: single
 - id: "1766582013297"
   alias: Presence simulation Livingroom (Away mode)
-  description: ""
+  description: "Simule une présence au salon le soir avec la bande LED Govee TV en mode scène dynamique (hors mode vidéo caméra, et bloqué les jours Tempo Rouge)"
   triggers:
     - trigger: time
       at: "18:45:00"
@@ -317,24 +317,84 @@
       entity_id: input_boolean.visitors
       state: "off"
     - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - condition: state
       entity_id: binary_sensor.people_home
       state: "off"
+    - alias: "Bloquer pendant les jours Tempo Rouge"
+      condition: not
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state: "Rouge"
   actions:
-    - delay: "{{ range(0, 45*60)+1 | random }}"
+    - delay: "{{ range(0, 45 * 60 + 1) | random }}"
+    - condition: state
+      entity_id: input_boolean.away_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state: "Rouge"
+    - action: switch.turn_off
+      metadata: {}
+      target:
+        entity_id: switch.govee_tv_dream_view_toggle
+      data: {}
     - action: light.turn_on
       metadata: {}
       target:
         entity_id: light.govee_tv
-      data: {}
+      data:
+        brightness_pct: 75
+        effect: >-
+          {{ [
+            'Scene: Movie',
+            'Scene: Cozy',
+            'Scene: Candlelight',
+            'Scene: Reading',
+            'Scene: Leisure-A',
+            'Scene: Sunset',
+            'Scene: Warm-A'
+          ] | select('in', state_attr('light.govee_tv', 'effect_list') or ['Scene: Movie']) | list | random }}
     - wait_for_trigger:
         - at: "22:30:00"
           trigger: time
-    - delay: "{{ range(0, 75*60)+1 | random }}"
-    - action: light.turn_off
-      metadata: {}
-      target:
-        entity_id: light.govee_tv
-      data: {}
+        - trigger: state
+          entity_id: input_boolean.away_mode
+          to: "off"
+        - trigger: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          to: "Rouge"
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_mode
+          state: "on"
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: sensor.rte_tempo_couleur_actuelle
+              state: "Rouge"
+      then:
+        - delay: "{{ range(0, 75 * 60 + 1) | random }}"
+    - if:
+        - condition: state
+          entity_id: binary_sensor.tv_is_in_use
+          state: "off"
+      then:
+        - action: light.turn_off
+          metadata: {}
+          target:
+            entity_id: light.govee_tv
+          data: {}
   mode: single
 - id: "1766582197231"
   alias: Presence simulation morning (Away mode)
