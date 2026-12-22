@@ -597,7 +597,10 @@
   mode: single
 - id: "1767646748330"
   alias: "Tempo Rouge: Reactivate heat pump during off-peak hours"
-  description: "Réactive la PAC en heures creuses lors des jours rouges Tempo ou à la sortie d'un jour rouge"
+  description: >-
+    Réactive la PAC en heures creuses lors des jours rouges Tempo ou à la
+    sortie d'un jour rouge (hors-gel RDC+étage seul si mode vacances actif,
+    bloqué en absence simple)
   triggers:
     - trigger: state
       entity_id:
@@ -620,10 +623,6 @@
             - inconnu
             - unavailable
             - unknown
-        - condition: state
-          entity_id: input_boolean.away_mode
-          state:
-            - "on"
     - condition: or
       conditions:
         - condition: trigger
@@ -637,15 +636,63 @@
               state:
                 - Rouge
   actions:
-    - action: select.select_option
-      metadata: {}
-      target:
-        entity_id:
-          - select.mode_eau_chaude
-          - select.mode_etage
-          - select.mode_rdc
-      data:
-        option: Solaire+PAC
+    - variables:
+        holiday_frost_active: >-
+          {% set start_ts = as_timestamp(
+            states('datetime.debut_vacances_solisart'), none
+          ) %}
+          {% set end_ts = as_timestamp(
+            states('datetime.fin_vacances_solisart'), none
+          ) %}
+          {{ is_state('switch.mode_vacances_solisart', 'on')
+             and start_ts is not none
+             and end_ts is not none
+             and start_ts <= as_timestamp(now()) < end_ts }}
+    - choose:
+        - alias: "Mode vacances Solisart actif : hors-gel RDC + étage seuls"
+          conditions:
+            - condition: template
+              value_template: "{{ holiday_frost_active }}"
+          sequence:
+            - action: select.select_option
+              metadata: {}
+              target:
+                entity_id:
+                  - select.mode_etage
+                  - select.mode_rdc
+              data:
+                option: Solaire+PAC
+            - if:
+                - condition: not
+                  conditions:
+                    - condition: state
+                      entity_id: select.mode_eau_chaude
+                      state:
+                        - Solaire seul
+              then:
+                - action: select.select_option
+                  metadata: {}
+                  target:
+                    entity_id:
+                      - select.mode_eau_chaude
+                  data:
+                    option: Solaire seul
+        - alias: "Présence normale : réactiver chauffage et ECS en Solaire+PAC"
+          conditions:
+            - condition: state
+              entity_id: input_boolean.away_mode
+              state:
+                - "off"
+          sequence:
+            - action: select.select_option
+              metadata: {}
+              target:
+                entity_id:
+                  - select.mode_eau_chaude
+                  - select.mode_etage
+                  - select.mode_rdc
+              data:
+                option: Solaire+PAC
   mode: single
 - id: "1782074535927"
   alias: "Arrosage si pas de pluie"
