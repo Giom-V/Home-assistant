@@ -39,16 +39,16 @@
                   "name": "Poids"
                 },
                 {
-                  "entity": "sensor.google_fit_steps",
+                  "entity": "sensor.guillaume_steps",
                   "name": "Pas",
                   "unit": "pas"
                 },
                 {
-                  "entity": "sensor.google_fit_distance",
+                  "entity": "sensor.guillaume_distance",
                   "name": "Distance"
                 },
                 {
-                  "entity": "sensor.google_fit_move_time",
+                  "entity": "sensor.guillaume_active_zone_minutes",
                   "name": "Tps d'activité"
                 }
               ],
@@ -1285,32 +1285,32 @@
             },
             {
               "type": "custom:fitbit-card",
-              "battery_entity": "sensor.google_pixel_watch_battery",
+              "battery_entity": "sensor.google_pixel_watch_3_battery",
               "header_entities": [
                 {
-                  "entity": "sensor.tracker_steps",
+                  "entity": "sensor.guillaume_steps",
                   "icon_color": "#14308D"
                 },
                 {
-                  "entity": "sensor.distance",
+                  "entity": "sensor.guillaume_distance",
                   "show_units": true
                 },
                 {
-                  "entity": "sensor.tracker_calories",
+                  "entity": "sensor.guillaume_total_calories",
                   "icon_color": "red"
                 }
               ],
               "entities": [
                 {
-                  "entity": "sensor.minutes_sedentary",
-                  "max": 1000
+                  "entity": "sensor.guillaume_moderate_activity",
+                  "max": 60
                 },
                 {
-                  "entity": "sensor.minutes_very_active",
+                  "entity": "sensor.guillaume_vigorous_activity",
                   "max": 120
                 },
                 {
-                  "entity": "sensor.minutes_lightly_active",
+                  "entity": "sensor.guillaume_light_activity",
                   "max": 50,
                   "color_stops": {
                     "0": "red",
@@ -1319,7 +1319,7 @@
                   }
                 },
                 {
-                  "entity": "sensor.resting_heart_rate",
+                  "entity": "sensor.guillaume_resting_heart_rate",
                   "show_units": true
                 }
               ]

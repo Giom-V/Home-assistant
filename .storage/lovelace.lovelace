@@ -75,16 +75,16 @@
                   "name": "Tps de meetings"
                 },
                 {
-                  "entity": "sensor.weight",
+                  "entity": "sensor.guillaume_weight",
                   "name": "Poids"
                 },
                 {
-                  "entity": "sensor.steps",
+                  "entity": "sensor.guillaume_steps",
                   "name": "Pas",
                   "unit": "pas"
                 },
                 {
-                  "entity": "sensor.sleep_efficiency",
+                  "entity": "sensor.guillaume_time_asleep",
                   "name": "Sommeil"
                 }
               ],
@@ -2292,7 +2292,7 @@
                     "conditions": [
                       {
                         "condition": "state",
-                        "entity": "sensor.steps_daily",
+                        "entity": "sensor.guillaume_steps",
                         "state_not": "unknown"
                       }
                     ],
@@ -2301,23 +2301,23 @@
                       "chips": [
                         {
                           "type": "entity",
-                          "entity": "sensor.weight"
+                          "entity": "sensor.guillaume_weight"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.steps_daily"
+                          "entity": "sensor.guillaume_steps"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.heart_rate"
+                          "entity": "sensor.guillaume_resting_heart_rate"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.heart_points_daily"
+                          "entity": "sensor.guillaume_active_zone_minutes"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.sleep"
+                          "entity": "sensor.guillaume_time_asleep"
                         }
                       ],
                       "alignment": "center"
@@ -2710,7 +2710,7 @@
                   "conditions": [
                     {
                       "condition": "state",
-                      "entity": "sensor.steps_daily",
+                      "entity": "sensor.guillaume_steps",
                       "state_not": "unknown"
                     }
                   ],
@@ -2719,23 +2719,23 @@
                     "chips": [
                       {
                         "type": "entity",
-                        "entity": "sensor.weight"
+                        "entity": "sensor.guillaume_weight"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.steps_daily"
+                        "entity": "sensor.guillaume_steps"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.heart_rate"
+                        "entity": "sensor.guillaume_resting_heart_rate"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.heart_points_daily"
+                        "entity": "sensor.guillaume_active_zone_minutes"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.sleep"
+                        "entity": "sensor.guillaume_time_asleep"
                       }
                     ],
                     "alignment": "center"
