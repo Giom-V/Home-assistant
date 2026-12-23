@@ -74,6 +74,7 @@ recorder:
       - tts
       - update
       - vacuum
+      - valve
       - weather
       - zone
 
