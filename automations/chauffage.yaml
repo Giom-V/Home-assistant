@@ -28,7 +28,7 @@
         {% set t_in = states('sensor.temperature_entree_panneaux') | float(0) %}
         {% set dt = t_out - t_in %}
         {% set c_sol = [0, states('sensor.circulateur_solaire_eau_chaude_sanitaire') | float(0)] | max %}
-        {% set v_pac = states('sensor.v3v_pac') | float(100) %}
+        {% set v_pac = state_attr('valve.v3v_pac', 'current_position') | float(100) %}
         {% set r_sol = [0, [1, 1 - (v_pac / 100)] | min] | max %}
         {% set c_uf = r_sol * ([0, states('sensor.circulateur_plancher') | float(0)] | max) %}
         {% set c_ff = r_sol * ([0, states('sensor.circulateur_etage') | float(0)] | max) %}

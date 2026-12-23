@@ -3332,7 +3332,8 @@
                   "show_fill": false
                 },
                 {
-                  "entity": "sensor.v3v_panneaux_solaires",
+                  "entity": "valve.v3v_panneaux_solaires",
+                  "attribute": "current_position",
                   "y_axis": "secondary",
                   "name": "V3V Solaire",
                   "show_line": false,
@@ -3730,11 +3731,13 @@
               "name": "Vanne 3 voies",
               "entities": [
                 {
-                  "entity": "sensor.v3v_pac",
+                  "entity": "valve.v3v_pac",
+                  "attribute": "current_position",
                   "color": "red"
                 },
                 {
-                  "entity": "sensor.v3v_panneaux_solaires",
+                  "entity": "valve.v3v_panneaux_solaires",
+                  "attribute": "current_position",
                   "color": "orange"
                 }
               ]
