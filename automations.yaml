@@ -180,15 +180,10 @@
   alias: Alarme - Lumière allumée détectée (Away Mode)
   description: ""
   triggers:
-    - entity_id:
-        - light.ciel_a1
-        - light.lampe_evier_gauche
-      to:
-        - "on"
-      trigger: state
-      from:
     - trigger: state
       entity_id:
+        - light.ciel_a1
+        - light.lampe_evier_gauche
         - light.lumiere_chambre_aurore
         - light.lumiere_chambre
         - light.interrupteur_bureau
