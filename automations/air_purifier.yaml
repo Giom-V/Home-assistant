@@ -59,11 +59,11 @@
     - platform: state
       entity_id:
         - person.guillaume
-      to: not_home
-      for:
-        hours: 0
-        minutes: 0
-        seconds: 0
+      from: home
+      not_to:
+        - home
+        - unavailable
+        - unknown
   condition:
     - condition: device
       device_id: d289257ebfadb61abab25485734acc18
