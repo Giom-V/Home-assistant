@@ -74,6 +74,7 @@ recorder:
       - tts
       - update
       - vacuum
+      - valve
       - weather
       - zone
 
@@ -94,8 +95,6 @@ recorder:
       - sensor.swap_free
       - sensor.swap_use
       - device_tracker.unifi_ecran_domotique_rdc
-      - sensor.conso_pac_energy_weekly
-      - sensor.conso_pac_energy_monthly
       - sensor.date_time_utc
       - sensor.date_time
       - sensor.freebox_temperature_cpu_cp_master

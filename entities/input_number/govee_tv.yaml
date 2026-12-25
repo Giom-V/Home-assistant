@@ -1,9 +1,59 @@
+tv_power_on_threshold:
+  name: "Seuil puissance TV ON (hors PS5)"
+  min: 40
+  max: 150
+  step: 5
+  initial: 90
+  unit_of_measurement: "W"
+  mode: box
+  icon: mdi:television
+
+tv_power_off_threshold:
+  name: "Seuil puissance TV OFF (hors PS5)"
+  min: 25
+  max: 120
+  step: 5
+  initial: 65
+  unit_of_measurement: "W"
+  mode: box
+  icon: mdi:television-off
+
+tv_ps5_power_on_threshold:
+  name: "Seuil puissance TV ON (avec PS5 allumée)"
+  min: 180
+  max: 340
+  step: 5
+  initial: 255
+  unit_of_measurement: "W"
+  mode: box
+  icon: mdi:sony-playstation
+
+tv_ps5_power_off_threshold:
+  name: "Seuil puissance TV OFF (avec PS5 allumée)"
+  min: 140
+  max: 300
+  step: 5
+  initial: 215
+  unit_of_measurement: "W"
+  mode: box
+  icon: mdi:sony-playstation
+
 govee_tv_wordclock_dark_threshold:
-  name: "Seuil d'obscurité WordClock pour Govee TV"
+  name: "Seuil d'obscurité WordClock ON (allumer Govee TV)"
   min: 0
   max: 2000
   step: 10
-  initial: 150
+  initial: 140
   unit_of_measurement: "lx"
   mode: box
-  icon: mdi:brightness-6
+  icon: mdi:brightness-4
+
+govee_tv_wordclock_bright_threshold:
+  name: "Seuil de clarté WordClock OFF (éteindre Govee TV)"
+  min: 0
+  max: 2000
+  step: 10
+  initial: 200
+  unit_of_measurement: "lx"
+  mode: box
+  icon: mdi:brightness-7
