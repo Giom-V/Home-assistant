@@ -450,11 +450,17 @@
   mode: single
 - id: "1766583635602"
   alias: Block the garage door when we are away
-  description: ""
+  description: "Coupe l'alimentation de la porte de garage en mode absence (sauf présence visiteurs ou femme de ménage) et la rétablit au retour"
+  initial_state: true
   triggers:
     - trigger: state
       entity_id:
         - input_boolean.away_mode
+        - input_boolean.visitors
+        - binary_sensor.cleaning_lady_present
+    - trigger: homeassistant
+      event: start
+      id: ha_start
   conditions: []
   actions:
     - if:
@@ -462,12 +468,36 @@
           entity_id: input_boolean.away_mode
           state:
             - "on"
+        - condition: state
+          entity_id: input_boolean.visitors
+          state:
+            - "off"
+        - condition: state
+          entity_id: binary_sensor.cleaning_lady_present
+          state:
+            - "off"
+        - condition: state
+          entity_id: binary_sensor.people_home
+          state:
+            - "off"
       then:
-        - action: switch.turn_off
-          metadata: {}
-          target:
-            entity_id: switch.porte_garage
-          data: {}
+        - if:
+            - condition: or
+              conditions:
+                - condition: not
+                  conditions:
+                    - condition: trigger
+                      id: ha_start
+                - condition: template
+                  value_template: >-
+                    {{ (states('sensor.home_guillaume_distance') | float(999999)) > 2500
+                       and (states('sensor.home_claire_distance') | float(999999)) > 2500 }}
+          then:
+            - action: switch.turn_off
+              metadata: {}
+              target:
+                entity_id: switch.porte_garage
+              data: {}
       else:
         - action: switch.turn_on
           metadata: {}
