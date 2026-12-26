@@ -25,8 +25,12 @@ There's also another script that should be creating a daily gif and send it to s
 
 ### [Bassin.yaml](bassin.yaml)
 
-These scripts provide a safe way to turn on and off the pond's fountain (`switch.fontaine_bassin`).
-They fall back to a failsafe entity (`light.pompe_failsafe_light`) if the primary switch is unavailable or fails to change state after 1 minute.
+These scripts control the pond's fountain (`switch.fontaine_bassin`) behind its
+upstream series failsafe relay (`light.pompe_failsafe_light`).
+In nominal operation, the upstream failsafe stays `on` so the outdoor plug
+remains powered; it cuts power on shutoff failure, restores upstream power
+before turning on, and power-cycles the line if the primary plug stops
+responding.
 
 ### [Vacuum.yaml](vacuum.yaml)
 
