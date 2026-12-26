@@ -58,32 +58,40 @@
 
 - id: auto_switch_away_mode_on
   alias: Switch Away mode on when we are away for more than an hour
-  description: "Active le mode absence quand nous sommes absents pour plus d'une heure"
+  description: "Active le mode absence quand nous sommes absents pour plus d'une heure (compatible avec les zones nommées)"
   trigger:
-    - platform: state
-      entity_id: person.guillaume, person.claire
-      to: not_home
-      for:
-        minutes: 60
-    - platform: state
-      entity_id: binary_sensor.visitors
-      to: "off"
-      for:
-        minutes: 60
     - platform: state
       entity_id: binary_sensor.people_home
       to: "off"
       for:
         minutes: 60
+    - platform: state
+      entity_id: input_boolean.visitors
+      to: "off"
+      for:
+        minutes: 60
+    - platform: state
+      entity_id: binary_sensor.cleaning_lady_present
+      to: "off"
+      for:
+        minutes: 60
   condition:
     - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+      entity_id: input_boolean.away_mode
+      state: "off"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
       state: "off"
     - condition: state
       entity_id: binary_sensor.people_home
@@ -153,12 +161,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -263,12 +273,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -336,12 +348,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -401,12 +415,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -456,12 +472,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -494,12 +512,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"

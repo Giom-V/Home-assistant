@@ -55,7 +55,10 @@
     - platform: state
       entity_id:
         - person.guillaume
-      to: not_home
+      not_to:
+        - home
+        - unavailable
+        - unknown
       for:
         hours: 0
         minutes: 5
@@ -64,6 +67,11 @@
     - condition: state
       entity_id: input_boolean.working
       state: "on"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
   action:
     - service: input_boolean.turn_off
       data: {}

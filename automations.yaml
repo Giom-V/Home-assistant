@@ -263,12 +263,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -306,12 +308,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -346,12 +350,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
@@ -526,12 +532,14 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
-    - condition: state
-      entity_id: person.guillaume
-      state: not_home
-    - condition: state
-      entity_id: person.claire
-      state: not_home
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.guillaume
+          state: home
+        - condition: state
+          entity_id: person.claire
+          state: home
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"

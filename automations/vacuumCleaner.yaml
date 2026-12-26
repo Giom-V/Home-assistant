@@ -226,15 +226,18 @@
               entity_id: binary_sensor.workday_sensor
               state: "off"
             - condition: state
-              entity_id: person.guillaume
-              state: not_home
+              entity_id: binary_sensor.people_home
+              state: "off"
               for:
                 minutes: 5
-            - condition: state
-              entity_id: person.claire
-              state: not_home
-              for:
-                minutes: 5
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: person.guillaume
+                  state: home
+                - condition: state
+                  entity_id: person.claire
+                  state: home
   action:
     - service: script.turn_on
       data:
