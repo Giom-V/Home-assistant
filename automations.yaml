@@ -186,7 +186,6 @@
         - light.lampe_evier_gauche
         - light.lumiere_chambre_aurore
         - light.lumiere_chambre
-        - light.interrupteur_bureau
         - light.sous_sol_canape
         - light.sous_sol_dancefloor
       from:
@@ -254,10 +253,10 @@
   mode: restart
 - id: "1766581857231"
   alias: Presence simulation Bureau (Away mode)
-  description: ""
+  description: "Simule une présence au bureau le soir : ouvre le volet Velux et allume la lumière avant la tombée de la nuit, puis ferme le volet et éteint la lumière à une heure aléatoire en fin de soirée"
   triggers:
-    - event: sunrise
-      offset: "- 01:00:00"
+    - event: sunset
+      offset: "-00:45:00"
       trigger: sun
   conditions:
     - condition: state
@@ -275,28 +274,73 @@
       entity_id: input_boolean.visitors
       state: "off"
     - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - condition: state
       entity_id: binary_sensor.people_home
       state: "off"
+    - alias: "Bloquer pendant les jours Tempo Rouge"
+      condition: not
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state: "Rouge"
   actions:
-    - delay: "{{ range(0, 45*60)+1 | random }}"
-    - type: turn_on
-      device_id: 0a6824f55b50cd544737383fedcb096d
-      entity_id: 67b730781c4061abd48a082c52434181
-      domain: switch
-    - wait_for_trigger:
-        - at: "22:30:00"
-          trigger: time
-    - delay: "{{ range(0, 45*60)+1 | random }}"
-    - type: turn_off
-      device_id: 0a6824f55b50cd544737383fedcb096d
-      entity_id: 67b730781c4061abd48a082c52434181
-      domain: switch
-    - delay: "{{ range(0, 15*60)+1 | random }}"
-    - action: cover.close_cover
+    - delay: "{{ range(0, 45 * 60 + 1) | random }}"
+    - condition: state
+      entity_id: input_boolean.away_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - action: cover.open_cover
       metadata: {}
       target:
         entity_id: cover.velux_bureau_roller_shutter
       data: {}
+    - action: light.turn_on
+      metadata: {}
+      target:
+        entity_id: light.interrupteur_bureau
+      data: {}
+    - wait_for_trigger:
+        - at: "21:45:00"
+          trigger: time
+        - trigger: state
+          entity_id: input_boolean.away_mode
+          to: "off"
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_mode
+          state: "on"
+      then:
+        - delay: "{{ range(0, 75 * 60 + 1) | random }}"
+    - if:
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: binary_sensor.velux_bureau_contact
+              state: "on"
+      then:
+        - action: cover.close_cover
+          metadata: {}
+          target:
+            entity_id: cover.velux_bureau_roller_shutter
+          data: {}
+    - delay: "{{ range(1 * 60, 15 * 60 + 1) | random }}"
+    - if:
+        - condition: state
+          entity_id: binary_sensor.people_home
+          state: "off"
+      then:
+        - action: light.turn_off
+          metadata: {}
+          target:
+            entity_id: light.interrupteur_bureau
+          data: {}
   mode: single
 - id: "1766582013297"
   alias: Presence simulation Livingroom (Away mode)
@@ -341,11 +385,11 @@
   mode: single
 - id: "1766582197231"
   alias: Presence simulation morning (Away mode)
-  description: ""
+  description: "Simule une présence le matin en ouvrant le volet Velux du bureau après le lever du soleil"
   triggers:
     - trigger: sun
       event: sunrise
-      offset: "1:00:00"
+      offset: "+01:00:00"
   conditions:
     - condition: state
       entity_id: input_boolean.away_mode
@@ -362,10 +406,16 @@
       entity_id: input_boolean.visitors
       state: "off"
     - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - condition: state
       entity_id: binary_sensor.people_home
       state: "off"
   actions:
-    - delay: "{{ range(0, 60*60)+1 | random }}"
+    - delay: "{{ range(0, 60 * 60 + 1) | random }}"
+    - condition: state
+      entity_id: input_boolean.away_mode
+      state: "on"
     - action: cover.open_cover
       metadata: {}
       target:
