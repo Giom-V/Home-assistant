@@ -68,7 +68,8 @@
     "error": {
       "invalid_auth": "连接服务器失败。请使用官方应用程序注销并重新登录，然后重试！",
       "invalid_credentials": "用户名或密码无效",
-      "unknown": "未知错误"
+      "unknown": "未知错误",
+      "password_truncated_hint": "Authentication failed. If your password is longer than 20 characters, the account may only accept the first 20 of them (observed on European Hyundai/Kia/Genesis accounts when the password was set on a mobile phone). Try the first 20 characters of your password."
     }
   },
   "options": {
@@ -81,7 +82,11 @@
           "no_force_refresh_hour_start": "取消强制更新 - 起始时间",
           "no_force_refresh_hour_finish": "取消强制更新 - 结束时间",
           "enable_geolocation_entity": "使用 OpenStreetMap 开启地理定位实体",
-          "use_email_with_geocode_api": "使用您的 Kia 电子邮件地址获取 Geocode API - 更多信息：https://nominatim.org/release-docs/develop/api/Reverse/#other"
+          "use_email_with_geocode_api": "使用您的 Kia 电子邮件地址获取 Geocode API - 更多信息：https://nominatim.org/release-docs/develop/api/Reverse/#other",
+          "enable_push": "启用推送通知"
+        },
+        "data_description": {
+          "enable_push": "在汽车上报状态时接收车辆状态更新，而无需等待下一次轮询。仅“欧洲（Beta）”区域支持推送。"
         }
       }
     }
@@ -586,6 +591,41 @@
       },
       "svm_status": {
         "name": "SVM 状态"
+      },
+      "gear_position": {
+        "name": "换挡位置"
+      },
+      "steering_wheel_heat_step": {
+        "name": "方向盘加热档位"
+      },
+      "average_fuel_economy_accumulated": {
+        "name": "平均油耗（累计）"
+      },
+      "average_fuel_economy_drive": {
+        "name": "平均油耗（行驶）"
+      },
+      "average_fuel_economy_after_refuel": {
+        "name": "平均油耗（加油后）"
+      },
+      "ev_v2l_discharge_dte": {
+        "name": "V2L 放电剩余里程"
+      },
+      "ev_v2l_discharge_remain_time": {
+        "name": "V2L 放电剩余时间"
+      },
+      "ev_v2l_mode": {
+        "name": "V2L 模式"
+      },
+      "ev_connector_lock_state": {
+        "name": "充电接口锁止状态",
+        "state": {
+          "idle": "空闲",
+          "unlocked": "未锁止",
+          "locked": "已锁止",
+          "releasing": "解锁中",
+          "locking": "锁止中",
+          "released": "已释放"
+        }
       }
     },
     "binary_sensor": {
@@ -813,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "12V 蓄电池故障"
+      },
+      "push_connected": {
+        "name": "推送已连接"
       }
     },
     "lock": {
@@ -907,6 +950,15 @@
       },
       "ev_off_peak_charge_only_enabled": {
         "name": "仅谷电充电"
+      },
+      "ev_charge_complete_alarm_before_10min": {
+        "name": "充电完成提醒（提前10分钟）"
+      },
+      "ev_charge_complete_alarm_before_20min": {
+        "name": "充电完成提醒（提前20分钟）"
+      },
+      "ev_charge_complete_alarm_before_30min": {
+        "name": "充电完成提醒（提前30分钟）"
       },
       "ev_schedule_charge_enabled": {
         "name": "预约充电"

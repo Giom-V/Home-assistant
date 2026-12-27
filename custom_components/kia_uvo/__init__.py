@@ -59,20 +59,34 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     coordinator = HyundaiKiaConnectDataUpdateCoordinator(hass, config_entry)
     try:
         await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryAuthFailed as AuthError:
-        raise ConfigEntryAuthFailed(AuthError) from AuthError
+    except ConfigEntryAuthFailed:
+        raise
     except Exception as ex:
-        raise ConfigEntryNotReady(f"Config Not Ready: {ex}")
+        raise ConfigEntryNotReady(f"Config Not Ready: {ex}") from ex
 
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][config_entry.unique_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
     async_setup_services(hass)
+
+    # Start push for each vehicle; regions without push skip inside.
+    for vehicle_id in coordinator.vehicle_manager.vehicles:
+        hass.async_create_task(coordinator.async_start_push(vehicle_id))
+
+    # Stop push on HA shutdown to prevent leaked transports.
+    async def _on_ha_stop(event: object) -> None:
+        await coordinator.async_stop_push()
+
+    hass.bus.async_listen_once("homeassistant_stop", _on_ha_stop)
+
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Unload a config entry."""
+    coordinator = hass.data[DOMAIN].get(config_entry.unique_id)
+    if coordinator:
+        await coordinator.async_stop_push()
     if unload_ok := await hass.config_entries.async_unload_platforms(
         config_entry, PLATFORMS
     ):
@@ -85,7 +99,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Migrate an old config entry to the current version."""
     if config_entry.version == 1:
-        _LOGGER.debug(f"{DOMAIN} - config data- {config_entry}")
+        _LOGGER.debug("%s - config data- %s", DOMAIN, config_entry)
         username = config_entry.data.get(CONF_USERNAME)
         password = config_entry.data.get(CONF_PASSWORD)
         pin = config_entry.data.get(CONF_PIN, DEFAULT_PIN)

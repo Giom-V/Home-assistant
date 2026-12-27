@@ -103,9 +103,14 @@ zigbee2mqtt/local_ota.json
 # Watchman
 watchman_report.txt
 
-# Solisart custom integration (ask me if you want it)
+# Solisart custom integration and local data archives (ask me if you want it)
 custom_components/solisart/*
+solisart/
 solisart/*
+solisart_exports/
+solisart_archives/
+donnees-*.zip
+donnees-*.csv
 
 # Corrupted database
 home-assistant_v2.*.corrupt.*

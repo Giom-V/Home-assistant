@@ -1,5 +1,5 @@
 # https://www.home-assistant.io/integrations/influxdb/
-# Deprecated YAML configuration (HA-86). InfluxDB is now configured via the UI (Settings > Devices & Services).
+# Disabled InfluxDB YAML exporter (HA-86): the local a0d7b954-influxdb add-on is inactive.
 
 #influxdb:
 #  host: a0d7b954-influxdb

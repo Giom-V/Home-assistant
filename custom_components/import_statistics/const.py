@@ -13,6 +13,12 @@ ATTR_ENTITIES = "entities"
 ATTR_DELTA = "delta"
 ATTR_SPLIT_BY = "split_by"
 ATTR_COUNTER_FIELDS = "counter_fields"
+ATTR_COUNTER_MODE = "counter_mode"
+ATTR_IGNORE_UNKNOWN_ENTITIES = "ignore_unknown_entities"
+ATTR_AGGREGATE_TO_HOURS = "aggregate_to_hours"
+ATTR_ALLOW_FUTURE_TIMESTAMPS = "allow_future_timestamps"
+
+VALID_COUNTER_MODES = {"strict", "sum", "delta"}
 
 TESTFILEPATHS = "tests/testfiles/"
 

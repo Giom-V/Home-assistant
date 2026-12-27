@@ -68,7 +68,8 @@
     "error": {
       "invalid_auth": "Logowanie do serwerów Hyundai (Bluelink) / Kia (Uvo) Connect nie powiodło się. Użyj oficjalnej aplikacji, aby się wylogować i zalogować ponownie, a następnie spróbuj jeszcze raz.",
       "invalid_credentials": "Nieprawidłowa nazwa użytkownika lub token/hasło",
-      "unknown": "Nieoczekiwany błąd"
+      "unknown": "Nieoczekiwany błąd",
+      "password_truncated_hint": "Logowanie nie powiodło się. Jeśli hasło ma więcej niż 20 znaków, konto może akceptować tylko pierwsze 20 z nich (zaobserwowane na kontach Hyundai/Kia/Genesis w Europie, gdy hasło ustawiano na telefonie). Spróbuj użyć pierwszych 20 znaków hasła."
     }
   },
   "options": {
@@ -81,7 +82,11 @@
           "no_force_refresh_hour_start": "Godzina początku przerwy w wymuszonym odświeżaniu",
           "no_force_refresh_hour_finish": "Godzina końca przerwy w wymuszonym odświeżaniu",
           "enable_geolocation_entity": "Włącz encję geolokalizacji przy użyciu OpenStreetMap",
-          "use_email_with_geocode_api": "Użyj adresu e-mail Kia dla API geokodowania. Zwiększa możliwości odpytywania, ale udostępnia adres e-mail do API."
+          "use_email_with_geocode_api": "Użyj adresu e-mail Kia dla API geokodowania. Zwiększa możliwości odpytywania, ale udostępnia adres e-mail do API.",
+          "enable_push": "Włącz powiadomienia push"
+        },
+        "data_description": {
+          "enable_push": "Odbieraj aktualizacje stanu pojazdu, gdy samochód je zgłasza, zamiast czekać na kolejne odpytanie. Tylko region Europa (Beta) obsługuje push."
         }
       }
     }
@@ -586,6 +591,41 @@
       },
       "svm_status": {
         "name": "Status SVM"
+      },
+      "gear_position": {
+        "name": "Pozycja biegu"
+      },
+      "steering_wheel_heat_step": {
+        "name": "Poziom ogrzewania kierownicy"
+      },
+      "average_fuel_economy_accumulated": {
+        "name": "Średnie spalanie (łącznie)"
+      },
+      "average_fuel_economy_drive": {
+        "name": "Średnie spalanie (przejazd)"
+      },
+      "average_fuel_economy_after_refuel": {
+        "name": "Średnie spalanie (po tankowaniu)"
+      },
+      "ev_v2l_discharge_dte": {
+        "name": "Zasięg rozładowania V2L"
+      },
+      "ev_v2l_discharge_remain_time": {
+        "name": "Pozostały czas rozładowania V2L"
+      },
+      "ev_v2l_mode": {
+        "name": "Tryb V2L"
+      },
+      "ev_connector_lock_state": {
+        "name": "Stan blokady złącza ładowania",
+        "state": {
+          "idle": "Bezczynny",
+          "unlocked": "Odblokowany",
+          "locked": "Zablokowany",
+          "releasing": "Odblokowywanie",
+          "locking": "Blokowanie",
+          "released": "Zwolniony"
+        }
       }
     },
     "binary_sensor": {
@@ -813,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "Awaria baterii 12V"
+      },
+      "push_connected": {
+        "name": "Połączenie push"
       }
     },
     "lock": {
@@ -907,6 +950,15 @@
       },
       "ev_off_peak_charge_only_enabled": {
         "name": "Ładowanie tylko poza szczytem"
+      },
+      "ev_charge_complete_alarm_before_10min": {
+        "name": "Alarm ukończenia ładowania (10 min przed)"
+      },
+      "ev_charge_complete_alarm_before_20min": {
+        "name": "Alarm ukończenia ładowania (20 min przed)"
+      },
+      "ev_charge_complete_alarm_before_30min": {
+        "name": "Alarm ukończenia ładowania (30 min przed)"
       },
       "ev_schedule_charge_enabled": {
         "name": "Zaplanowane ładowanie"

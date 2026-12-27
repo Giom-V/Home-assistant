@@ -68,7 +68,8 @@
     "error": {
       "invalid_auth": "Innlogging mislyktes til Hyundai (Bluelink) / Kia (Uvo) Connect-servere. Vennligst bruk den offisielle appen for å logge ut og logg inn igjen, og prøv på nytt!",
       "invalid_credentials": "Ugyldig brukernavn eller passord",
-      "unknown": "Uventet feil"
+      "unknown": "Uventet feil",
+      "password_truncated_hint": "Authentication failed. If your password is longer than 20 characters, the account may only accept the first 20 of them (observed on European Hyundai/Kia/Genesis accounts when the password was set on a mobile phone). Try the first 20 characters of your password."
     }
   },
   "options": {
@@ -81,7 +82,11 @@
           "no_force_refresh_hour_start": "Ingen tvangsoppdatering starttime",
           "no_force_refresh_hour_finish": "Ingen tvangsoppdatering sluttime",
           "enable_geolocation_entity": "Aktiver Geolokasjon Enhet ved bruk av OpenStreetMap",
-          "use_email_with_geocode_api": "Bruk din Kia e-postadresse for Geocode API - Mer informasjon: https://nominatim.org/release-docs/develop/api/Reverse/#other"
+          "use_email_with_geocode_api": "Bruk din Kia e-postadresse for Geocode API - Mer informasjon: https://nominatim.org/release-docs/develop/api/Reverse/#other",
+          "enable_push": "Aktiver pushvarsler"
+        },
+        "data_description": {
+          "enable_push": "Motta oppdateringer av kjøretøystatus idet bilen rapporterer dem, i stedet for å vente på neste spørring. Bare regionen Europa (Beta) støtter push."
         }
       }
     }
@@ -586,6 +591,41 @@
       },
       "svm_status": {
         "name": "SVM-status"
+      },
+      "gear_position": {
+        "name": "Girposisjon"
+      },
+      "steering_wheel_heat_step": {
+        "name": "Nivå for rattvarme"
+      },
+      "average_fuel_economy_accumulated": {
+        "name": "Gjennomsnittlig forbruk (totalt)"
+      },
+      "average_fuel_economy_drive": {
+        "name": "Gjennomsnittlig forbruk (tur)"
+      },
+      "average_fuel_economy_after_refuel": {
+        "name": "Gjennomsnittlig forbruk (etter tanking)"
+      },
+      "ev_v2l_discharge_dte": {
+        "name": "V2L gjenstående rekkevidde"
+      },
+      "ev_v2l_discharge_remain_time": {
+        "name": "V2L gjenstående tid"
+      },
+      "ev_v2l_mode": {
+        "name": "V2L-modus"
+      },
+      "ev_connector_lock_state": {
+        "name": "Låsetilstand for ladekontakten",
+        "state": {
+          "idle": "Idle",
+          "unlocked": "Unlocked",
+          "locked": "Locked",
+          "releasing": "Releasing",
+          "locking": "Locking",
+          "released": "Released"
+        }
       }
     },
     "binary_sensor": {
@@ -813,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "Feil på 12V-batteri"
+      },
+      "push_connected": {
+        "name": "Push tilkoblet"
       }
     },
     "lock": {
@@ -907,6 +950,15 @@
       },
       "ev_off_peak_charge_only_enabled": {
         "name": "Kun lavprislading"
+      },
+      "ev_charge_complete_alarm_before_10min": {
+        "name": "Fulladingsalarm (10 min før)"
+      },
+      "ev_charge_complete_alarm_before_20min": {
+        "name": "Fulladingsalarm (20 min før)"
+      },
+      "ev_charge_complete_alarm_before_30min": {
+        "name": "Fulladingsalarm (30 min før)"
       },
       "ev_schedule_charge_enabled": {
         "name": "Planlagt lading"
