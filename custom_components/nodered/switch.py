@@ -6,12 +6,10 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components.websocket_api.connection import ActiveConnection
-from homeassistant.components.websocket_api.messages import event_message
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_ENTITY_ID,
     CONF_ICON,
-    CONF_ID,
     CONF_STATE,
     CONF_TYPE,
     EVENT_STATE_CHANGED,
@@ -19,7 +17,6 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_platform
 import homeassistant.helpers.config_validation as cv
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -29,11 +26,10 @@ from .const import (
     CONF_MESSAGE,
     CONF_OUTPUT_PATH,
     CONF_SWITCH,
-    NODERED_DISCOVERY_NEW,
     SERVICE_TRIGGER,
     SWITCH_ICON,
 )
-from .entity import NodeRedEntity
+from .entity import NodeRedBidirectionalEntity, async_setup_discovery
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,18 +53,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Switch platform."""
 
-    async def async_discover(
-        config: dict[str, Any], connection: ActiveConnection
-    ) -> None:
-        await _async_setup_entity(hass, config, async_add_entities, connection)
-
-    config_entry.async_on_unload(
-        async_dispatcher_connect(
-            hass,
-            NODERED_DISCOVERY_NEW.format(CONF_SWITCH),
-            async_discover,
-        )
-    )
+    async_setup_discovery(hass, config_entry, NodeRedSwitch, async_add_entities)
 
     platform = entity_platform.async_get_current_platform()
 
@@ -77,21 +62,14 @@ async def async_setup_entry(
     )
 
 
-async def _async_setup_entity(
-    hass: HomeAssistant,
-    config: dict[str, Any],
-    async_add_entities: AddEntitiesCallback,
-    connection: ActiveConnection,
-) -> None:
-    """Set up the Node-RED Switch."""
-    async_add_entities([NodeRedSwitch(hass, config, connection)])
-
-
-class NodeRedSwitch(NodeRedEntity, ToggleEntity):
+class NodeRedSwitch(NodeRedBidirectionalEntity, ToggleEntity):
     """Node-RED Switch class."""
 
     component = CONF_SWITCH
-    _bidirectional = True
+    update_attrs = (
+        *NodeRedBidirectionalEntity.update_attrs,
+        "_attr_is_on",
+    )
 
     def __init__(
         self,
@@ -100,9 +78,7 @@ class NodeRedSwitch(NodeRedEntity, ToggleEntity):
         connection: ActiveConnection,
     ) -> None:
         """Initialize the switch."""
-        super().__init__(hass, config)
-        self._message_id = config[CONF_ID]
-        self._connection = connection
+        super().__init__(hass, config, connection)
 
         self._attr_state = config.get(CONF_STATE, True)
         self._attr_icon = self._config.get(CONF_ICON)
@@ -122,28 +98,15 @@ class NodeRedSwitch(NodeRedEntity, ToggleEntity):
         if kwargs.get(CONF_MESSAGE) is not None:
             data[CONF_MESSAGE] = kwargs[CONF_MESSAGE]
 
-        self._connection.send_message(
-            event_message(
-                self._message_id,
-                {CONF_TYPE: EVENT_TRIGGER_NODE, CONF_DATA: data},
-            )
-        )
+        self.send_event({CONF_TYPE: EVENT_TRIGGER_NODE, CONF_DATA: data})
 
     def _notify_node_red_on(self) -> None:
         """Notify Node-RED that the entity switched on."""
-        self._connection.send_message(
-            event_message(
-                self._message_id, {CONF_TYPE: EVENT_STATE_CHANGED, CONF_STATE: True}
-            )
-        )
+        self.send_event({CONF_TYPE: EVENT_STATE_CHANGED, CONF_STATE: True})
 
     def _notify_node_red_off(self) -> None:
         """Notify Node-RED that the entity switched off."""
-        self._connection.send_message(
-            event_message(
-                self._message_id, {CONF_TYPE: EVENT_STATE_CHANGED, CONF_STATE: False}
-            )
-        )
+        self.send_event({CONF_TYPE: EVENT_STATE_CHANGED, CONF_STATE: False})
 
     def update_entity_state_attributes(self, msg: dict[str, Any]) -> None:
         """Update the entity state attributes."""

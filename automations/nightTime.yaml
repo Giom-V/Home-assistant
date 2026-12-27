@@ -1,75 +1,19 @@
 # These are old automations that I'm not using anymore and just keeping for
-# reference. There were all meant to switch on some lights and changing thjeir
-# colors to give a hint to my daughter on whether it was time for the night
-# routine or to go to bed.
+# reference. They were meant to switch on retired living-room scenes and
+# nightlights (`switch.veilleuse`, `timer.night_light`, `scenes/LivingRoom.yaml`)
+# to give a hint to my daughter on whether it was time for the night routine
+# or to go to bed.
 
-- id: NightTime
-  alias: Night time
-  description: "Passe en mode nuit à l'heure définie"
-  trigger:
-    - platform: template
-      value_template: "{{ states('sensor.time') == states('input_datetime.nighttime_start')[0:5] }}"
-    - platform: template
-      value_template: "{{ states('sensor.time') == states('input_datetime.nighttime_start_weekend')[0:5] }}"
-  condition:
-    condition: or
-    conditions:
-      - condition: and
-        conditions:
-          - condition: template
-            value_template: "{{ states('sensor.time') == states('input_datetime.nighttime_start')[0:5] }}"
-          - condition: time
-            weekday:
-              - mon
-              - tue
-              - wed
-              - thu
-      - condition: and
-        conditions:
-          - condition: template
-            value_template: "{{ states('sensor.time') == states('input_datetime.nighttime_start_weekend')[0:5] }}"
-          - condition: time
-            weekday:
-              - fri
-              - sat
-              - sun
-  action:
-    - service: scene.turn_on
-      entity_id: scene.NightTimeLivingRoom
-- id: SleepingTime
-  alias: Sleeping time
-  description: "Passe en mode sommeil à l'heure définie"
-  trigger:
-    - platform: template
-      value_template: "{{ states('sensor.time') == states('input_datetime.sleepingtime_start')[0:5] }}"
-    - platform: template
-      value_template: "{{ states('sensor.time') == states('input_datetime.sleepingtime_start_weekend')[0:5] }}"
-  condition:
-    condition: or
-    conditions:
-      - condition: and
-        conditions:
-          - condition: template
-            value_template: "{{ states('sensor.time') == states('input_datetime.sleepingtime_start')[0:5] }}"
-          - condition: time
-            weekday:
-              - mon
-              - tue
-              - wed
-              - thu
-      - condition: and
-        conditions:
-          - condition: template
-            value_template: "{{ states('sensor.time') == states('input_datetime.sleepingtime_start_weekend')[0:5] }}"
-          - condition: time
-            weekday:
-              - fri
-              - sat
-              - sun
-  action:
-    - service: input_select.select_option
-      entity_id: input_select.living_room_color
-      data:
-        option: Pink
-    - service: scene.turn_on
-      entity_id: scene.minbrightnesslivingroom
+# - id: NightTime
+#   alias: Night time
+#   action:
+#     - action: scene.turn_on
+#       target:
+#         entity_id: scene.NightTimeLivingRoom
+# - id: SleepingTime
+#   alias: Sleeping time
+#   action:
+#     - action: switch.turn_on
+#       target:
+#         entity_id: switch.veilleuse
+[]

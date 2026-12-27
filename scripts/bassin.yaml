@@ -1,0 +1,94 @@
+# Pond fountain control scripts with upstream series failsafe.
+# Wiring topology: `light.pompe_failsafe_light` (ZHA relay) is wired IN SERIES
+# upstream of `switch.fontaine_bassin` (Z2M outdoor plug). In nominal operation,
+# `light.pompe_failsafe_light` remains `on` 24/7 so the downstream Zigbee plug
+# stays powered on the mesh, and is only turned `off` (or power-cycled) when
+# `switch.fontaine_bassin` is unavailable or fails to change state.
+
+turn_on_pond_fountain:
+  alias: "Turn on the pond's fountain"
+  icon: mdi:fountain
+  mode: restart
+  sequence:
+    - if:
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: light.pompe_failsafe_light
+              state: "on"
+      then:
+        - action: light.turn_on
+          target:
+            entity_id: light.pompe_failsafe_light
+        - wait_template: "{{ is_state('light.pompe_failsafe_light', 'on') }}"
+          timeout: "00:00:15"
+          continue_on_timeout: true
+        - delay: "00:00:15"
+        - wait_template: "{{ states('switch.fontaine_bassin') not in ['unavailable', 'unknown'] }}"
+          timeout: "00:00:20"
+          continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ states('switch.fontaine_bassin') not in ['unavailable', 'unknown'] }}"
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.fontaine_bassin
+        - wait_template: "{{ is_state('switch.fontaine_bassin', 'on') }}"
+          timeout: "00:01:00"
+          continue_on_timeout: true
+        - if:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: switch.fontaine_bassin
+                  state: "on"
+          then:
+            - action: light.turn_off
+              target:
+                entity_id: light.pompe_failsafe_light
+            - delay: "00:00:10"
+            - action: light.turn_on
+              target:
+                entity_id: light.pompe_failsafe_light
+            - delay: "00:00:15"
+            - if:
+                - condition: template
+                  value_template: "{{ states('switch.fontaine_bassin') not in ['unavailable', 'unknown'] }}"
+              then:
+                - action: switch.turn_on
+                  target:
+                    entity_id: switch.fontaine_bassin
+
+turn_off_pond_fountain:
+  alias: "Turn off the pond's fountain"
+  icon: mdi:fountain
+  mode: restart
+  sequence:
+    - if:
+        - condition: state
+          entity_id: switch.fontaine_bassin
+          state:
+            - unavailable
+            - unknown
+      then:
+        - action: light.turn_off
+          target:
+            entity_id: light.pompe_failsafe_light
+      else:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.fontaine_bassin
+        - wait_template: "{{ is_state('switch.fontaine_bassin', 'off') }}"
+          timeout: "00:01:00"
+          continue_on_timeout: true
+        - if:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: switch.fontaine_bassin
+                  state: "off"
+          then:
+            - action: light.turn_off
+              target:
+                entity_id: light.pompe_failsafe_light

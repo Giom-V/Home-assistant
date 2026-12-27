@@ -1,0 +1,67 @@
+# Notifies via Android Companion TTS on Pixel 9 Pro XL when the Samsung washing
+# machine (LocalThings) finishes a cycle during working hours while at home.
+# If a Google Meet call is in progress (`input_boolean.in_meet_meeting: "on"`),
+# waits until the meeting has been over for 2 minutes before speaking, and
+# re-verifies home Wi-Fi presence so the phone never speaks away from home.
+
+- id: "1698686228058"
+  alias: Washing machine has finished while I work
+  description: "La machine à laver a fini pendant que je travaille"
+  triggers:
+    - trigger: state
+      entity_id: sensor.arriere_cuisine_lave_linge_progress
+      to: "finish"
+      not_from:
+        - "unavailable"
+        - "unknown"
+        - "idle"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.working
+      state: "on"
+    - condition: state
+      entity_id: person.guillaume
+      state: "home"
+    - condition: state
+      entity_id: device_tracker.unifi_giom_pixel_9_pro_xl
+      state: "home"
+  actions:
+    - if:
+        - condition: state
+          entity_id: input_boolean.in_meet_meeting
+          state: "on"
+      then:
+        - wait_for_trigger:
+            - trigger: state
+              entity_id: input_boolean.in_meet_meeting
+              to: "off"
+              for:
+                hours: 0
+                minutes: 2
+                seconds: 0
+          timeout:
+            hours: 3
+            minutes: 0
+            seconds: 0
+          continue_on_timeout: false
+    - condition: state
+      entity_id: person.guillaume
+      state: "home"
+    - condition: state
+      entity_id: device_tracker.unifi_giom_pixel_9_pro_xl
+      state: "home"
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        message: TTS
+        data:
+          tts_text: "Le lave-linge a fini de tourner, il faut aller étendre le linge !"
+          media_stream: alarm_stream
+          ttl: 0
+          priority: high
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        title: "🧺 Lave-linge terminé"
+        message: "Le cycle est fini, il faut aller étendre le linge !"
+        data:
+          tag: washing_machine_finished
+  mode: restart

@@ -23,6 +23,15 @@ The other script cycle between the [colored scenes](../scenes/LivingRoom.yaml) w
 Those scripts are meant to send pictures of the sunset/sunrise on Slack everyday.
 There's also another script that should be creating a daily gif and send it to slack but it doesn't work at the moment.
 
+### [Bassin.yaml](bassin.yaml)
+
+These scripts control the pond's fountain (`switch.fontaine_bassin`) behind its
+upstream series failsafe relay (`light.pompe_failsafe_light`).
+In nominal operation, the upstream failsafe stays `on` so the outdoor plug
+remains powered; it cuts power on shutoff failure, restores upstream power
+before turning on, and power-cycles the line if the primary plug stops
+responding.
+
 ### [Vacuum.yaml](vacuum.yaml)
 
 The first script (`vacuum_dispatch`), looks for keywords in the text received from IFTTT through a webhook (managed by the [`IFTTT_zone_cleaning_webhook` automation](../automations/vacuumCleaner.yaml)) and then runs one of the other scripts depending on the rooms that we want to clean.
