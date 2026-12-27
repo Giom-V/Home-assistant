@@ -659,7 +659,7 @@
                 - "guillaume_direction"
                 - "guillaume_home"
           sequence:
-            - action: notify.mobile_app_pixel_9_pro_xl
+            - action: notify.guillaume
               data:
                 title: "Garage Prêt"
                 message: "L'alimentation de la porte de garage a été rétablie à votre approche."
@@ -670,7 +670,7 @@
                 - "claire_direction"
                 - "claire_home"
           sequence:
-            - action: notify.mobile_app_pixel_8_pro
+            - action: notify.claire
               data:
                 title: "Garage Prêt"
                 message: "L'alimentation de la porte de garage a été rétablie à votre approche."

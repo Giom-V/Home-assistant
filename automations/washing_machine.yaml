@@ -50,7 +50,7 @@
     - condition: state
       entity_id: device_tracker.unifi_giom_pixel_9_pro_xl
       state: "home"
-    - action: notify.mobile_app_pixel_9_pro_xl
+    - action: notify.guillaume
       data:
         message: TTS
         data:
@@ -58,7 +58,7 @@
           media_stream: alarm_stream
           ttl: 0
           priority: high
-    - action: notify.mobile_app_pixel_9_pro_xl
+    - action: notify.guillaume
       data:
         title: "🧺 Lave-linge terminé"
         message: "Le cycle est fini, il faut aller étendre le linge !"

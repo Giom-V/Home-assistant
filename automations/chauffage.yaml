@@ -12,7 +12,7 @@
       below: 40
   condition: []
   action:
-    - action: notify.mobile_app_pixel_8_pro
+    - action: notify.guillaume
       metadata: {}
       data:
         message: Chauffe-eau trop froid
@@ -49,11 +49,7 @@
           (sortie {{ states('sensor.temperature_sortie_panneaux') }} °C,
           entrée {{ states('sensor.temperature_entree_panneaux') }} °C).
           Vérifier qu'une vanne du circuit solaire n'est pas restée fermée.
-    - action: notify.mobile_app_pixel_9_pro_xl
-      data:
-        title: "{{ alert_title }}"
-        message: "{{ alert_msg }}"
-    - action: notify.mobile_app_pixel_8_pro
+    - action: notify.guillaume_et_claire
       data:
         title: "{{ alert_title }}"
         message: "{{ alert_msg }}"

@@ -51,7 +51,7 @@
       entity_id: binary_sensor.velux_bureau_contact
       state: "on"
   actions:
-    - service: notify.mobile_app_pixel_8_pro
+    - action: notify.guillaume
       data:
         title: "🌧️ Pluie dans le bureau"
         message: "Le velux est ouvert alors qu'il pleut 😱"
