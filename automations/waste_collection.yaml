@@ -3,7 +3,7 @@
 # - Fires at 18:00 the evening before collection if someone is home.
 # - If everyone was away at 18:00, fires upon arrival home before 23:30.
 # - Clears the notification on both phones as soon as someone taps "C'est sorti !"
-#   or at 06:00 on collection morning.
+#   or at 12:00 (noon) on collection day.
 
 - id: "waste_collection_evening_reminder"
   alias: "Waste collection: Remind to put out the bin in the evening"
@@ -67,19 +67,26 @@
   mode: single
 
 - id: "waste_collection_clear_reminder"
-  alias: "Waste collection: Clear bin reminder when taken out or after collection"
-  description: "Efface la notification de rappel sur les téléphones dès que quelqu'un appuie sur 'C'est sorti !' ou à 6h00 le matin de la collecte"
+  alias: "Waste collection: Clear bin reminder when taken out or at noon"
+  description: "Efface la notification de rappel sur les téléphones dès que quelqu'un appuie sur 'C'est sorti !' ou à 12h00 le jour de la collecte"
   initial_state: true
   triggers:
     - trigger: event
       event_type: mobile_app_notification_action
       event_data:
         action: "WASTE_BIN_TAKEN_OUT"
-    - trigger: state
-      entity_id: binary_sensor.sortir_le_bac
-      from: "on"
-      to: "off"
-  conditions: []
+      id: "taken_out_action"
+    - trigger: time
+      at: "12:00:00"
+      id: "noon_cleanup"
+  conditions:
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: "taken_out_action"
+        - condition: state
+          entity_id: calendar.cesson_sevigne_collecte_des_dechets
+          state: "on"
   actions:
     - action: notify.mobile_app_pixel_9_pro_xl
       data:
