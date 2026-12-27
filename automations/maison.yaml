@@ -296,7 +296,7 @@
       entity_id: all
       data:
         message: Fuite détectée !
-    - service: notify.mobile_app_pixel_7_pro
+    - action: notify.guillaume
       data:
         message: "Fuite détectée "
         title: Fuite

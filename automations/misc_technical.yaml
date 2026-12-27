@@ -8,7 +8,7 @@
       to: "on"
   condition: []
   action:
-    - service: notify.mobile_app_pixel_7_pro
+    - action: notify.guillaume
       metadata: {}
       data:
         message: Problème d'alimentaiton de la RPi

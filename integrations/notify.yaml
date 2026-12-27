@@ -7,3 +7,27 @@ notify:
     platform: file
     filename: /config/nouvelles_entites.log
     timestamp: true # Cela ajoutera automatiquement la date et l'heure devant chaque ligne
+
+  # Person and household mobile notification aliases (HA-15).
+  # Update device action names here in a single place whenever a phone changes.
+  - name: guillaume
+    platform: group
+    services:
+      - action: mobile_app_pixel_9_pro_xl
+  - name: claire
+    platform: group
+    services:
+      - action: mobile_app_pixel_8_pro_claire
+  - name: guillaume_et_claire
+    platform: group
+    services:
+      - action: guillaume
+      - action: claire
+  - name: pascal
+    platform: group
+    services:
+      - action: mobile_app_pixel_7a_pascal
+  - name: jacqueline
+    platform: group
+    services:
+      - action: mobile_app_pixel_8a_jacqueline
