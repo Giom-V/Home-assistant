@@ -8,22 +8,27 @@
       state: >-
         {% set p = states('sensor.tv_active_power') | float(0) %}
         {% set ps5_mqtt = states('switch.ps5_994_power') %}
+        {% set currently_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
         {% if ps5_mqtt == 'on' %}
           true
         {% elif ps5_mqtt in ['unavailable', 'unknown', 'none'] %}
-          {# Failsafe si ps5-mqtt est hors-ligne : la TV seule ne dépasse jamais 136 W, la PS5 consomme >= 140 W #}
-          {{ p >= 140 }}
+          {# Failsafe avec hystérésis si ps5-mqtt est hors-ligne : ON >= 150 W, OFF < 138 W #}
+          {% if currently_on %}
+            {{ p >= 138 }}
+          {% else %}
+            {{ p >= 150 }}
+          {% endif %}
         {% else %}
           false
         {% endif %}
       attributes:
         mode: >-
           {% set p = states('sensor.tv_active_power') | float(0) %}
-          {% set ps5_mqtt = states('switch.ps5_994_power') %}
-          {% set active = (ps5_mqtt == 'on') or (ps5_mqtt in ['unavailable', 'unknown', 'none'] and p >= 140) %}
+          {% set active = is_state('binary_sensor.ps5_is_in_use', 'on') %}
+          {% set tv_on = is_state('binary_sensor.tv_is_in_use', 'on') %}
           {% if not active %}
             off
-          {% elif p > 245 %}
+          {% elif tv_on %}
             tv
           {% else %}
             remote_play
@@ -46,11 +51,11 @@
       attributes:
         tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
         mode: >-
-          {% set p = states('sensor.tv_active_power') | float(0) %}
           {% set ps5_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
+          {% set tv_on = is_state('binary_sensor.tv_is_in_use', 'on') %}
           {% if not is_state('device_tracker.unifi_switch_2', 'home') %}
             off
-          {% elif not ps5_on and p > 80 %}
+          {% elif not ps5_on and tv_on %}
             docked_tv
           {% else %}
             handheld_or_online
@@ -64,19 +69,45 @@
       delay_off: "00:00:45"
       state: >-
         {% set p = states('sensor.tv_active_power') | float(0) %}
-        {% set ps5_on = is_state('binary_sensor.ps5_is_in_use', 'on') %}
-        {% if ps5_on %}
-          {{ p > 245 }}
+        {# On lit directement switch.ps5_994_power (ou le failsafe) sans attendre delay_on de ps5_is_in_use
+           afin d'éviter tout faux positif à 225 W au démarrage du Remote Play #}
+        {% set ps5_mqtt = states('switch.ps5_994_power') %}
+        {% set ps5_awake = (ps5_mqtt == 'on') or (ps5_mqtt in ['unavailable', 'unknown', 'none'] and is_state('binary_sensor.ps5_is_in_use', 'on')) %}
+        {% set currently_on = is_state('binary_sensor.tv_is_in_use', 'on') %}
+        {% if ps5_awake %}
+          {% set on_thresh = states('input_number.tv_ps5_power_on_threshold') | float(255) %}
+          {% set off_thresh = states('input_number.tv_ps5_power_off_threshold') | float(215) %}
         {% else %}
-          {{ p > 80 }}
+          {% set on_thresh = states('input_number.tv_power_on_threshold') | float(90) %}
+          {% set off_thresh = states('input_number.tv_power_off_threshold') | float(65) %}
+        {% endif %}
+        {% if currently_on %}
+          {{ p >= off_thresh }}
+        {% else %}
+          {{ p >= on_thresh }}
         {% endif %}
       attributes:
         tv_power_w: "{{ states('sensor.tv_active_power') | float(0) }}"
         ps5_in_use: "{{ is_state('binary_sensor.ps5_is_in_use', 'on') }}"
         switch_in_use: "{{ is_state('binary_sensor.switch_is_in_use', 'on') }}"
+        active_on_threshold_w: >-
+          {% set ps5_mqtt = states('switch.ps5_994_power') %}
+          {% set ps5_awake = (ps5_mqtt == 'on') or (ps5_mqtt in ['unavailable', 'unknown', 'none'] and is_state('binary_sensor.ps5_is_in_use', 'on')) %}
+          {% if ps5_awake %}
+            {{ states('input_number.tv_ps5_power_on_threshold') | float(255) }}
+          {% else %}
+            {{ states('input_number.tv_power_on_threshold') | float(90) }}
+          {% endif %}
+        active_off_threshold_w: >-
+          {% set ps5_mqtt = states('switch.ps5_994_power') %}
+          {% set ps5_awake = (ps5_mqtt == 'on') or (ps5_mqtt in ['unavailable', 'unknown', 'none'] and is_state('binary_sensor.ps5_is_in_use', 'on')) %}
+          {% if ps5_awake %}
+            {{ states('input_number.tv_ps5_power_off_threshold') | float(215) }}
+          {% else %}
+            {{ states('input_number.tv_power_off_threshold') | float(65) }}
+          {% endif %}
         ps5_remote_play_only: >-
-          {% set p = states('sensor.tv_active_power') | float(0) %}
-          {{ is_state('binary_sensor.ps5_is_in_use', 'on') and p <= 245 }}
+          {{ is_state('binary_sensor.ps5_is_in_use', 'on') and not is_state('binary_sensor.tv_is_in_use', 'on') }}
 
     - name: "Salon suffisamment sombre pour Govee TV"
       unique_id: "living_room_dark_for_govee"
@@ -85,11 +116,18 @@
       delay_off: "00:01:00"
       state: >-
         {% set wc_state = states('sensor.wordclock_wordclock_light_sensor') %}
-        {% set wc_thresh = states('input_number.govee_tv_wordclock_dark_threshold') | float(150) %}
+        {% set dark_thresh = states('input_number.govee_tv_wordclock_dark_threshold') | float(140) %}
+        {% set bright_thresh = states('input_number.govee_tv_wordclock_bright_threshold') | float(200) %}
+        {% set currently_dark = is_state('binary_sensor.salon_suffisamment_sombre_pour_govee_tv', 'on') %}
         {% if wc_state not in ['unavailable', 'unknown', 'none'] %}
-          {{ (wc_state | float(0)) < wc_thresh }}
+          {% set lux = wc_state | float(0) %}
+          {% if currently_dark %}
+            {{ lux < bright_thresh }}
+          {% else %}
+            {{ lux < dark_thresh }}
+          {% endif %}
         {% else %}
-          {# Failsafe si la WordClock est déconnectée : élévation solaire ajustée selon météo et saison #}
+          {# Failsafe avec hystérésis (1.5°) si la WordClock est déconnectée : élévation solaire ajustée selon météo et saison #}
           {% set elev = state_attr('sun.sun', 'elevation') | float(0) %}
           {% set weather = states('weather.cesson_sevigne') %}
           {% set clouds = states('sensor.cesson_sevigne_cloud_cover') | float(0) %}
@@ -107,7 +145,12 @@
           {% else %}
             {% set weather_bonus = 0.0 %}
           {% endif %}
-          {{ elev < (base_elev + season_bonus + weather_bonus) }}
+          {% set thresh_elev = base_elev + season_bonus + weather_bonus %}
+          {% if currently_dark %}
+            {{ elev < (thresh_elev + 1.5) }}
+          {% else %}
+            {{ elev < thresh_elev }}
+          {% endif %}
         {% endif %}
       attributes:
         source: >-
