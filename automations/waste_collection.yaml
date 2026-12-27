@@ -1,0 +1,101 @@
+# Evening mobile reminder to put out the Rennes Métropole waste bin (grey or yellow)
+# for Cesson-Sévigné, powered by Waste Collection Schedule (`metropole_rennes_fr`).
+# - Fires at 18:00 the evening before collection if someone is home.
+# - If everyone was away at 18:00, fires upon arrival home before 23:30.
+# - Clears the notification on both phones as soon as someone taps "C'est sorti !"
+#   or at 12:00 (noon) on collection day.
+
+- id: "waste_collection_evening_reminder"
+  alias: "Waste collection: Remind to put out the bin in the evening"
+  description: "Envoie une notification mobile la veille d'une collecte à 18h (ou au retour à la maison avant 23h30 si tout le monde était absent à 18h)"
+  initial_state: true
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.sortir_le_bac
+      from: "off"
+      to: "on"
+      id: "evening_reminder"
+    - trigger: state
+      entity_id: binary_sensor.people_home
+      to: "on"
+      id: "arrived_home"
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.sortir_le_bac
+      state: "on"
+    - condition: state
+      entity_id: binary_sensor.people_home
+      state: "on"
+    - condition: time
+      after: "18:00:00"
+      before: "23:30:00"
+    - condition: template
+      value_template: >-
+        {{ this.attributes.last_triggered is none or (now() -
+        this.attributes.last_triggered).total_seconds() > 43200 }}
+  actions:
+    - variables:
+        bins_desc: >-
+          {{ state_attr('binary_sensor.sortir_le_bac', 'description')
+             | default(states('sensor.cesson_sevigne_next_collection'), true) }}
+        notif_title: "🗑️ Sortir la poubelle ce soir"
+        notif_msg: "Collecte demain matin : {{ bins_desc }}"
+        notif_color: >-
+          {{ state_attr('binary_sensor.sortir_le_bac', 'color') | default('#757575', true) }}
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        title: "{{ notif_title }}"
+        message: "{{ notif_msg }}"
+        data:
+          tag: "waste_collection_reminder"
+          color: "{{ notif_color }}"
+          notification_icon: "mdi:trash-can"
+          actions:
+            - action: "WASTE_BIN_TAKEN_OUT"
+              title: "C'est sorti !"
+    - action: notify.mobile_app_pixel_8_pro_claire
+      data:
+        title: "{{ notif_title }}"
+        message: "{{ notif_msg }}"
+        data:
+          tag: "waste_collection_reminder"
+          color: "{{ notif_color }}"
+          notification_icon: "mdi:trash-can"
+          actions:
+            - action: "WASTE_BIN_TAKEN_OUT"
+              title: "C'est sorti !"
+  mode: single
+
+- id: "waste_collection_clear_reminder"
+  alias: "Waste collection: Clear bin reminder when taken out or at noon"
+  description: "Efface la notification de rappel sur les téléphones dès que quelqu'un appuie sur 'C'est sorti !' ou à 12h00 le jour de la collecte"
+  initial_state: true
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "WASTE_BIN_TAKEN_OUT"
+      id: "taken_out_action"
+    - trigger: time
+      at: "12:00:00"
+      id: "noon_cleanup"
+  conditions:
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: "taken_out_action"
+        - condition: state
+          entity_id: calendar.cesson_sevigne_collecte_des_dechets
+          state: "on"
+  actions:
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        message: "clear_notification"
+        data:
+          tag: "waste_collection_reminder"
+    - action: notify.mobile_app_pixel_8_pro_claire
+      data:
+        message: "clear_notification"
+        data:
+          tag: "waste_collection_reminder"
+  mode: single
