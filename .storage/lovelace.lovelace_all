@@ -411,7 +411,7 @@
                             "entity": "sensor.memory_free"
                         },
                         {
-                            "entity": "sensor.google_fit_weight"
+                            "entity": "sensor.guillaume_weight"
                         },
                         {
                             "entity": "sensor.ipv4_address"
@@ -429,7 +429,7 @@
                             "entity": "sensor.chinese_air_pollution_level_2"
                         },
                         {
-                            "entity": "sensor.google_fit_heart_rate"
+                            "entity": "sensor.guillaume_resting_heart_rate"
                         },
                         {
                             "entity": "sensor.dark_sky_precip_accumulation_1d"
@@ -528,22 +528,19 @@
                             "entity": "sensor.dark_sky_moon_phase_1d"
                         },
                         {
-                            "entity": "sensor.google_fit_height"
+                            "entity": "sensor.guillaume_steps"
                         },
                         {
-                            "entity": "sensor.google_fit_steps"
+                            "entity": "sensor.guillaume_time_asleep"
                         },
                         {
-                            "entity": "sensor.google_fit_sleep"
+                            "entity": "sensor.guillaume_active_zone_minutes"
                         },
                         {
-                            "entity": "sensor.google_fit_move_time"
+                            "entity": "sensor.guillaume_total_calories"
                         },
                         {
-                            "entity": "sensor.google_fit_calories"
-                        },
-                        {
-                            "entity": "sensor.google_fit_distance"
+                            "entity": "sensor.guillaume_distance"
                         },
                         {
                             "entity": "sensor.illumination_04cf8cb0b053"

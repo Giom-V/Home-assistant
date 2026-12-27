@@ -68,7 +68,8 @@
     "error": {
       "invalid_auth": "Het authenticeren op de Hyundai (Bluelink) / Kia (Uvo) Connect servers is niet gelukt. Gebruik svp de officiële app om uit te loggen en weer in te loggen, en probeer het dan opnieuw!",
       "invalid_credentials": "Ongeldige gebruikersnaam of wachtwoord",
-      "unknown": "Onverwachte foutsituatie"
+      "unknown": "Onverwachte foutsituatie",
+      "password_truncated_hint": "Authenticatie mislukt. Als je wachtwoord langer is dan 20 tekens, accepteert het account mogelijk alleen de eerste 20 (gezien bij Europese Hyundai/Kia/Genesis-accounts toen het wachtwoord op een telefoon werd ingesteld). Probeer de eerste 20 tekens."
     }
   },
   "options": {
@@ -81,7 +82,11 @@
           "no_force_refresh_hour_start": "Force Refresh niet toelaten na (begin-uur)",
           "no_force_refresh_hour_finish": "Force Refresh weer toelaten na (eind-uur",
           "enable_geolocation_entity": "Schakel Geolocation Entity m.b.v. OpenStreetMap in",
-          "use_email_with_geocode_api": "Gebruik uw Kia email adres voor Geocode API - Meer informatie: https://nominatim.org/release-docs/develop/api/Reverse/#other"
+          "use_email_with_geocode_api": "Gebruik uw Kia email adres voor Geocode API - Meer informatie: https://nominatim.org/release-docs/develop/api/Reverse/#other",
+          "enable_push": "Pushmeldingen inschakelen"
+        },
+        "data_description": {
+          "enable_push": "Voertuigstatusupdates ontvangen zodra de auto ze meldt, in plaats van te wachten op de volgende poll. Alleen de regio Europa (Beta) ondersteunt push."
         }
       }
     }
@@ -586,6 +591,41 @@
       },
       "svm_status": {
         "name": "SVM-status"
+      },
+      "gear_position": {
+        "name": "Versnellingsstand"
+      },
+      "steering_wheel_heat_step": {
+        "name": "Niveau stuurverwarming"
+      },
+      "average_fuel_economy_accumulated": {
+        "name": "Gemiddeld verbruik (totaal)"
+      },
+      "average_fuel_economy_drive": {
+        "name": "Gemiddeld verbruik (rit)"
+      },
+      "average_fuel_economy_after_refuel": {
+        "name": "Gemiddeld verbruik (na het tanken)"
+      },
+      "ev_v2l_discharge_dte": {
+        "name": "Resterend V2L-bereik"
+      },
+      "ev_v2l_discharge_remain_time": {
+        "name": "Resterende V2L-tijd"
+      },
+      "ev_v2l_mode": {
+        "name": "V2L-modus"
+      },
+      "ev_connector_lock_state": {
+        "name": "Vergrendelstatus laadconnector",
+        "state": {
+          "idle": "Idle",
+          "unlocked": "Unlocked",
+          "locked": "Locked",
+          "releasing": "Releasing",
+          "locking": "Locking",
+          "released": "Released"
+        }
       }
     },
     "binary_sensor": {
@@ -813,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "Storing 12V-accu"
+      },
+      "push_connected": {
+        "name": "Push verbonden"
       }
     },
     "lock": {
@@ -907,6 +950,15 @@
       },
       "ev_off_peak_charge_only_enabled": {
         "name": "Alleen laden tijdens daltarief"
+      },
+      "ev_charge_complete_alarm_before_10min": {
+        "name": "Melding volledig opgeladen (10 min van tevoren)"
+      },
+      "ev_charge_complete_alarm_before_20min": {
+        "name": "Melding volledig opgeladen (20 min van tevoren)"
+      },
+      "ev_charge_complete_alarm_before_30min": {
+        "name": "Melding volledig opgeladen (30 min van tevoren)"
       },
       "ev_schedule_charge_enabled": {
         "name": "Gepland laden"

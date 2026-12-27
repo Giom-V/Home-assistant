@@ -68,7 +68,8 @@
     "error": {
       "invalid_auth": "Nem sikerült bejelentkezni a Hyundai (Bluelink) / Kia (Uvo) Connect szerverekre. Kérjük, használja a hivatalos alkalmazást a kijelentkezéshez és a bejelentkezéshez, majd próbálja újra!",
       "invalid_credentials": "Érvénytelen felhasználónév vagy jelszó",
-      "unknown": "Váratlan hiba"
+      "unknown": "Váratlan hiba",
+      "password_truncated_hint": "Authentication failed. If your password is longer than 20 characters, the account may only accept the first 20 of them (observed on European Hyundai/Kia/Genesis accounts when the password was set on a mobile phone). Try the first 20 characters of your password."
     }
   },
   "options": {
@@ -81,7 +82,11 @@
           "no_force_refresh_hour_start": "Kényszerített frissítés mentes időszak kezdete (óra)",
           "no_force_refresh_hour_finish": "Kényszerített frissítés mentes időszak vége (óra)",
           "enable_geolocation_entity": "A földrajzi helymeghatározási entitás engedélyezése az OpenStreetMap segítségével",
-          "use_email_with_geocode_api": "Használja a Kia e-mail címét a Geocode API-hoz - Több információ: https://nominatim.org/release-docs/develop/api/Reverse/#other"
+          "use_email_with_geocode_api": "Használja a Kia e-mail címét a Geocode API-hoz - Több információ: https://nominatim.org/release-docs/develop/api/Reverse/#other",
+          "enable_push": "Push értesítések engedélyezése"
+        },
+        "data_description": {
+          "enable_push": "Járműállapot-frissítések fogadása, ahogy az autó jelenti őket, a következő lekérdezésre várakozás helyett. Csak az Európa (Béta) régió támogatja a pusht."
         }
       }
     }
@@ -586,6 +591,41 @@
       },
       "svm_status": {
         "name": "SVM állapot"
+      },
+      "gear_position": {
+        "name": "Fokozatállás"
+      },
+      "steering_wheel_heat_step": {
+        "name": "Kormányfűtés szintje"
+      },
+      "average_fuel_economy_accumulated": {
+        "name": "Átlagos fogyasztás (összes)"
+      },
+      "average_fuel_economy_drive": {
+        "name": "Átlagos fogyasztás (út)"
+      },
+      "average_fuel_economy_after_refuel": {
+        "name": "Átlagos fogyasztás (tankolás után)"
+      },
+      "ev_v2l_discharge_dte": {
+        "name": "V2L hátralévő hatótávolság"
+      },
+      "ev_v2l_discharge_remain_time": {
+        "name": "V2L hátralévő idő"
+      },
+      "ev_v2l_mode": {
+        "name": "V2L mód"
+      },
+      "ev_connector_lock_state": {
+        "name": "Töltőcsatlakozó zár állapota",
+        "state": {
+          "idle": "Idle",
+          "unlocked": "Unlocked",
+          "locked": "Locked",
+          "releasing": "Releasing",
+          "locking": "Locking",
+          "released": "Released"
+        }
       }
     },
     "binary_sensor": {
@@ -813,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "12V akkumulátor hiba"
+      },
+      "push_connected": {
+        "name": "Kapcsolat: push"
       }
     },
     "lock": {
@@ -907,6 +950,15 @@
       },
       "ev_off_peak_charge_only_enabled": {
         "name": "Töltés csak völgyidőszakban"
+      },
+      "ev_charge_complete_alarm_before_10min": {
+        "name": "Töltés befejezése riasztás (10 percc korábban)"
+      },
+      "ev_charge_complete_alarm_before_20min": {
+        "name": "Töltés befejezése riasztás (20 percc korábban)"
+      },
+      "ev_charge_complete_alarm_before_30min": {
+        "name": "Töltés befejezése riasztás (30 percc korábban)"
       },
       "ev_schedule_charge_enabled": {
         "name": "Ütemezett töltés"

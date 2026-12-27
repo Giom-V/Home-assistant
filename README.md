@@ -74,6 +74,7 @@ complicated to keep things organized but I'm trying my best.
 | Hue lightstrip plus | Lightstrip | Philips Hue |      | Philips Hue     | Zigbee through the Philipps hue gateways (which is pluges with ethernet) | Yes                           |                                                                                                      |
 | Hue Smart button    | Remote     | Philips Hue |      | Philips Hue     | Zigbee through the Philipps hue gateways (which is pluges with ethernet) | Yes                           |                                                                                                      |
 | Hue Tap Switch      | Remote     | Philips Hue |      | Philips Hue     | Zigbee through the Philipps hue gateways (which is pluges with ethernet) | Yes                           | Rarery it somehow doesn"t work but when it does it's great to think that it doesn't have any battery |
+| Govee TV (`H605C`)  | TV Backlight | Govee     |      | [`govee_native`](https://github.com/Kosztyk/govee_native) | WiFi (AWS IoT + Developer API) | Yes | Supports toggling DreamView camera video mode (`switch.govee_tv_dream_view_toggle`) and scenes; automated via [`automations/tv.yaml`](automations/README.md#tv) |
 
 ### Multimedia
 
@@ -88,6 +89,8 @@ complicated to keep things organized but I'm trying my best.
 | Pixel Tablet     | Tablet        | Google Pixel |      | Google Cast / Google Home | WiFi         | Yes                 |                                                                                          |
 | Player Pop       | Set top box   | Freebox      |      | Google Cast / Google Home | WiFi         | Yes                 |                                                                                          |
 | Smart Clock      | Smart screen  | Lenovo       |      | Google Cast / Google Home | WiFi         | Yes                 |                                                                                          |
+| PlayStation 5    | Console       | Sony         |      | `ps5-mqtt` (add-on)       | Ethernet     | Yes (100% local)    | Uses local UDP DDP (port 9302) for awake/standby detection without expiring PSN tokens   |
+| Nintendo Switch 2 | Console      | Nintendo     |      | UniFi Network             | WiFi         | Presence tracking   | Tracked via `device_tracker.unifi_switch_2`                                              |
 
 ### Other
 

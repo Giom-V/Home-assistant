@@ -8,6 +8,11 @@ VERSION = __version__
 DOMAIN = "nodered"
 DOMAIN_DATA = f"{DOMAIN}_data"
 CONTRIB_VERSION_DATA = f"{DOMAIN}_contrib_version"
+
+# First contrib that doesn't echo value_change back with nodered/entity
+CONTRIB_MIN_VERSION_NO_ECHO = "0.84.0"
+# How long to wait for an echo before forgetting the value sent
+ECHO_TIMEOUT = 5
 WEBHOOKS = "webhooks"
 
 ISSUE_URL = "https://github.com/zachowj/hass-node-red/issues"
@@ -34,8 +39,10 @@ CONF_MESSAGE = "message"
 CONF_NAME = "name"
 CONF_NODE_ID = "node_id"
 CONF_NUMBER = "number"
+CONF_OBJECT_ID = "object_id"
 CONF_OPTIONS = "options"
 CONF_OUTPUT_PATH = "output_path"
+CONF_PAYLOAD = "payload"
 CONF_REMOVE = "remove"
 CONF_SELECT = "select"
 CONF_SENSOR = "sensor"
@@ -47,15 +54,11 @@ CONF_SWITCH = "switch"
 CONF_TEXT = "text"
 CONF_TIME = "time"
 CONF_TRIGGER_ENTITY_ID = "trigger_entity_id"
+CONF_VALUE = "value"
 CONF_VERSION = "version"
 
+EVENT_ENTITY_SYNC = "entity_sync"
 EVENT_VALUE_CHANGE = "value_change"
-
-NODERED_DISCOVERY = "nodered_discovery"
-NODERED_DISCOVERY_NEW = "nodered_discovery_new_{}"
-NODERED_DISCOVERY_UPDATED = "nodered_discovery_updated_{}"
-NODERED_ENTITY = "nodered_entity_{}_{}"
-NODERED_CONFIG_UPDATE = "nodered_config_update_{}_{}"
 
 SERVICE_TRIGGER = "trigger"
 
