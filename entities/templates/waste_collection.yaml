@@ -1,0 +1,37 @@
+# Binary sensor indicating whether a waste bin must be put out for collection.
+# Active from 18:00 the evening before collection until 06:00 on collection morning
+# (Rennes Métropole morning collections start from 06:00).
+
+- binary_sensor:
+    - name: "Sortir le bac"
+      unique_id: "sortir_le_bac"
+      availability: >-
+        {{ states('sensor.cesson_sevigne_next_collection') not in ['unknown', 'unavailable', '']
+           and state_attr('sensor.cesson_sevigne_next_collection', 'date') is not none }}
+      state: >-
+        {% set raw_date = state_attr('sensor.cesson_sevigne_next_collection', 'date') %}
+        {% set dt = raw_date | as_datetime if raw_date else none %}
+        {% if dt is none %}
+          false
+        {% else %}
+          {% set delta = (dt.date() - now().date()).days %}
+          {{ (delta == 1 and now().hour >= 18) or (delta == 0 and now().hour < 6) }}
+        {% endif %}
+      icon: >-
+        {% set raw_date = state_attr('sensor.cesson_sevigne_next_collection', 'date') %}
+        {% set dt = raw_date | as_datetime if raw_date else none %}
+        {% set active = dt is not none and (((dt.date() - now().date()).days == 1 and now().hour >= 18) or ((dt.date() - now().date()).days == 0 and now().hour < 6)) %}
+        {% if active %}
+          {{ state_attr('sensor.cesson_sevigne_next_collection', 'icon') | default('mdi:trash-can', true) }}
+        {% else %}
+          mdi:trash-can-outline
+        {% endif %}
+      attributes:
+        collection_date: >-
+          {{ state_attr('sensor.cesson_sevigne_next_collection', 'date') }}
+        waste_types: >-
+          {{ state_attr('sensor.cesson_sevigne_next_collection', 'next_types') | default([], true) }}
+        description: >-
+          {{ (state_attr('sensor.cesson_sevigne_next_collection', 'next_types') | default([], true)) | join(', ') }}
+        color: >-
+          {{ state_attr('sensor.cesson_sevigne_next_collection', 'color') }}
