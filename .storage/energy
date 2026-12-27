@@ -1,12 +1,11 @@
 {
   "version": 1,
-  "minor_version": 3,
+  "minor_version": 5,
   "key": "energy",
   "data": {
     "energy_sources": [
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_1_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -18,7 +17,6 @@
       },
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_2_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -30,7 +28,6 @@
       },
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_3_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -42,7 +39,6 @@
       },
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_4_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -54,7 +50,6 @@
       },
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_5_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -66,7 +61,6 @@
       },
       {
         "type": "grid",
-        "cost_adjustment_day": 0.0,
         "stat_energy_from": "sensor.linky_tier_6_summation_delivered",
         "stat_cost": null,
         "entity_energy_price": "sensor.electricity_price",
@@ -142,8 +136,7 @@
         "name": "Porte Garage"
       },
       {
-        "stat_consumption": "sensor.lave_linge_energy",
-        "stat_rate": "sensor.lave_linge_power",
+        "stat_consumption": "sensor.arriere_cuisine_lave_linge_energy",
         "name": "Lave-linge"
       },
       {
@@ -167,6 +160,7 @@
         "stat_rate": "sensor.remplissage_bassin_flow",
         "included_in_stat": "sensor.arrosage_volume"
       }
-    ]
+    ],
+    "device_consumption_gas": []
   }
 }

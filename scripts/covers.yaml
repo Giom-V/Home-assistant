@@ -58,6 +58,9 @@ close_all_first_floor_shutters:
       - condition: state
         entity_id: binary_sensor.velux_bureau_contact
         state: 'on'
+      - condition: state
+        entity_id: light.interrupteur_bureau
+        state: 'on'
     then:
     - action: cover.close_cover
       target:

@@ -1,34 +1,21 @@
 """Sensor platform for nodered."""
 
 from datetime import time
-import logging
 from typing import Any
 
 from dateutil import parser
+import voluptuous as vol
 
 from homeassistant.components.time import TimeEntity
-from homeassistant.components.websocket_api.connection import ActiveConnection
-from homeassistant.components.websocket_api.messages import event_message
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ICON, CONF_ID, CONF_TYPE
+from homeassistant.const import CONF_ICON, CONF_STATE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.util import dt as dt_util
 
-from .const import (
-    CONF_CONFIG,
-    CONF_TIME,
-    EVENT_VALUE_CHANGE,
-    NODERED_DISCOVERY_NEW,
-    TIME_ICON,
-)
-from .entity import NodeRedEntity
-
-_LOGGER = logging.getLogger(__name__)
-
-
-CONF_STATE = "state"
-CONF_VALUE = "value"
+from .const import CONF_CONFIG, CONF_TIME, TIME_ICON
+from .entity import NodeRedInputEntity, async_setup_discovery
 
 
 async def async_setup_entry(
@@ -38,73 +25,51 @@ async def async_setup_entry(
 ) -> None:
     """Set up the time platform."""
 
-    async def async_discover(
-        config: dict[str, Any], connection: ActiveConnection
-    ) -> None:
-        await _async_setup_entity(hass, config, async_add_entities, connection)
-
-    config_entry.async_on_unload(
-        async_dispatcher_connect(
-            hass,
-            NODERED_DISCOVERY_NEW.format(CONF_TIME),
-            async_discover,
-        )
-    )
+    async_setup_discovery(hass, config_entry, NodeRedTime, async_add_entities)
 
 
-async def _async_setup_entity(
-    hass: HomeAssistant,
-    config: dict[str, Any],
-    async_add_entities: AddEntitiesCallback,
-    connection: ActiveConnection,
-) -> None:
-    """Set up the Node-RED time."""
-    async_add_entities([NodeRedTime(hass, config, connection)])
-
-
-def _convert_string_to_time(value: str | None) -> None | time:
+def _convert_string_to_time(value: str) -> time:
     """Convert string to time."""
-    if value is None:
-        return None
     try:
         return parser.parse(value).time()
-    except ValueError:
-        _LOGGER.exception("Unable to parse time: %s", value)
-        return None
+    except (ValueError, TypeError, OverflowError) as err:
+        raise vol.Invalid(f"'{value}' is not a valid time", path=[CONF_STATE]) from err
 
 
-class NodeRedTime(NodeRedEntity, TimeEntity):
+class NodeRedTime(NodeRedInputEntity, TimeEntity, RestoreEntity):
     """Node-RED time class."""
 
     _attr_native_value = None
-    _bidirectional = True
     component = CONF_TIME
+    update_attrs = (
+        *NodeRedInputEntity.update_attrs,
+        "_attr_native_value",
+    )
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        config: dict[str, Any],
-        connection: ActiveConnection,
-    ) -> None:
-        """Initialize the time."""
-        super().__init__(hass, config)
-        self._message_id = config[CONF_ID]
-        self._connection = connection
+    async def async_get_restored_value(self) -> time | None:
+        """Return the time saved before Home Assistant restarted, if any."""
+        if (value := await self.async_get_saved_value()) is not None:
+            return value
+        # Saved before the value was saved with its version
+        if last_state := await self.async_get_last_state():
+            return dt_util.parse_time(last_state.state)
+        return None
+
+    def default_value(self) -> time:
+        """Use midnight, like input_datetime."""
+        return time(0, 0)
 
     async def async_set_value(self, value: time) -> None:
         """Set new value."""
-        # Convert the datetime.time to an ISO-formatted string before sending.
-        self._connection.send_message(
-            event_message(
-                self._message_id,
-                {CONF_TYPE: EVENT_VALUE_CHANGE, CONF_VALUE: value.isoformat()},
-            )
-        )
+        self.apply_value_from_ha(value)
 
-    def update_entity_state_attributes(self, msg: dict[str, Any]) -> None:
-        """Update the entity state attributes."""
-        super().update_entity_state_attributes(msg)
-        self._attr_native_value = _convert_string_to_time(msg.get(CONF_STATE))
+    def value_to_node_red(self, value: time) -> str:
+        """Send the time as an ISO string."""
+        return value.isoformat()
+
+    def value_from_node_red(self, state: Any) -> time:
+        """Parse the state as a time."""
+        return _convert_string_to_time(state)
 
     def update_discovery_config(self, msg: dict[str, Any]) -> None:
         """Update the entity config."""

@@ -1,0 +1,62 @@
+# Field labels and descriptions are translated in strings.json
+# (services.consume_bottle); this file defines structure and selectors only.
+consume_bottle:
+  fields:
+    bottle_id:
+      required: true
+      example: "6a50805b785f507654afdc51"
+      selector:
+        text:
+    reason:
+      default: drank
+      selector:
+        select:
+          options:
+            - drank
+            - gifted
+            - sold
+            - other
+    rating:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.5
+          mode: box
+    note:
+      selector:
+        text:
+          multiline: true
+    entry_id:
+      selector:
+        config_entry:
+          integration: cellarion
+
+get_bottles:
+  fields:
+    search:
+      example: "barolo 2016"
+      selector:
+        text:
+    maturity:
+      selector:
+        select:
+          multiple: true
+          options:
+            - not-ready
+            - early
+            - peak
+            - late
+            - declining
+    type:
+      example: "red"
+      selector:
+        text:
+          multiple: true
+    cellar:
+      selector:
+        text:
+    entry_id:
+      selector:
+        config_entry:
+          integration: cellarion

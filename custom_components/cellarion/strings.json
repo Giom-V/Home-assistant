@@ -1,0 +1,261 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Cellarion",
+        "description": "How do you want to authenticate?",
+        "menu_options": {
+          "token": "API token (recommended)",
+          "password": "Email & password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate with Cellarion",
+        "description": "Your Cellarion credentials are no longer valid, or this entry still relies on a stored password. How do you want to re-authenticate?",
+        "menu_options": {
+          "token": "API token (recommended)",
+          "password": "Email & password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Cellarion",
+        "description": "Change the instance URL or the credentials.",
+        "menu_options": {
+          "token": "API token (recommended)",
+          "password": "Email & password"
+        }
+      },
+      "token": {
+        "title": "Connect with an API token",
+        "description": "Create a token with the read and consume scopes in Cellarion under Settings → API tokens, then paste it here.",
+        "data": {
+          "url": "URL",
+          "token": "API token"
+        },
+        "data_description": {
+          "url": "The address of your Cellarion instance: the hosted service, or your own server when self-hosting. Use https unless the server is on your own network — over plain http the token travels unencrypted.",
+          "token": "A personal API token from Cellarion → Settings → API tokens, created with the read and consume scopes."
+        }
+      },
+      "password": {
+        "title": "Connect with email & password",
+        "description": "Your password is used once to create a scoped API token for Home Assistant and is not stored. Requires Cellarion 1.75 or newer.",
+        "data": {
+          "url": "URL",
+          "email": "Email or username",
+          "password": "Password"
+        },
+        "data_description": {
+          "url": "The address of your Cellarion instance: the hosted service, or your own server when self-hosting. Use https unless the server is on your own network — over plain http the token travels unencrypted.",
+          "email": "The email address or username of your Cellarion account.",
+          "password": "Used once to create a scoped API token; never stored."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to Cellarion. Check the URL.",
+      "invalid_auth": "Invalid email or password.",
+      "invalid_token": "This API token was not accepted (revoked or mistyped).",
+      "token_scope": "This API token is missing the read scope. Create one with both the read and consume scopes.",
+      "invalid_url": "That does not look like a valid instance URL. Use the form https://host, without a username or password in the address.",
+      "account_mismatch": "These credentials are for a different Cellarion account than this entry. Re-authenticate with the original account, or remove this entry and add the other account separately.",
+      "unknown": "An unexpected error occurred.",
+      "server_too_old": "This Cellarion server has no API-token support. Update it to 1.75 or newer, or use the hosted service."
+    },
+    "abort": {
+      "already_configured": "This Cellarion account is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Authentication with Cellarion failed: {error}"
+    },
+    "scope_missing": {
+      "message": "The Cellarion API token lacks a required scope: {error}"
+    },
+    "update_failed": {
+      "message": "Error communicating with Cellarion: {error}"
+    },
+    "no_accounts": {
+      "message": "No Cellarion accounts are configured."
+    },
+    "unknown_entry": {
+      "message": "Unknown Cellarion config entry: {entry_id}"
+    },
+    "multiple_accounts": {
+      "message": "Multiple Cellarion accounts are configured; pass entry_id to choose one."
+    },
+    "entry_not_loaded": {
+      "message": "The Cellarion account {title} isn't ready yet: it is still connecting, or it needs you to sign in again."
+    },
+    "consume_failed": {
+      "message": "Could not consume the bottle: {error}"
+    },
+    "consume_auth_failed": {
+      "message": "Cellarion rejected the stored credentials while consuming the bottle; re-authentication has been requested: {error}"
+    },
+    "consume_scope_missing": {
+      "message": "The Cellarion API token lacks the consume scope. Create a new token with the read and consume scopes and reconfigure the integration: {error}"
+    },
+    "password_entry_retired": {
+      "message": "This Cellarion entry was set up with a stored password, which is no longer supported. Re-authenticate to switch it to an API token."
+    },
+    "inventory_not_supported": {
+      "message": "This Cellarion server cannot list the inventory yet. Update it to {version} or newer."
+    },
+    "inventory_auth_failed": {
+      "message": "Cellarion rejected the stored credentials while loading the inventory; re-authentication has been requested: {error}"
+    },
+    "inventory_failed": {
+      "message": "Could not load the inventory from Cellarion: {error}"
+    }
+  },
+  "services": {
+    "consume_bottle": {
+      "name": "Consume bottle",
+      "description": "Mark a bottle in your Cellarion cellar as consumed (drank, gifted, sold, or other). Frees its rack slot and updates your statistics.",
+      "fields": {
+        "bottle_id": {
+          "name": "Bottle ID",
+          "description": "The Cellarion bottle id to consume."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why the bottle left the cellar."
+        },
+        "rating": {
+          "name": "Rating",
+          "description": "Optional rating to record with the consumption."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional tasting note or comment (max 1000 characters)."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Only needed when multiple Cellarion accounts are configured."
+        }
+      }
+    },
+    "get_bottles": {
+      "name": "Get bottles",
+      "description": "Return the bottles in your Cellarion cellars, with where each one is stored, its drink window and your personal fields. Optional filters narrow the list.",
+      "fields": {
+        "search": {
+          "name": "Search",
+          "description": "Words that must all appear in the wine, producer, region, grape, vintage, storage place or a personal field."
+        },
+        "maturity": {
+          "name": "Maturity",
+          "description": "Only bottles in these drink-window states."
+        },
+        "type": {
+          "name": "Wine type",
+          "description": "Only these wine types, for example red or white."
+        },
+        "cellar": {
+          "name": "Cellar",
+          "description": "Only bottles in this cellar (its name or id)."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Only needed when multiple Cellarion accounts are configured."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cellarion Options",
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "Seconds between polls of Cellarion. At least 300; while instant updates are connected this only serves as a safety net."
+        }
+      }
+    }
+  },
+  "issues": {
+    "push_forbidden": {
+      "title": "Cellarion instant updates unavailable",
+      "description": "The configured API token does not have the 'read' scope, so instant (push) updates are disabled. Create a new token with the read scope in Cellarion → Settings → API tokens and reconfigure the integration. Polling continues to work in the meantime."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_bottles": {
+        "name": "Total bottles"
+      },
+      "collection_value": {
+        "name": "Collection value"
+      },
+      "unique_wines": {
+        "name": "Unique wines"
+      },
+      "cellar_count": {
+        "name": "Cellars"
+      },
+      "average_rating": {
+        "name": "Average rating"
+      },
+      "countries": {
+        "name": "Countries"
+      },
+      "bottles_at_peak": {
+        "name": "Bottles at peak"
+      },
+      "bottles_declining": {
+        "name": "Bottles declining"
+      },
+      "bottles_not_ready": {
+        "name": "Bottles not ready"
+      },
+      "bottles_early": {
+        "name": "Bottles early window"
+      },
+      "bottles_late": {
+        "name": "Bottles late window"
+      },
+      "consumed_bottles": {
+        "name": "Consumed bottles"
+      },
+      "intake_per_year": {
+        "name": "Intake per year"
+      },
+      "runway_years": {
+        "name": "Runway (years)"
+      },
+      "oldest_vintage": {
+        "name": "Oldest vintage"
+      },
+      "newest_vintage": {
+        "name": "Newest vintage"
+      },
+      "health_score": {
+        "name": "Collection health score"
+      },
+      "unread_notifications": {
+        "name": "Unread notifications"
+      },
+      "wine_types": {
+        "name": "Wine types"
+      },
+      "top_producers": {
+        "name": "Top producers"
+      },
+      "service_health": {
+        "name": "Service status",
+        "state": {
+          "ok": "OK",
+          "degraded": "Degraded",
+          "unreachable": "Unreachable",
+          "unknown": "Unknown"
+        }
+      }
+    }
+  }
+}
