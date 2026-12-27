@@ -90,7 +90,6 @@ class HyundaiKiaCarClimateControlSwitch(HyundaiKiaConnectEntity, ClimateEntity):
             key="climate_control",
             translation_key="climate_control",
             icon="mdi:air-conditioner",
-            unit_of_measurement=vehicle._air_temperature_unit,
         )
         self._attr_unique_id = f"{DOMAIN}_{vehicle.id}_climate_control"
 
@@ -135,7 +134,9 @@ class HyundaiKiaCarClimateControlSwitch(HyundaiKiaConnectEntity, ClimateEntity):
         """Get the desired in-car target temperature."""
         if self.vehicle.air_temperature is not None:
             return cast(float | None, self.vehicle.air_temperature)
-        return self.climate_config.set_temp
+        set_temp = self.climate_config.set_temp
+        # "LO"/"HI" setpoints have no numeric target to show.
+        return None if isinstance(set_temp, str) else set_temp
 
     @property
     def target_temperature_step(self) -> float | None:

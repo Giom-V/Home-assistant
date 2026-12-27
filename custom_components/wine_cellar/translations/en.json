@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ma Cave à Vin",
+        "description": "Set up Ma Cave à Vin. This will create a wine inventory with default cabinet sections. You can customize the layout after setup.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ma Cave à Vin is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ma Cave à Vin Options",
+        "description": "Configure your Google Gemini API key (with Google Search Grounding enabled) and your Vivino cellar connection.",
+        "data": {
+          "default_wine_type": "Default wine type for new entries",
+          "gemini_api_key": "Google Gemini API key",
+          "gemini_model": "Gemini model name",
+          "vivino_cellar_url": "Vivino cellar page URL",
+          "vivino_session_cookie": "Vivino session cookie (from your logged-in browser)",
+          "vivino_mode": "Vivino mode",
+          "vivino_auto_sync": "Automatically sync the Vivino cellar twice a day"
+        },
+        "data_description": {
+          "gemini_model": "Format: gemini-2.5-flash (Google Search Grounding enabled for live wine & price data)",
+          "vivino_cellar_url": "Open your cellar in a browser and copy the address from the address bar. It ends with /cellars/ and your cellar number.",
+          "vivino_mode": "Import mirrors your Vivino cellar into Ma Cave à Vin and never writes to your Vivino account. Synchronize also pushes bottles you add or drink back to Vivino."
+        }
+      }
+    },
+    "error": {
+      "vivino_invalid_auth": "Vivino rejected the session cookie — it may be expired or wrong. Paste a fresh one from your logged-in browser.",
+      "vivino_cannot_connect": "Could not reach Vivino — check your network connection and try again.",
+      "vivino_incomplete": "Enter both the cellar URL and the session cookie, or leave both empty to disable the connection."
+    }
+  },
+  "selector": {
+    "vivino_mode": {
+      "options": {
+        "import": "Import (one-way — never writes to Vivino)",
+        "sync": "Synchronize (two-way — pushes your changes back to Vivino)"
+      }
+    }
+  }
+}

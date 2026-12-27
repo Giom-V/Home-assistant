@@ -16,8 +16,8 @@ homeassistant:
   time_zone: Europe/Paris
   # Country
   country: FR
-  # Customization file
-  customize: !include customize.yaml
+  # Customization file (deprecated / unused - entity customization is handled via HA UI)
+  # customize: !include customize.yaml
   allowlist_external_dirs:
     - "/config"
   external_url: !secret base_url
@@ -300,6 +300,16 @@ device_tracker:
 #     user_id: !secret claireUserId
 #     device_trackers:
 #       - device_tracker.google_maps_116551309970452496819
+
+notify:
+  - platform: slack
+    name: Slack
+    api_key: !secret slack_APIKey
+    default_channel: "#hass"
+  - name: SMS
+    platform: free_mobile
+    username: !secret freeMobileUsername
+    access_token: !secret freeMobileToken
 
 # panel_iframe:
 #   slack:

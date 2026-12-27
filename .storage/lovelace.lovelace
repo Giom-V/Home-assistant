@@ -75,16 +75,16 @@
                   "name": "Tps de meetings"
                 },
                 {
-                  "entity": "sensor.weight",
+                  "entity": "sensor.guillaume_weight",
                   "name": "Poids"
                 },
                 {
-                  "entity": "sensor.steps",
+                  "entity": "sensor.guillaume_steps",
                   "name": "Pas",
                   "unit": "pas"
                 },
                 {
-                  "entity": "sensor.sleep_efficiency",
+                  "entity": "sensor.guillaume_time_asleep",
                   "name": "Sommeil"
                 }
               ],
@@ -2292,7 +2292,7 @@
                     "conditions": [
                       {
                         "condition": "state",
-                        "entity": "sensor.steps_daily",
+                        "entity": "sensor.guillaume_steps",
                         "state_not": "unknown"
                       }
                     ],
@@ -2301,23 +2301,23 @@
                       "chips": [
                         {
                           "type": "entity",
-                          "entity": "sensor.weight"
+                          "entity": "sensor.guillaume_weight"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.steps_daily"
+                          "entity": "sensor.guillaume_steps"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.heart_rate"
+                          "entity": "sensor.guillaume_resting_heart_rate"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.heart_points_daily"
+                          "entity": "sensor.guillaume_active_zone_minutes"
                         },
                         {
                           "type": "entity",
-                          "entity": "sensor.sleep"
+                          "entity": "sensor.guillaume_time_asleep"
                         }
                       ],
                       "alignment": "center"
@@ -2710,7 +2710,7 @@
                   "conditions": [
                     {
                       "condition": "state",
-                      "entity": "sensor.steps_daily",
+                      "entity": "sensor.guillaume_steps",
                       "state_not": "unknown"
                     }
                   ],
@@ -2719,23 +2719,23 @@
                     "chips": [
                       {
                         "type": "entity",
-                        "entity": "sensor.weight"
+                        "entity": "sensor.guillaume_weight"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.steps_daily"
+                        "entity": "sensor.guillaume_steps"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.heart_rate"
+                        "entity": "sensor.guillaume_resting_heart_rate"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.heart_points_daily"
+                        "entity": "sensor.guillaume_active_zone_minutes"
                       },
                       {
                         "type": "entity",
-                        "entity": "sensor.sleep"
+                        "entity": "sensor.guillaume_time_asleep"
                       }
                     ],
                     "alignment": "center"
@@ -3332,7 +3332,8 @@
                   "show_fill": false
                 },
                 {
-                  "entity": "sensor.v3v_panneaux_solaires",
+                  "entity": "valve.v3v_panneaux_solaires",
+                  "attribute": "current_position",
                   "y_axis": "secondary",
                   "name": "V3V Solaire",
                   "show_line": false,
@@ -3730,11 +3731,13 @@
               "name": "Vanne 3 voies",
               "entities": [
                 {
-                  "entity": "sensor.v3v_pac",
+                  "entity": "valve.v3v_pac",
+                  "attribute": "current_position",
                   "color": "red"
                 },
                 {
-                  "entity": "sensor.v3v_panneaux_solaires",
+                  "entity": "valve.v3v_panneaux_solaires",
+                  "attribute": "current_position",
                   "color": "orange"
                 }
               ]
@@ -4664,6 +4667,22 @@
                   "icon": "mdi:star"
                 },
                 {
+                  "type": "tile",
+                  "entity": "sensor.aurore_moyenne_generale",
+                  "name": "Moyenne générale",
+                  "icon": "mdi:chart-line",
+                  "color": "green",
+                  "vertical": false
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.aurore_moyenne_matieres_principales",
+                  "name": "Hors sport & arts",
+                  "icon": "mdi:school",
+                  "color": "blue",
+                  "vertical": false
+                },
+                {
                   "type": "custom:ecole_directe-moyennes-card",
                   "display_header": true,
                   "display_class_average": true,
@@ -4671,7 +4690,7 @@
                   "compare_with_ratio": null,
                   "display_class_min": true,
                   "display_class_max": true,
-                  "entity": "sensor.ed_aurore_vernade_moyenne_generale"
+                  "entity": "sensor.aurore_moyenne_generale"
                 },
                 {
                   "type": "custom:ecole_directe-notes-card",
@@ -4705,11 +4724,22 @@
               "show_name": true,
               "show_state": true,
               "show_icon": true,
-              "entity": "sensor.ed_aurore_vernade_moyenne_generale",
-              "name": {
-                "type": "entity"
-              },
-              "state_content": "Appréciations"
+              "entity": "sensor.aurore_moyenne_generale",
+              "name": "Moyenne générale",
+              "icon": "mdi:chart-line",
+              "color": "green",
+              "state_content": "state"
+            },
+            {
+              "type": "entity",
+              "show_name": true,
+              "show_state": true,
+              "show_icon": true,
+              "entity": "sensor.aurore_moyenne_matieres_principales",
+              "name": "Hors sport & arts",
+              "icon": "mdi:school",
+              "color": "blue",
+              "state_content": "state"
             },
             {
               "type": "entity",
@@ -4776,6 +4806,18 @@
               "show_state": true,
               "show_icon": true,
               "entity": "sensor.ed_aurore_vernade_anglais",
+              "name": {
+                "type": "entity"
+              },
+              "state_content": "Appréciations",
+              "icon": "fas:language"
+            },
+            {
+              "type": "entity",
+              "show_name": true,
+              "show_state": true,
+              "show_icon": true,
+              "entity": "sensor.ed_aurore_vernade_allemand_lv2",
               "name": {
                 "type": "entity"
               },

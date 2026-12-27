@@ -82,7 +82,11 @@
           "no_force_refresh_hour_start": "Kein Force Refresh zulassen ab",
           "no_force_refresh_hour_finish": "Kein Force Refresh zulassen bis",
           "enable_geolocation_entity": "Geolokations-Entität über OpenStreetMap aktivieren",
-          "use_email_with_geocode_api": "Verwende deine Kia E-Mail-Adresse für die Geocode API - Weitere Informationen: https://nominatim.org/release-docs/develop/api/Reverse/#other"
+          "use_email_with_geocode_api": "Verwende deine Kia E-Mail-Adresse für die Geocode API - Weitere Informationen: https://nominatim.org/release-docs/develop/api/Reverse/#other",
+          "enable_push": "Push-Benachrichtigungen aktivieren"
+        },
+        "data_description": {
+          "enable_push": "Fahrzeugstatusupdates empfangen, sobald das Auto sie meldet, statt auf den nächsten Abruf zu warten. Nur die Region Europa (Beta) unterstützt Push."
         }
       }
     }
@@ -436,7 +440,7 @@
         "name": "State of Health EV-Batterie"
       },
       "ev_battery_temperature_max": {
-        "name": "Max Temperatur EV-Batteie"
+        "name": "Max Temperatur EV-Batterie"
       },
       "ev_battery_temperature_min": {
         "name": "Min Temperatur EV-Batterie"
@@ -849,6 +853,9 @@
       },
       "battery_auxiliary_fail_warning_is_on": {
         "name": "Fehler an 12V-Batterie"
+      },
+      "push_connected": {
+        "name": "Push verbunden"
       }
     },
     "lock": {
@@ -924,19 +931,19 @@
         "name": "Klima"
       },
       "ev_first_departure_climate_defrost": {
-        "name": "Abfart 1 Enteisung"
+        "name": "Abfahrt 1 Enteisung"
       },
       "ev_first_departure_climate_enabled": {
-        "name": "Abfart 1 Klimatisierung"
+        "name": "Abfahrt 1 Klimatisierung"
       },
       "ev_first_departure_enabled": {
         "name": "Geplante Abfahrt 1 aktiviert"
       },
       "ev_second_departure_climate_defrost": {
-        "name": "Abfart 2 Enteisung"
+        "name": "Abfahrt 2 Enteisung"
       },
       "ev_second_departure_climate_enabled": {
-        "name": "Abfart 2 Klimatisierung"
+        "name": "Abfahrt 2 Klimatisierung"
       },
       "ev_second_departure_enabled": {
         "name": "Geplante Abfahrt 2 aktiviert"

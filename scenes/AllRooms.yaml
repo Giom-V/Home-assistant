@@ -1,21 +1,63 @@
 - id: LightsOff
   name: LightsOff
   entities:
-    light.canape_gauche:
-      state: off
-    light.canape_droite:
-      state: off
-    light.cuisine:
-      state: off
-    light.salle_a_manger:
-      state: off
-    light.solarium:
-      state: off
-    light.freezer:
-      state: off
-    switch.bureau:
-      state: off
-    light.office_light:
-      state: off
-    light.office_light_2:
-      state: off
+    light.interrupteur_bureau:
+      state: "off"
+    light.wled_cuisine:
+      state: "off"
+    light.lampe_evier_gauche:
+      state: "off"
+    light.lampe_evier_centre:
+      state: "off"
+    light.lampe_evier_droite:
+      state: "off"
+    light.ciel_a1:
+      state: "off"
+    light.ciel_a3:
+      state: "off"
+    light.ciel_b2:
+      state: "off"
+    light.ciel_c1:
+      state: "off"
+    light.ciel_c3:
+      state: "off"
+    light.ciel_d2:
+      state: "off"
+    light.ciel_e1:
+      state: "off"
+    light.ciel_e3:
+      state: "off"
+    light.ciel_f2:
+      state: "off"
+    light.ciel_g1:
+      state: "off"
+    light.ciel_g3:
+      state: "off"
+    light.govee_tv:
+      state: "off"
+    light.lumiere_chambre:
+      state: "off"
+    light.leds_tete_de_lit:
+      state: "off"
+    light.lumiere_chambre_aurore:
+      state: "off"
+    switch.aurore_bed_light_switch:
+      state: "off"
+    light.sonoff_01minizb:
+      state: "off"
+    switch.lumiere_buffet:
+      state: "off"
+    light.24key_spi_grb:
+      state: "off"
+    light.sous_sol_canape:
+      state: "off"
+    light.sous_sol_dancefloor:
+      state: "off"
+    light.basement_stairs_light_light:
+      state: "off"
+    light.lampe_exterieure_1:
+      state: "off"
+    light.lampe_exterieure_2:
+      state: "off"
+    light.lampe_exterieure_3:
+      state: "off"

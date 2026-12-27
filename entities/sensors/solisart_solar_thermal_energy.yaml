@@ -1,0 +1,12 @@
+# Cumulative net solar thermal energy (kWh) integrated from sensor.puissance_thermique_solaire (W).
+# Uses left Riemann sum so overnight 0 W intervals never create morning trapezoidal artifacts.
+platform: integration
+name: "Énergie thermique solaire"
+unique_id: "solisart_solar_thermal_energy_kwh"
+source: sensor.puissance_thermique_solaire
+unit_prefix: k
+unit_time: h
+round: 2
+method: left
+max_sub_interval:
+  minutes: 5

@@ -2,6 +2,7 @@
     "codeowners": [
         "@mdeweerd"
     ],
+    "config_flow": true,
     "dependencies": [
         "zha"
     ],
@@ -12,7 +13,8 @@
     "name": "ZHA \ud83e\uddf0 Toolkit",
     "requirements": [
         "aiofiles>=0.4.0",
-        "pytz>=2016.10"
+        "pytz>=2016.10",
+        "zigpy>=2.4.1"
     ],
-    "version": "v1.2.7"
+    "version": "v2.1.1"
 }

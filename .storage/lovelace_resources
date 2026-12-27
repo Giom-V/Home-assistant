@@ -70,7 +70,7 @@
         "id": "d28e66a6787e467bb458928f35ac7f8b"
       },
       {
-        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375530",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0",
         "type": "module",
         "id": "4d8157ab9ecf48ef9c386323825634fd"
       },
@@ -106,7 +106,7 @@
       },
       {
         "id": "7109f08ace634f11ae19d6198c97a732",
-        "url": "/local/community/button-card/button-card.js?v=146194325701",
+        "url": "/local/community/button-card/button-card.js?v=146194325-v7.1.1",
         "type": "module"
       },
       {
@@ -116,12 +116,12 @@
       },
       {
         "id": "afdbe4f6c71f4ac89273ef1a275a2e11",
-        "url": "/local/community/apexcharts-card/apexcharts-card.js?v=331701152223",
+        "url": "/local/community/apexcharts-card/apexcharts-card.js?v=331701152-v3.0.0",
         "type": "module"
       },
       {
         "id": "2a8e3ee19c4b400096adfa93e0bf394a",
-        "url": "/local/community/battery-state-card/battery-state-card.js?v=256292682430",
+        "url": "/local/community/battery-state-card/battery-state-card.js?v=256292682-v4.4.0",
         "type": "module"
       },
       {
@@ -131,7 +131,7 @@
       },
       {
         "id": "7fedf22f26b54ca9844c5a4306baf370",
-        "url": "/local/community/lovelace-wallpanel/wallpanel.js?v=3095064164681",
+        "url": "/local/community/lovelace-wallpanel/wallpanel.js?v=309506416-v4.69.1",
         "type": "module"
       },
       {
@@ -156,17 +156,22 @@
       },
       {
         "id": "2208036dcfe54f4da3bc115c4dee4a00",
-        "url": "/ecole_directe/EcoleDirecteHACards.js?v=v1.2.7",
+        "url": "/ecole_directe/EcoleDirecteHACards.js?v=v1.3.0",
         "type": "module"
       },
       {
         "id": "a4b1b32e11f34ba4ae43fdac8fd2bd91",
-        "url": "/cellarion-files/cellarion-card.js?v=1.14.1",
+        "url": "/cellarion-files/cellarion-card.js?v=1.14.2",
         "type": "module"
       },
       {
         "id": "58d12e07333d4f6d884684ffbec7133f",
-        "url": "/cellarion-files/cellarion-inventory-card.js?v=1.14.1",
+        "url": "/cellarion-files/cellarion-inventory-card.js?v=1.14.2",
+        "type": "module"
+      },
+      {
+        "id": "01b67411c6424712a4dec16b4775dde6",
+        "url": "/wine_cellar/wine-cellar-card-20260830g.js",
         "type": "module"
       }
     ]

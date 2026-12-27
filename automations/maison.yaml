@@ -12,11 +12,11 @@
           - light.lumiere_exterieure_1_forceonlight
           - light.lampe_exterieure_2
           - light.lampe_exterieure_3
-    - service: select.select_option
+    - action: select.select_option
       data:
-        option: "Off"
+        option: "off"
       target:
-        entity_id: select.aurores_light_bulb_start_up_behavior
+        entity_id: select.lumiere_chambre_aurore_power_on_behavior
     - type: turn_off
       device_id: cef49caed9c762db670b6d2a85a15832
       entity_id: switch.aurore_bed_light_switch
@@ -136,17 +136,14 @@
   alias: Close water if a leak is detected
   description: "Coupe l'eau si une fuite est détectée"
   trigger:
-    - type: moist
-      platform: device
-      device_id: dd451c8daffe059f22ccc2209342cbc2
-      entity_id: binary_sensor.flood_detector_basement_flood
-      domain: binary_sensor
+    - platform: state
+      entity_id: binary_sensor.flood_sensor_basement_flood
+      to: "on"
   condition: []
   action:
-    - type: turn_off
-      device_id: 95c85383ea986cdfab0a3fe9c33f7a49
-      entity_id: light.vanne_light
-      domain: light
+    - action: light.turn_off
+      target:
+        entity_id: light.vanne_light
   mode: single
 - id: "1688126732710"
   alias: "Sécurité: couper l'eau si une fuite est détectée (pour l'instant dans
