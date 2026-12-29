@@ -3,11 +3,34 @@
 
 - id: basement_lights_failsafe
   alias: Basement lights power saver
-  description: "Éteint les lumières du sous-sol si on a oublié de les éteindre."
+  description: >-
+    Éteint les lumières du sous-sol si elles sont réellement sous tension
+    (connectées en MQTT/LAN/BLE, pas simplement figées à 'on' dans le cache
+    OpenAPI Govee après coupure de l'interrupteur mural) depuis plus d'une
+    heure pendant que la voiture charge.
   variables:
     notification_message: "Je pense que vous aviez oublié d'éteindre les lumières du sous-sol, je les ai éteintes."
-  trigger:
-    - platform: state
+    forgotten_lights: >-
+      {%- set live = ['mqtt', 'lan', 'bluetooth'] -%}
+      {%- set cutoff = now() - timedelta(minutes=59) -%}
+      {%- set pairs = [
+        ('light.sous_sol_garage', 'sensor.sous_sol_garage_app_connection'),
+        ('light.sous_sol_canape', 'sensor.sous_sol_canape_app_connection'),
+        ('light.sous_sol_dancefloor', 'sensor.sous_sol_dancefloor_app_connection')
+      ] -%}
+      {%- set ns = namespace(items=[]) -%}
+      {%- for light_id, conn_id in pairs -%}
+        {%- set l = states[light_id] -%}
+        {%- set c = states[conn_id] -%}
+        {%- if l is not none and c is not none
+               and l.state == 'on' and l.last_changed <= cutoff
+               and c.state in live and c.last_changed <= cutoff -%}
+          {%- set ns.items = ns.items + [light_id] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.items }}
+  triggers:
+    - trigger: state
       entity_id:
         - light.sous_sol_garage
         - light.sous_sol_canape
@@ -15,18 +38,33 @@
       to: "on"
       for: "01:00:00"
       id: lights_on_too_long
-  condition:
+    - trigger: state
+      entity_id:
+        - sensor.sous_sol_garage_app_connection
+        - sensor.sous_sol_canape_app_connection
+        - sensor.sous_sol_dancefloor_app_connection
+      to:
+        - mqtt
+        - lan
+        - bluetooth
+      for: "01:00:00"
+      id: lights_powered_too_long
+    - trigger: numeric_state
+      entity_id: sensor.chargeur_voiture_power
+      above: 200
+      for: "01:00:00"
+      id: car_charging_with_lights_on
+  conditions:
     - condition: numeric_state
       entity_id: sensor.chargeur_voiture_power
       above: 200
-  action:
-    - service: light.turn_off
+    - condition: template
+      value_template: "{{ forgotten_lights | count > 0 }}"
+  actions:
+    - action: light.turn_off
       target:
-        entity_id:
-          - light.sous_sol_garage
-          - light.sous_sol_canape
-          - light.sous_sol_dancefloor
-    - service: rest_command.gchat
+        entity_id: "{{ forgotten_lights }}"
+    - action: rest_command.gchat
       data:
         text: "{{ notification_message }}"
   mode: single
