@@ -1,7 +1,97 @@
-- binary_sensor:
+# Tracks whether a cleaning lady shift ("Ménage") is currently active across
+# either Guillaume's (`calendar.guillaume_vernade_perso`) or Claire's
+# (`calendar.claire_perso`) Google Calendar, with a ±15-minute margin before
+# start and after end. Checking the union of both calendars ensures the shift
+# remains detected even when declined on one calendar (e.g. Out-of-Office).
+
+- trigger:
+    - trigger: time_pattern
+      minutes: "/1"
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: event_template_reloaded
+  action:
+    - action: calendar.get_events
+      continue_on_error: true
+      target:
+        entity_id:
+          - calendar.guillaume_vernade_perso
+          - calendar.claire_perso
+      data:
+        start_date_time: "{{ (now() - timedelta(minutes=15)).isoformat() }}"
+        end_date_time: "{{ (now() + timedelta(minutes=15)).isoformat() }}"
+      response_variable: cal_events
+  binary_sensor:
     - name: "Cleaning Lady Present"
       unique_id: "cleaning_lady_present"
+      icon: mdi:broom
       state: >-
-        {% set start = states('input_datetime.cleaning_lady_start') | as_datetime %}
-        {% set end = states('input_datetime.cleaning_lady_end') | as_datetime %}
-        {{ start is not none and end is not none and start | as_local <= now() < end | as_local }}
+        {% if cal_events is defined and cal_events is mapping %}
+          {% set ns = namespace(found=false) %}
+          {% for cal_data in cal_events.values() %}
+            {% for ev in cal_data.get('events', []) %}
+              {% set title = (ev.get('summary') or '') | lower
+                 | replace('é', 'e') | replace('è', 'e') | replace('ê', 'e') | replace('ë', 'e') %}
+              {% if 'menage' in title and 'T' in (ev.get('start') | string) %}
+                {% set ns.found = true %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          {{ ns.found }}
+        {% else %}
+          {{ is_state('binary_sensor.cleaning_lady_present', 'on') }}
+        {% endif %}
+      attributes:
+        margin_minutes: 15
+        event_summary: >-
+          {% set prev = state_attr('binary_sensor.cleaning_lady_present', 'event_summary') %}
+          {% if cal_events is defined and cal_events is mapping %}
+            {% set ns = namespace(summary=none) %}
+            {% for cal_data in cal_events.values() %}
+              {% for ev in cal_data.get('events', []) %}
+                {% set title = (ev.get('summary') or '') | lower
+                   | replace('é', 'e') | replace('è', 'e') | replace('ê', 'e') | replace('ë', 'e') %}
+                {% if ns.summary is none and 'menage' in title and 'T' in (ev.get('start') | string) %}
+                  {% set ns.summary = ev.get('summary') %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.summary if ns.summary is not none else prev }}
+          {% else %}
+            {{ prev }}
+          {% endif %}
+        event_start: >-
+          {% set prev = state_attr('binary_sensor.cleaning_lady_present', 'event_start') %}
+          {% if cal_events is defined and cal_events is mapping %}
+            {% set ns = namespace(start=none) %}
+            {% for cal_data in cal_events.values() %}
+              {% for ev in cal_data.get('events', []) %}
+                {% set title = (ev.get('summary') or '') | lower
+                   | replace('é', 'e') | replace('è', 'e') | replace('ê', 'e') | replace('ë', 'e') %}
+                {% if ns.start is none and 'menage' in title and 'T' in (ev.get('start') | string) %}
+                  {% set ns.start = ev.get('start') %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.start if ns.start is not none else prev }}
+          {% else %}
+            {{ prev }}
+          {% endif %}
+        event_end: >-
+          {% set prev = state_attr('binary_sensor.cleaning_lady_present', 'event_end') %}
+          {% if cal_events is defined and cal_events is mapping %}
+            {% set ns = namespace(end=none) %}
+            {% for cal_data in cal_events.values() %}
+              {% for ev in cal_data.get('events', []) %}
+                {% set title = (ev.get('summary') or '') | lower
+                   | replace('é', 'e') | replace('è', 'e') | replace('ê', 'e') | replace('ë', 'e') %}
+                {% if ns.end is none and 'menage' in title and 'T' in (ev.get('start') | string) %}
+                  {% set ns.end = ev.get('end') %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.end if ns.end is not none else prev }}
+          {% else %}
+            {{ prev }}
+          {% endif %}

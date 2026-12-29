@@ -1,32 +1,161 @@
-# These automations sync `input_boolean.visitors` with the state of `binary_sensor.cleaning_lady_present`.
-# This approach is more robust to restarts and manual changes than using simple time triggers.
+# Notifications when the cleaning lady arrives and leaves while nobody is home
+# (`binary_sensor.people_home == 'off'`), during an active Google Calendar
+# "Ménage" shift (`binary_sensor.cleaning_lady_present == 'on'`, ±15 min).
 #
-# * `Activate visitors mode for cleaning lady`: Turns on visitors when the sensor becomes true.
-# * `Deactivate visitors mode for cleaning lady`: Turns off visitors when the sensor becomes false.
+# Edge cases handled:
+# - Leaving home during the ±15 min margin: requires `people_home` to have been
+#   `off` for >= 3 min on arrival (and >= 12 min on departure) so a household
+#   member's own garage exit is never mistaken for the cleaning lady.
+# - Taking out the trash mid-shift: departure is only confirmed 10 minutes
+#   after the garage door motor stops (`sensor.porte_garage_power < 20 W` for
+#   10 min) if NO indoor/basement motion, AI person, or door state change
+#   occurred in the meantime (evaluated in `conditions` so an aborted trash run
+#   never consumes `last_triggered`).
+# - `input_boolean.visitors` is intentionally NOT toggled here so that real
+#   overnight guest stays are never overwritten when a cleaning shift ends.
 
-- id: "automation_cleaning_lady_start"
-  alias: Activate visitors mode for cleaning lady
-  description: Active le mode visiteurs pour la femme de ménage
-  trigger:
-    - platform: state
-      entity_id: binary_sensor.cleaning_lady_present
+- id: "cleaning_lady_arrival_notification"
+  alias: "Cleaning lady arrival notification"
+  description: "Notifie sur mobile l'arrivée de la femme de ménage (porte de garage ou sous-sol) lorsque nous sommes absents"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.porte_garage_power
+      above: 20
+      id: garage_door
+    - trigger: state
+      entity_id: binary_sensor.sous_sol_person
+      from: "off"
       to: "on"
-  action:
-    - action: input_boolean.turn_on
-      target:
-        entity_id: input_boolean.visitors
+      id: basement_camera
+    - trigger: state
+      entity_id: binary_sensor.porte_sous_sol_contact
+      from: "off"
+      to: "on"
+      id: basement_door
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "on"
+    - condition: state
+      entity_id: binary_sensor.people_home
+      state: "off"
+    - condition: template
+      alias: "Maison vide depuis >= 3 min, pas de départ tardif en milieu de ménage, et 1 seule notif par créneau"
+      value_template: >-
+        {% set raw_run = this.attributes.last_triggered if this is defined and this.attributes is defined else none %}
+        {% set last_run = as_datetime(raw_run, none) if raw_run is not none else none %}
+        {% set shift_start = states.binary_sensor.cleaning_lady_present.last_changed %}
+        {% set people_off_since = states.binary_sensor.people_home.last_changed %}
+        {% set ev_start = as_datetime(state_attr('binary_sensor.cleaning_lady_present', 'event_start'), none) %}
+        {% set left_after_arrival = ev_start is not none and people_off_since > (ev_start + timedelta(minutes=15)) %}
+        {{ (now() - people_off_since).total_seconds() >= 180
+           and not left_after_arrival
+           and (last_run is none
+                or last_run < shift_start
+                or (now() - last_run).total_seconds() > 14400) }}
+  actions:
+    - variables:
+        source_label: >-
+          {% if trigger.id == 'garage_door' -%}
+            ouverture de la porte de garage
+          {%- elif trigger.id == 'basement_camera' -%}
+            caméra du sous-sol
+          {%- else -%}
+            ouverture de la porte du sous-sol
+          {%- endif %}
+        notif_title: "🧹 Femme de ménage arrivée"
+        notif_msg: >-
+          Arrivée détectée à {{ now().strftime('%H:%M') }} ({{ source_label }}).
+    - action: notify.guillaume_et_claire
+      data:
+        title: "{{ notif_title }}"
+        message: "{{ notif_msg }}"
   mode: single
 
-- id: "automation_cleaning_lady_end"
-  alias: Deactivate visitors mode for cleaning lady
-  description: Désactive le mode visiteurs pour la femme de ménage
-  trigger:
-    - platform: state
+- id: "cleaning_lady_departure_notification"
+  alias: "Cleaning lady departure notification"
+  description: "Notifie sur mobile le départ confirmé de la femme de ménage (10 min de calme après fermeture du garage, ou fin du créneau)"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.porte_garage_power
+      below: 20
+      for: "00:10:00"
+      id: garage_door_quiet_10m
+    - trigger: state
       entity_id: binary_sensor.cleaning_lady_present
       from: "on"
       to: "off"
-  action:
-    - action: input_boolean.turn_off
-      target:
-        entity_id: input_boolean.visitors
+      for: "00:10:00"
+      id: shift_window_end
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.people_home
+      state: "off"
+    - condition: template
+      alias: "Départ réel confirmé sans retour intérieur (anti-sortie-poubelles) et non encore notifié"
+      value_template: >-
+        {% set ev_start = as_datetime(state_attr('binary_sensor.cleaning_lady_present', 'event_start'), none) %}
+        {% set ev_end = as_datetime(state_attr('binary_sensor.cleaning_lady_present', 'event_end'), none) %}
+        {% set window_start = (ev_start - timedelta(minutes=15)) if ev_start is not none else (now() - timedelta(hours=6)) %}
+        {% set raw_arr = state_attr('automation.cleaning_lady_arrival_notification', 'last_triggered') %}
+        {% set arrival = as_datetime(raw_arr, none) if raw_arr is not none else none %}
+        {% set raw_dep = this.attributes.last_triggered if this is defined and this.attributes is defined else none %}
+        {% set last_dep = as_datetime(raw_dep, none) if raw_dep is not none else none %}
+        {% set people_off_since = states.binary_sensor.people_home.last_changed %}
+        {% set had_away_arrival = arrival is not none and arrival >= window_start %}
+        {% set people_left_mid_shift = ev_start is not none and ev_end is not none and ev_start < people_off_since < ev_end %}
+        {% set already_notified = last_dep is not none and last_dep >= window_start %}
+        {% if (now() - people_off_since).total_seconds() < 720 %}
+          false
+        {% elif already_notified or (not had_away_arrival and not people_left_mid_shift) %}
+          false
+        {% elif trigger.id == 'garage_door_quiet_10m' %}
+          {% set enough_time_in_shift = (had_away_arrival and (now() - arrival).total_seconds() >= 1800)
+             or (ev_start is not none and (now() - ev_start).total_seconds() >= 1800) %}
+          {% set in_shift_window = is_state('binary_sensor.cleaning_lady_present', 'on')
+             or (ev_end is not none and now() <= (ev_end + timedelta(minutes=30))) %}
+          {% set ns = namespace(quiet=true) %}
+          {% for m in [
+            'binary_sensor.sous_sol_person',
+            'binary_sensor.motion_sensor_basement_stairs_motion',
+            'binary_sensor.salle_a_manger_person',
+            'binary_sensor.salle_a_manger_motion'
+          ] %}
+            {% set st = states[m] %}
+            {% if st is not none and st.state not in ['unavailable', 'unknown'] %}
+              {% if st.state == 'on' or (now() - st.last_changed).total_seconds() < 480 %}
+                {% set ns.quiet = false %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {% for d in [
+            'binary_sensor.porte_sous_sol_contact',
+            'binary_sensor.porte_arriere_cuisine_contact',
+            'binary_sensor.porte_de_derriere_contact',
+            'binary_sensor.porte_bureau_contact'
+          ] %}
+            {% set st = states[d] %}
+            {% if st is not none and st.state not in ['unavailable', 'unknown'] %}
+              {% if (now() - st.last_changed).total_seconds() < 540 %}
+                {% set ns.quiet = false %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ enough_time_in_shift and in_shift_window and ns.quiet }}
+        {% else %}
+          true
+        {% endif %}
+  actions:
+    - variables:
+        notif_title: "🧹 Femme de ménage repartie"
+        notif_msg: >-
+          {% if trigger.id == 'garage_door_quiet_10m' -%}
+            Départ confirmé vers {{ (now() - timedelta(minutes=10)).strftime('%H:%M') }} (porte de garage actionnée puis 10 min sans activité dans la maison).
+          {%- else -%}
+            Fin du créneau ménage — porte de garage verrouillée et caméras réarmées.
+          {%- endif %}
+    - action: notify.guillaume_et_claire
+      data:
+        title: "{{ notif_title }}"
+        message: "{{ notif_msg }}"
   mode: single

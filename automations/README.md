@@ -262,7 +262,13 @@ Automations related to heating:
 
 ### [Cleaning Lady](cleaning_lady.yaml)
 
-Automations to handle the cleaning lady shift and toggle visitors mode.
+Away-mode arrival and departure notifications (`notify.guillaume_et_claire`)
+during active Google Calendar `"Ménage"` shifts
+(`binary_sensor.cleaning_lady_present`, `±15 min` margin), triggered by garage
+door motor power (`sensor.porte_garage_power`), basement Reolink AI Person
+detection (`binary_sensor.sous_sol_person`), or basement door opening
+(`binary_sensor.porte_sous_sol_contact`), with a 10-minute indoor quietness
+check on departure to ignore mid-shift trash runs.
 
 ### [Documentation](documentation.yaml)
 
