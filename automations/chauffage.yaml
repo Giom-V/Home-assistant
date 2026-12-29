@@ -114,22 +114,26 @@
           {{ target - offset if is_state('switch.boost_rdc', 'on') else target }}
         rdc_needs_boost: >-
           {% set confort = states('number.temperature_confort_rdc') | float(20.5) %}
+          {% set offset = states('number.offset_boost_rdc') | float(3) %}
+          {% set boost_cap = [confort, (rdc_base_target | float(18.0)) + offset] | min %}
           {% set temp = states('sensor.temperature_rdc') | float(99) %}
           {{ is_state('select.mode_rdc', 'Solaire+PAC')
              and is_state('switch.boost_rdc', 'off')
-             and rdc_base_target < (confort - 0.2)
-             and temp < confort }}
+             and (rdc_base_target | float(99)) < (confort - 0.2)
+             and temp < boost_cap }}
         etage_base_target: >-
           {% set target = states('sensor.temperature_cible_etage') | float(99) %}
           {% set offset = states('number.offset_boost_etage') | float(2) %}
           {{ target - offset if is_state('switch.boost_etage', 'on') else target }}
         etage_needs_boost: >-
           {% set confort = states('number.temperature_confort_etage') | float(20.0) %}
+          {% set offset = states('number.offset_boost_etage') | float(2) %}
+          {% set boost_cap = [confort, (etage_base_target | float(17.5)) + offset] | min %}
           {% set temp = states('sensor.temperature_etage') | float(99) %}
           {{ is_state('select.mode_etage', 'Solaire+PAC')
              and is_state('switch.boost_etage', 'off')
-             and etage_base_target < (confort - 0.2)
-             and temp < confort }}
+             and (etage_base_target | float(99)) < (confort - 0.2)
+             and temp < boost_cap }}
     - if:
         - condition: template
           value_template: "{{ rdc_needs_boost }}"
