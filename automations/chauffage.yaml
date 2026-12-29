@@ -65,11 +65,12 @@
 - id: "alert_pac_running_tempo_rouge_peak_hours"
   alias: "Tempo Rouge: Alert on Google Chat if heat pump runs during peak hours"
   description: >-
-    Envoie une alerte sur Google Chat si la pompe à chaleur démarre ou reste en
-    fonctionnement (état automate ou puissance électrique > 500 W) pendant les
-    Heures Pleines (06h00–22h00) d'un jour Tempo Rouge, après un délai de 3 min
-    laissant à l'automatisation de délestage de 06h00 le temps d'acquitter le
-    passage en Solaire seul sans faux positif (HA-121).
+    Envoie une alerte sur Google Chat (une seule fois par jour maximum) si la
+    pompe à chaleur démarre ou reste en fonctionnement (état automate ou
+    puissance électrique > 500 W) pendant les Heures Pleines (06h00–22h00) d'un
+    jour Tempo Rouge, après un délai de 3 min laissant à l'automatisation de
+    délestage de 06h00 le temps d'acquitter le passage en Solaire seul sans
+    faux positif (HA-121).
   initial_state: true
   mode: single
   triggers:
@@ -103,10 +104,10 @@
           entity_id: sensor.conso_pac_power_b
           above: 500
     - condition: template
-      alias: "Anti-rebond (30 min minimum entre deux alertes)"
+      alias: "Maximum une seule alerte par jour"
       value_template: >-
         {% set last = as_datetime(this.attributes.last_triggered | default(none), none) if this is defined and this.attributes is defined else none %}
-        {{ last is none or (now() - (last | as_local)).total_seconds() >= 1800 }}
+        {{ last is none or (last | as_local).date() < now().date() }}
   actions:
     - variables:
         pac_power_w: "{{ states('sensor.conso_pac_power_b') | float(0) | round(0) | int }}"
