@@ -464,12 +464,14 @@ The remaining automations are:
 - `vacuum Kitchen and dining room when we are away (Covid version)`: It's
   the advanced version, named "Covid" because I started to work home during
   the pandemic. It waits for us to be away for 5mn (the timer is short
-  because I was it to start while I'm bringin my daughter to school in the
-  morning). Then if we do not have visitors, or if its' not too late or too
-  early, if it's a worked day (in which case only 1 of us needs to be away)
-  or not (in which case we need to be both away), and finally if it had not
-  done any cleaning in the last 12h, it starts vaccuming the kitchen, the
-  dining room and the bathroom. This is my most complicated automation, at
+  because I want it to start while I'm bringing my daughter to school in the
+  morning, even when passing through the school zone). Then if we do not have
+  visitors, if it's between `08:00` and `input_datetime.nighttime_end`, if it's
+  a regular worked day outside school vacations (in which case only 1 of us
+  needs to be away) or a weekend, public holiday, or school vacation (in which
+  case we need to be both away for 5mn), and finally if it has not done any
+  cleaning in the last 12h, it starts vacuuming the ground floor (and the first
+  floor if the office door is open). This is my most complicated automation, at
   least in regard to conditions.
 
 - `Update the time of the last cleaning`: I'm tracking in
