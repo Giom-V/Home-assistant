@@ -253,7 +253,12 @@ Automations related to the pink bedroom.
 
 ### [Chauffage](chauffage.yaml)
 
-Automations related to heating.
+Automations related to heating:
+
+- `Alert when the water tank is too cold`: Sends a notification if the top of the DHW tank drops below 40 °C for an hour.
+- `Alert when Solisart solar collector loop valve is closed or blocked`: Alerts when solar circulators run for 15 minutes with abnormal collector stagnation / delta-T.
+- `Solisart: Boost heating on vacation or holiday weekdays at 9am or upon return`: Automatically triggers a 4-hour Boost on ground floor and/or first floor at 09:00 (or upon returning home / exiting Solisart holiday mode between 09:00 and 15:30) on school-vacation or public-holiday weekdays when home and currently on a Reduced setpoint below Comfort temperature.
+- `Solisart: Ask to preheat DHW the evening before vacation return` (and companion state-machine automations): Reboot-resilient workflow (`input_select.solisart_prechauffage_ecs_retour`) asking at 20:00 the evening before `datetime.fin_vacances_solisart` via actionable HA mobile notification and Google Chat (with first-answer mutual exclusion via `script.solisart_reponse_prechauffage_ecs`) whether to preheat the DHW tank during off-peak hours (22:00–06:00), returning DHW to `Solaire seul` at 06:00 and restoring `Solaire+PAC` upon arrival home.
 
 ### [Cleaning Lady](cleaning_lady.yaml)
 
@@ -464,12 +469,14 @@ The remaining automations are:
 - `vacuum Kitchen and dining room when we are away (Covid version)`: It's
   the advanced version, named "Covid" because I started to work home during
   the pandemic. It waits for us to be away for 5mn (the timer is short
-  because I was it to start while I'm bringin my daughter to school in the
-  morning). Then if we do not have visitors, or if its' not too late or too
-  early, if it's a worked day (in which case only 1 of us needs to be away)
-  or not (in which case we need to be both away), and finally if it had not
-  done any cleaning in the last 12h, it starts vaccuming the kitchen, the
-  dining room and the bathroom. This is my most complicated automation, at
+  because I want it to start while I'm bringing my daughter to school in the
+  morning, even when passing through the school zone). Then if we do not have
+  visitors, if it's between `08:00` and `input_datetime.nighttime_end`, if it's
+  a regular worked day outside school vacations (in which case only 1 of us
+  needs to be away) or a weekend, public holiday, or school vacation (in which
+  case we need to be both away for 5mn), and finally if it has not done any
+  cleaning in the last 12h, it starts vacuuming the ground floor (and the first
+  floor if the office door is open). This is my most complicated automation, at
   least in regard to conditions.
 
 - `Update the time of the last cleaning`: I'm tracking in

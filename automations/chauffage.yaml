@@ -62,6 +62,99 @@
         text: "{{ alert_title }} — {{ alert_msg }}"
   mode: single
 
+- id: "solisart_vacation_holiday_weekday_boost"
+  alias: "Solisart: Boost heating on vacation or holiday weekdays at 9am or upon return"
+  description: >-
+    Active le Boost chauffage (RDC et étage, durée native 4h) à 09h00 ou lors d'un
+    retour en journée (09h00-15h30) les jours de semaine pendant les vacances
+    scolaires ou les jours fériés, lorsque nous sommes à la maison et que la zone
+    est sur un réglage bas (Réduit) et sous sa température de confort.
+  triggers:
+    - trigger: time
+      at: "09:00:00"
+      id: morning_9am
+    - trigger: state
+      entity_id: input_boolean.away_mode
+      from: "on"
+      to: "off"
+      id: return_home
+    - trigger: state
+      entity_id: switch.mode_vacances_solisart
+      from: "on"
+      to: "off"
+      id: holiday_mode_ended
+  conditions:
+    - condition: time
+      after: "08:59:59"
+      before: "15:30:00"
+      weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+    - condition: state
+      entity_id: input_boolean.away_mode
+      state: "off"
+    - condition: state
+      entity_id: switch.mode_vacances_solisart
+      state: "off"
+    - condition: not
+      alias: "Hors jour Tempo Rouge"
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state: "Rouge"
+    - condition: template
+      alias: "Vacances scolaires Rennes ou jour férié"
+      value_template: >-
+        {{ is_state('binary_sensor.workday_sensor', 'off')
+           or is_state('sensor.vacances_scolaires_aujourd_hui_rennes', 'En vacances')
+           or is_state('calendar.vacances_scolaires_vacances_scolaires_rennes', 'on') }}
+  actions:
+    - variables:
+        rdc_base_target: >-
+          {% set target = states('sensor.temperature_cible_rdc') | float(99) %}
+          {% set offset = states('number.offset_boost_rdc') | float(3) %}
+          {{ target - offset if is_state('switch.boost_rdc', 'on') else target }}
+        rdc_needs_boost: >-
+          {% set confort = states('number.temperature_confort_rdc') | float(20.5) %}
+          {% set offset = states('number.offset_boost_rdc') | float(3) %}
+          {% set boost_cap = [confort, (rdc_base_target | float(18.0)) + offset] | min %}
+          {% set temp = states('sensor.temperature_rdc') | float(99) %}
+          {{ is_state('select.mode_rdc', 'Solaire+PAC')
+             and is_state('switch.boost_rdc', 'off')
+             and (rdc_base_target | float(99)) < (confort - 0.2)
+             and temp < boost_cap }}
+        etage_base_target: >-
+          {% set target = states('sensor.temperature_cible_etage') | float(99) %}
+          {% set offset = states('number.offset_boost_etage') | float(2) %}
+          {{ target - offset if is_state('switch.boost_etage', 'on') else target }}
+        etage_needs_boost: >-
+          {% set confort = states('number.temperature_confort_etage') | float(20.0) %}
+          {% set offset = states('number.offset_boost_etage') | float(2) %}
+          {% set boost_cap = [confort, (etage_base_target | float(17.5)) + offset] | min %}
+          {% set temp = states('sensor.temperature_etage') | float(99) %}
+          {{ is_state('select.mode_etage', 'Solaire+PAC')
+             and is_state('switch.boost_etage', 'off')
+             and (etage_base_target | float(99)) < (confort - 0.2)
+             and temp < boost_cap }}
+    - if:
+        - condition: template
+          value_template: "{{ rdc_needs_boost }}"
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.boost_rdc
+    - if:
+        - condition: template
+          value_template: "{{ etage_needs_boost }}"
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.boost_etage
+  mode: single
+
 # ==============================================================================
 # Interactive Vacation-Return Off-Peak DHW Preheating State Machine (HA-114)
 # - Reboot-proof across HAOS restarts (no long delay/wait_for_trigger; persisted

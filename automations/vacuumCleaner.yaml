@@ -22,13 +22,14 @@
 # * `vacuum Kitchen and dining room when we are away (Covid version)`: It's the
 #   advanced version, named "Covid" because I started to work home during the
 #   pandemic. It waits for us to be away for 5mn (the timer is short because I
-#   was it to start while I'm bringin my daughter to school in the morning).
-#   Then if we do not have visitors, or if its' not too late or too early, if
-#   it's a worked day (in which case only 1 of us needs to be away) or not (in
-#   which case we need to be both away), and finally if it had not done any
-#   cleaning in the last 12h, it starts vaccuming the kitchen, the dining room
-#   and the bathroom. This is my most complicated automation, at least in regard
-#   to conditions.
+#   want it to start while I'm bringing my daughter to school in the morning).
+#   Then if we do not have visitors, if it's not too late or too early, if it's
+#   a regular worked day outside school vacations (in which case only 1 of us
+#   needs to be away) or a weekend / public holiday / school vacation (in which
+#   case we need to be both away), and finally if it has not done any cleaning
+#   in the last 12h, it starts vacuuming the ground floor (and the first floor
+#   if the office door is open). This is my most complicated automation, at
+#   least in regard to conditions.
 # * `Update the time of the last cleaning`: I'm tracking in
 #   `input_datetime.last_vacuum` the last time the vaccum cleaner has been doing
 #   its job, so taht I'm not triggering it more than every 12h. That automation
@@ -180,66 +181,81 @@
             entity_id: script.vacuum_first_floor
 - id: vacuum_kitchen_and_dining_room_when_we_are_away_covid_version
   alias: vacuum Kitchen and dining room when we are away (Covid version)
-  description: "Passe l'aspirateur dans la cuisine et la salle à manger quand nous sommes absents (version Covid)"
-  trigger:
-    - platform: state
-      entity_id: person.guillaume, person.claire
-      from: home
+  description: >-
+    Passe l'aspirateur quand l'un de nous part au moins 5 min un jour travaillé
+    hors vacances scolaires, ou uniquement quand nous sommes tous les deux absents
+    depuis 5 min le week-end, les jours fériés et pendant les vacances.
+  triggers:
+    - trigger: template
+      id: guillaume_away_5m
+      value_template: "{{ not is_state('person.guillaume', 'home') }}"
       for:
         minutes: 5
-  condition:
-    # - condition: state
-    #   entity_id: vacuum.xiaomi_vacuum_cleaner
-    #   state: 'docked'
-    #   for:
-    #     hours: 9
-    - condition: template
-      value_template: >
-        {{ states('sensor.time') < states('input_datetime.nighttime_end')[0:5] }}
+    - trigger: template
+      id: claire_away_5m
+      value_template: "{{ not is_state('person.claire', 'home') }}"
+      for:
+        minutes: 5
+    - trigger: state
+      id: both_away_5m
+      entity_id: binary_sensor.people_home
+      from: "on"
+      to: "off"
+      for:
+        minutes: 5
+  conditions:
     - condition: time
       after: "08:00:00"
+      before: input_datetime.nighttime_end
     - condition: template
-      value_template: >
-        {{ now().timestamp() > state_attr('input_datetime.last_vacuum','timestamp') + (12 * 60 * 60) }}
+      alias: "Pas de nettoyage depuis 12h ni de déclenchement récent (< 10 min)"
+      value_template: >-
+        {% set last_clean_ts = state_attr('input_datetime.last_vacuum', 'timestamp') | float(0) %}
+        {% set raw_trig = state_attr(this.entity_id, 'last_triggered') if this is defined and this.entity_id is defined else none %}
+        {% set last_trig = as_datetime(raw_trig, none) if raw_trig is not none else none %}
+        {% set since_trig = (now() - last_trig).total_seconds() if last_trig is not none else 999999 %}
+        {{ now().timestamp() > (last_clean_ts + 12 * 3600) and since_trig > 600 }}
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
-    - not:
-        - condition: device
-          device_id: 3bd7ea9094dacdcb707f482264f08014
-          domain: vacuum
-          entity_id: e2f21eb7f540d2cc583036257700ad55
-          type: is_cleaning
-        - condition: device
-          device_id: 5cf729ccf4531403f3cbe23e4a80fecc
-          domain: vacuum
-          entity_id: f5343ef0c5abce9a544408954541df1d
-          type: is_cleaning
-    - condition: or
+    - condition: not
+      alias: "Aucun aspirateur déjà en cours de nettoyage"
       conditions:
-        - condition: state # This part is related to the WFH situation during the Covid pandemic
-          entity_id: binary_sensor.workday_sensor
-          state: "on"
-        - condition: and
-          conditions:
-            - condition: state
-              entity_id: binary_sensor.workday_sensor
-              state: "off"
-            - condition: state
-              entity_id: binary_sensor.people_home
-              state: "off"
-              for:
-                minutes: 5
-            - condition: not
-              conditions:
-                - condition: state
-                  entity_id: person.guillaume
-                  state: home
-                - condition: state
-                  entity_id: person.claire
-                  state: home
-  action:
-    - service: script.turn_on
+        - condition: state
+          entity_id: vacuum.robbie
+          state:
+            - cleaning
+            - returning
+        - condition: state
+          entity_id: vacuum.rondelle
+          state:
+            - cleaning
+            - returning
+    - condition: template
+      alias: "1 absent suffit en jour travaillé hors vacances, les 2 absents requis en vacances / week-end / férié"
+      value_template: >-
+        {% set school_vacation = is_state('binary_sensor.vacances_scolaires_en_vacances_rennes', 'on')
+           or is_state('sensor.vacances_scolaires_aujourd_hui_rennes', 'En vacances')
+           or is_state('calendar.vacances_scolaires_vacances_scolaires_rennes', 'on') %}
+        {% set sol_start = as_datetime(states('datetime.debut_vacances_solisart'), none) %}
+        {% set sol_end = as_datetime(states('datetime.fin_vacances_solisart'), none) %}
+        {% set solisart_vacation = is_state('switch.mode_vacances_solisart', 'on')
+           and sol_start is not none and sol_end is not none
+           and sol_start <= now() < sol_end %}
+        {% set require_both_away = is_state('binary_sensor.workday_sensor', 'off')
+           or school_vacation
+           or solisart_vacation %}
+        {% set guillaume_away = states('person.guillaume') not in ['home', 'unavailable', 'unknown'] %}
+        {% set claire_away = states('person.claire') not in ['home', 'unavailable', 'unknown'] %}
+        {% if require_both_away %}
+          {{ trigger.id == 'both_away_5m'
+             and is_state('binary_sensor.people_home', 'off')
+             and guillaume_away and claire_away }}
+        {% else %}
+          {{ guillaume_away or claire_away }}
+        {% endif %}
+  actions:
+    - action: script.turn_on
       data:
         entity_id: script.vacuum_ground_floor
     - if:
@@ -247,9 +263,10 @@
           entity_id: binary_sensor.porte_bureau_contact
           state: "on"
       then:
-        - service: script.turn_on
+        - action: script.turn_on
           data:
             entity_id: script.vacuum_first_floor
+  mode: single
 - id: last_vacuum_clean_time_update
   alias: Update the time of the last cleaning
   description: "Met à jour l'heure du dernier nettoyage"
