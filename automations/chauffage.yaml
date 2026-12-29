@@ -94,6 +94,12 @@
     - condition: state
       entity_id: switch.mode_vacances_solisart
       state: "off"
+    - condition: not
+      alias: "Hors jour Tempo Rouge"
+      conditions:
+        - condition: state
+          entity_id: sensor.rte_tempo_couleur_actuelle
+          state: "Rouge"
     - condition: template
       alias: "Vacances scolaires Rennes ou jour férié"
       value_template: >-
