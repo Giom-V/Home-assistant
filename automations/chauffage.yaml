@@ -62,6 +62,67 @@
         text: "{{ alert_title }} — {{ alert_msg }}"
   mode: single
 
+- id: "alert_pac_running_tempo_rouge_peak_hours"
+  alias: "Tempo Rouge: Alert on Google Chat if heat pump runs during peak hours"
+  description: >-
+    Envoie une alerte sur Google Chat si la pompe à chaleur démarre ou reste en
+    fonctionnement (état automate ou puissance électrique > 500 W) pendant les
+    Heures Pleines (06h00–22h00) d'un jour Tempo Rouge, après un délai de 3 min
+    laissant à l'automatisation de délestage de 06h00 le temps d'acquitter le
+    passage en Solaire seul sans faux positif (HA-121).
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: template
+      id: "pac_running_in_red_peak"
+      value_template: >-
+        {{ is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge')
+           and is_state('binary_sensor.heure_creuse', 'off')
+           and (
+             is_state('binary_sensor.pompe_a_chaleur_en_fonctionnement', 'on')
+             or (states('sensor.conso_pac_power_b') | float(0)) > 500
+           ) }}
+      for:
+        hours: 0
+        minutes: 3
+        seconds: 0
+  conditions:
+    - condition: state
+      entity_id: sensor.rte_tempo_couleur_actuelle
+      state: "Rouge"
+    - condition: state
+      entity_id: binary_sensor.heure_creuse
+      state: "off"
+    - condition: or
+      alias: "PAC active (automate ou consommation compresseur > 500 W)"
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.pompe_a_chaleur_en_fonctionnement
+          state: "on"
+        - condition: numeric_state
+          entity_id: sensor.conso_pac_power_b
+          above: 500
+    - condition: template
+      alias: "Anti-rebond (30 min minimum entre deux alertes)"
+      value_template: >-
+        {% set last = as_datetime(this.attributes.last_triggered | default(none), none) if this is defined and this.attributes is defined else none %}
+        {{ last is none or (now() - (last | as_local)).total_seconds() >= 1800 }}
+  actions:
+    - variables:
+        pac_power_w: "{{ states('sensor.conso_pac_power_b') | float(0) | round(0) | int }}"
+        pac_status: "{{ states('binary_sensor.pompe_a_chaleur_en_fonctionnement') }}"
+        modes_summary: >-
+          RDC : {{ states('select.mode_rdc') }},
+          Étage : {{ states('select.mode_etage') }},
+          ECS : {{ states('select.mode_eau_chaude') }}
+        alert_title: "🚨 PAC en marche en Jour Rouge (Heures Pleines)"
+        alert_msg: >-
+          La pompe à chaleur fonctionne pendant les Heures Pleines Tempo Rouge
+          (puissance : {{ pac_power_w }} W, état PAC : {{ pac_status }} — {{ modes_summary }}).
+    - action: rest_command.gchatalert
+      data:
+        text: "{{ alert_title }} — {{ alert_msg }}"
+
 - id: "solisart_vacation_holiday_weekday_boost"
   alias: "Solisart: Boost heating on vacation or holiday weekdays at 9am or upon return"
   description: >-
