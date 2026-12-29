@@ -1,0 +1,13 @@
+# Persistent state machine for vacation-return off-peak DHW preheating (HA-114).
+# Intentionally omits `initial:` so Home Assistant's RestoreEntity preserves the
+# active state across HAOS reboots (including the weekly 04:05 away reboot).
+solisart_prechauffage_ecs_retour:
+  name: "Préchauffage ECS retour vacances"
+  icon: mdi:water-boiler-alert
+  options:
+    - idle
+    - pending_confirmation
+    - accepted_wait_hc
+    - heating_hc
+    - completed_wait_arrival
+    - declined
