@@ -59,6 +59,9 @@
       entity_id: input_boolean.visitors
       state: "off"
     - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
+    - condition: state
       entity_id: binary_sensor.people_home
       state: "off"
       enabled: true
@@ -96,6 +99,12 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
+    - condition: state
+      entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
     - data:
         message:
           Intrusion confirmée ! Dernier avertissement avant appel de la police
@@ -129,6 +138,9 @@
       enabled: true
     - condition: state
       entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
       state: "off"
     - condition: state
       entity_id: binary_sensor.people_home
@@ -168,6 +180,12 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
+    - condition: state
+      entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
     - data:
         message:
           Intrusion confirmée ! Dernier avertissement avant appel de la police
@@ -199,6 +217,9 @@
       enabled: true
     - condition: state
       entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
       state: "off"
     - condition: state
       entity_id: binary_sensor.people_home
@@ -252,6 +273,12 @@
     - condition: state
       entity_id: input_boolean.away_mode
       state: "on"
+    - condition: state
+      entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
     - data:
         message:
           Intrusion confirmée ! Dernier avertissement avant appel de la police
@@ -626,11 +653,15 @@
   mode: single
 - id: "1766674593503"
   alias: Turn on/off camera when we are away
-  description: ""
+  description: "Active les notifications push et les sirènes des caméras Reolink en mode absence (sauf présence visiteurs ou femme de ménage)"
   triggers:
     - trigger: state
       entity_id:
         - input_boolean.away_mode
+        - input_boolean.visitors
+        - binary_sensor.cleaning_lady_present
+    - trigger: homeassistant
+      event: start
   conditions: []
   actions:
     - if:
@@ -638,6 +669,18 @@
           entity_id: input_boolean.away_mode
           state:
             - "on"
+        - condition: state
+          entity_id: input_boolean.visitors
+          state:
+            - "off"
+        - condition: state
+          entity_id: binary_sensor.cleaning_lady_present
+          state:
+            - "off"
+        - condition: state
+          entity_id: binary_sensor.people_home
+          state:
+            - "off"
       then:
         - action: switch.turn_on
           metadata: {}
@@ -691,6 +734,9 @@
           state: home
     - condition: state
       entity_id: input_boolean.visitors
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
       state: "off"
     - condition: state
       entity_id: binary_sensor.people_home
