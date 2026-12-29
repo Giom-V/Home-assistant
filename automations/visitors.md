@@ -52,18 +52,27 @@ are impacted by `input_boolean.visitors` and
 
 ## Vacuum Cleaner Automations
 
-The following vacuum cleaner automation is impacted by the
-`input_boolean.visitors` value:
+The following vacuum cleaner automation is impacted by
+`input_boolean.visitors` and `binary_sensor.cleaning_lady_present`:
 
-* [**vacuum Kitchen and dining room when we are away (Covid version)**](vacuumCleaner.yaml#L143):
-  This automation will not run if `input_boolean.visitors` is `on`. This is to
-  prevent the vacuum cleaner from disturbing guests.
+* [**vacuum Kitchen and dining room when we are away (Covid version)**](vacuumCleaner.yaml):
+  This automation will not run if `input_boolean.visitors` or
+  `binary_sensor.cleaning_lady_present` is `on`, preventing the vacuum cleaner
+  from disturbing guests or running during a cleaning shift.
 
-## Cleaning Lady Automations
+## Cleaning Lady Shift Tracking and Notifications
 
-The following automations control the `input_boolean.visitors` value:
+`binary_sensor.cleaning_lady_present` (defined in
+`entities/templates/cleaning_lady.yaml`) is evaluated automatically from
+`"Ménage"` events across Guillaume's and Claire's Google Calendars (`±15 min`
+margin) without toggling `input_boolean.visitors`, so real guest stays are
+never overwritten:
 
-* [**Activate/Deactivate visitors mode for cleaning lady**](cleaning_lady.yaml):
-  These automations automatically toggle `input_boolean.visitors` on and off
-  based on the cleaning lady's schedule, ensuring that alarms and other
-  presence-based automations do not trigger during her shift.
+* [**Cleaning lady arrival / departure notifications**](cleaning_lady.yaml):
+  Send mobile notifications to `notify.guillaume_et_claire` when the house is
+  unoccupied (`binary_sensor.people_home == 'off'`) and physical entry/exit is
+  detected via the garage door motor (`sensor.porte_garage_power`), basement
+  Reolink AI Person detection (`binary_sensor.sous_sol_person`), or the
+  basement door contact sensor (`binary_sensor.porte_sous_sol_contact`), with a
+  10-minute indoor quietness check after garage door closure so mid-shift trash
+  runs do not trigger a false departure notification.

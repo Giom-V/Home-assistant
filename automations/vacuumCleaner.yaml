@@ -218,6 +218,9 @@
     - condition: state
       entity_id: input_boolean.visitors
       state: "off"
+    - condition: state
+      entity_id: binary_sensor.cleaning_lady_present
+      state: "off"
     - condition: not
       alias: "Aucun aspirateur déjà en cours de nettoyage"
       conditions:
