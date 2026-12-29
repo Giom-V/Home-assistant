@@ -257,7 +257,8 @@ Automations related to heating:
 
 - `Alert when the water tank is too cold`: Sends a notification if the top of the DHW tank drops below 40 °C for an hour.
 - `Alert when Solisart solar collector loop valve is closed or blocked`: Alerts when solar circulators run for 15 minutes with abnormal collector stagnation / delta-T.
-- `Solisart: Boost heating on vacation or holiday weekdays at 9am or upon return`: Automatically triggers a 4-hour Boost on ground floor and/or first floor at 09:00 (or upon returning home between 09:00 and 15:30) on school-vacation or public-holiday weekdays when home and currently on a Reduced setpoint below Comfort temperature.
+- `Solisart: Boost heating on vacation or holiday weekdays at 9am or upon return`: Automatically triggers a 4-hour Boost on ground floor and/or first floor at 09:00 (or upon returning home / exiting Solisart holiday mode between 09:00 and 15:30) on school-vacation or public-holiday weekdays when home and currently on a Reduced setpoint below Comfort temperature.
+- `Solisart: Ask to preheat DHW the evening before vacation return` (and companion state-machine automations): Reboot-resilient workflow (`input_select.solisart_prechauffage_ecs_retour`) asking at 20:00 the evening before `datetime.fin_vacances_solisart` via actionable HA mobile notification and Google Chat (with first-answer mutual exclusion via `script.solisart_reponse_prechauffage_ecs`) whether to preheat the DHW tank during off-peak hours (22:00–06:00), returning DHW to `Solaire seul` at 06:00 and restoring `Solaire+PAC` upon arrival home.
 
 ### [Cleaning Lady](cleaning_lady.yaml)
 

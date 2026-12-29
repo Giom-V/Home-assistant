@@ -833,6 +833,13 @@
               entity_id: sensor.rte_tempo_couleur_actuelle
               state:
                 - Rouge
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: input_select.solisart_prechauffage_ecs_retour
+          state:
+            - accepted_wait_hc
+            - heating_hc
   actions:
     - variables:
         holiday_frost_active: >-

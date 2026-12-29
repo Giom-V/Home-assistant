@@ -1,24 +1,243 @@
 set_solisart_as_sun_pac:
   sequence:
-  - action: select.select_option
-    target:
-      entity_id:
-      - select.mode_rdc
-      - select.mode_etage
-    data:
-      option: Solaire+PAC
+    - action: select.select_option
+      target:
+        entity_id:
+          - select.mode_rdc
+          - select.mode_etage
+      data:
+        option: Solaire+PAC
   alias: Set Solisart as Sun+PAC
-  description: ''
+  description: ""
   icon: mdi:heat-pump-outline
+
 set_solisart_as_sun_only:
   sequence:
-  - action: select.select_option
-    target:
-      entity_id:
-      - select.mode_rdc
-      - select.mode_etage
-    data:
-      option: Solaire seul
+    - action: select.select_option
+      target:
+        entity_id:
+          - select.mode_rdc
+          - select.mode_etage
+      data:
+        option: Solaire seul
   alias: Set Solisart as Sun only
-  description: ''
+  description: ""
   icon: mdi:sun-wireless
+
+solisart_demarrer_chauffe_ecs_hc:
+  alias: "Solisart: Start vacation-return DHW preheating in off-peak hours"
+  description: >-
+    Déverrouille la consigne ECS (en coupant temporairement le mode vacances tout
+    en isolant RDC et étage en Solaire seul) et active Solaire+PAC sur l'eau chaude
+    pendant les Heures Creuses (HA-114).
+  icon: mdi:water-boiler
+  mode: single
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.solisart_prechauffage_ecs_retour
+      data:
+        option: heating_hc
+    - action: select.select_option
+      target:
+        entity_id:
+          - select.mode_rdc
+          - select.mode_etage
+      data:
+        option: Solaire seul
+    - if:
+        - condition: state
+          entity_id: switch.mode_vacances_solisart
+          state: "on"
+      then:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.mode_vacances_solisart
+    - action: select.select_option
+      target:
+        entity_id: select.mode_eau_chaude
+      data:
+        option: Solaire+PAC
+
+solisart_terminer_chauffe_ecs_hc:
+  alias: "Solisart: End vacation-return DHW preheating at 06:00"
+  description: >-
+    Remet l'eau chaude en Solaire seul à la fin des Heures Creuses (06h00) jusqu'au
+    retour effectif à la maison, et réarme le maintien vacances des zones si l'heure
+    de fin de vacances est encore à plus de 30 minutes (HA-114).
+  icon: mdi:water-boiler-off
+  mode: single
+  sequence:
+    - variables:
+        tempo_red_hp: >-
+          {{ is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge')
+             and is_state('binary_sensor.heure_creuse', 'off') }}
+        holiday_still_future: >-
+          {% set end_ts = as_timestamp(states('datetime.fin_vacances_solisart'), none) %}
+          {{ end_ts is not none and end_ts > (as_timestamp(now()) + 1800) }}
+    - action: select.select_option
+      target:
+        entity_id: select.mode_eau_chaude
+      data:
+        option: Solaire seul
+    - if:
+        - condition: template
+          value_template: "{{ holiday_still_future }}"
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.mode_vacances_solisart
+    - action: select.select_option
+      target:
+        entity_id:
+          - select.mode_rdc
+          - select.mode_etage
+      data:
+        option: "{{ 'Solaire seul' if tempo_red_hp else 'Solaire+PAC' }}"
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.solisart_prechauffage_ecs_retour
+      data:
+        option: completed_wait_arrival
+
+solisart_reponse_prechauffage_ecs:
+  alias: "Solisart: Record user decision for vacation-return DHW preheating"
+  description: >-
+    Point d'entrée atomique unique (mode: single) pour la notification mobile HA
+    Companion et pour Google Chat / Hermes. Seule la première réponse reçue pendant
+    l'état pending_confirmation est acceptée, effaçant immédiatement la notification
+    mobile et notifiant Google Chat pour verrouiller l'autre canal (HA-114).
+  icon: mdi:message-check-outline
+  mode: single
+  fields:
+    decision:
+      name: Décision
+      description: "'yes' pour chauffer l'ECS en Heures Creuses, 'no' pour attendre le retour"
+      required: true
+      selector:
+        select:
+          options:
+            - "yes"
+            - "no"
+    source:
+      name: Canal source
+      description: "Canal ayant répondu en premier ('notification' ou 'chat')"
+      required: false
+      default: "notification"
+      selector:
+        select:
+          options:
+            - "notification"
+            - "chat"
+  sequence:
+    - condition: state
+      entity_id: input_select.solisart_prechauffage_ecs_retour
+      state: "pending_confirmation"
+    - variables:
+        source_label: >-
+          {{ 'via la notification mobile' if (source | default('notification')) == 'notification'
+             else 'via le chat' }}
+    - action: notify.guillaume_et_claire
+      data:
+        message: "clear_notification"
+        data:
+          tag: "solisart_return_dhw_prompt"
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ decision == 'no' }}"
+          sequence:
+            - action: input_select.select_option
+              target:
+                entity_id: input_select.solisart_prechauffage_ecs_retour
+              data:
+                option: declined
+            - action: rest_command.gchat
+              data:
+                text: >-
+                  ❎ Préchauffage ECS refusé ({{ source_label }}) : l'eau chaude
+                  restera en Solaire seul jusqu'à votre retour à la maison
+                  (question close).
+        - conditions:
+            - condition: template
+              value_template: "{{ decision == 'yes' }}"
+            - condition: state
+              entity_id: binary_sensor.heure_creuse
+              state: "on"
+          sequence:
+            - action: script.solisart_demarrer_chauffe_ecs_hc
+            - action: rest_command.gchat
+              data:
+                text: >-
+                  🔥 Préchauffage ECS validé ({{ source_label }}) : Heures Creuses
+                  en cours, chauffe du ballon lancée immédiatement jusqu'à 06h00
+                  (question close).
+        - conditions:
+            - condition: template
+              value_template: "{{ decision == 'yes' }}"
+          sequence:
+            - action: input_select.select_option
+              target:
+                entity_id: input_select.solisart_prechauffage_ecs_retour
+              data:
+                option: accepted_wait_hc
+            - action: rest_command.gchat
+              data:
+                text: >-
+                  ✅ Préchauffage ECS validé ({{ source_label }}) : lancement
+                  programmé dès le passage en Heures Creuses à 22h00
+                  (question close).
+
+solisart_restaurer_retour_maison:
+  alias: "Solisart: Restore Solaire+PAC modes upon returning home"
+  description: >-
+    Réinitialise la machine à états de préchauffage retour vacances, efface toute
+    notification résiduelle, coupe le mode vacances Solisart s'il est encore actif,
+    et rétablit systématiquement l'eau chaude et le chauffage en Solaire+PAC dès
+    le retour à la maison (hors Heures Pleines Tempo Rouge) (HA-114).
+  icon: mdi:home-thermometer-outline
+  mode: single
+  sequence:
+    - if:
+        - condition: state
+          entity_id: input_select.solisart_prechauffage_ecs_retour
+          state: "pending_confirmation"
+      then:
+        - action: notify.guillaume_et_claire
+          data:
+            message: "clear_notification"
+            data:
+              tag: "solisart_return_dhw_prompt"
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.solisart_prechauffage_ecs_retour
+      data:
+        option: idle
+    - if:
+        - condition: state
+          entity_id: switch.mode_vacances_solisart
+          state: "on"
+      then:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.mode_vacances_solisart
+    - if:
+        - condition: not
+          conditions:
+            - condition: and
+              conditions:
+                - condition: state
+                  entity_id: sensor.rte_tempo_couleur_actuelle
+                  state: "Rouge"
+                - condition: state
+                  entity_id: binary_sensor.heure_creuse
+                  state: "off"
+      then:
+        - action: select.select_option
+          target:
+            entity_id:
+              - select.mode_eau_chaude
+              - select.mode_rdc
+              - select.mode_etage
+          data:
+            option: Solaire+PAC

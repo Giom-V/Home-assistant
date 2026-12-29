@@ -1,0 +1,8 @@
+# Tracks the target vacation-end date/time already prompted for off-peak DHW
+# preheating (HA-114). Intentionally omits `initial:` so RestoreEntity persists
+# the value across HAOS reboots and prevents duplicate prompts.
+solisart_prechauffage_ecs_echeance:
+  name: "Échéance retour vacances traitée (ECS)"
+  has_date: true
+  has_time: true
+  icon: mdi:calendar-clock

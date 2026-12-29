@@ -78,6 +78,11 @@
       from: "on"
       to: "off"
       id: return_home
+    - trigger: state
+      entity_id: switch.mode_vacances_solisart
+      from: "on"
+      to: "off"
+      id: holiday_mode_ended
   conditions:
     - condition: time
       after: "08:59:59"
@@ -149,3 +154,389 @@
           target:
             entity_id: switch.boost_etage
   mode: single
+
+# ==============================================================================
+# Interactive Vacation-Return Off-Peak DHW Preheating State Machine (HA-114)
+# - Reboot-proof across HAOS restarts (no long delay/wait_for_trigger; persisted
+#   input_select + input_datetime reconciled on homeassistant.start).
+# - Mutual exclusion between HA Mobile Companion actionable notifications and
+#   Google Chat replies via script.solisart_reponse_prechauffage_ecs.
+# - Guaranteed restoration of select.mode_eau_chaude to Solaire+PAC on arrival.
+# ==============================================================================
+
+- id: "solisart_vacation_return_dhw_evening_prompt"
+  alias: "Solisart: Ask to preheat DHW the evening before vacation return"
+  description: >-
+    À 20h00 la veille de datetime.fin_vacances_solisart (ou au redémarrage de HA /
+    modification tardive de la date entre 20h00 et 04h30), propose via notification
+    actionnable HA Companion et Google Chat de préchauffer l'eau chaude pendant les
+    Heures Creuses (22h00–06h00).
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: time
+      at: "20:00:00"
+      id: "evening_20h"
+    - trigger: state
+      entity_id: datetime.fin_vacances_solisart
+      id: "end_date_updated"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions:
+    - condition: state
+      entity_id: switch.mode_vacances_solisart
+      state: "on"
+    - condition: numeric_state
+      entity_id: sensor.temperature_ballon_haut
+      below: 44
+    - condition: template
+      value_template: >-
+        {% set end_dt = as_datetime(states('datetime.fin_vacances_solisart'), default=none) %}
+        {% if end_dt is none %}
+          false
+        {% else %}
+          {% set end_local = end_dt | as_local %}
+          {% set now_local = now() %}
+          {% set is_eve_window = (
+            (end_local.date() == (now_local.date() + timedelta(days=1)) and now_local.hour >= 20)
+            or (end_local.date() == now_local.date() and now_local.hour < 5 and end_local > now_local)
+          ) %}
+          {% set tracked_dt = as_datetime(states('input_datetime.solisart_prechauffage_ecs_echeance'), default=none) %}
+          {% set already_prompted_for_date = (
+            tracked_dt is not none
+            and (tracked_dt | as_local).date() == end_local.date()
+            and not is_state('input_select.solisart_prechauffage_ecs_retour', 'idle')
+          ) %}
+          {{ is_eve_window and not already_prompted_for_date }}
+        {% endif %}
+  actions:
+    - variables:
+        end_iso: >-
+          {{ (as_datetime(states('datetime.fin_vacances_solisart')) | as_local).strftime('%Y-%m-%d %H:%M:%S') }}
+        return_hm: >-
+          {{ (as_datetime(states('datetime.fin_vacances_solisart')) | as_local).strftime('%H:%M') }}
+        is_tomorrow: >-
+          {{ (as_datetime(states('datetime.fin_vacances_solisart')) | as_local).date() > now().date() }}
+        return_day_label: "{{ 'demain' if is_tomorrow else \"aujourd'hui\" }}"
+        bal_h: "{{ states('sensor.temperature_ballon_haut') | float(0) | round(1) }}"
+        t_rdc: "{{ states('sensor.temperature_rdc') | float(0) | round(1) }}"
+        tempo_next: "{{ states('sensor.rte_tempo_prochaine_couleur') | default('inconnu', true) }}"
+        sol_forecast: >-
+          {% if is_tomorrow %}
+            {{ states('sensor.prevision_energie_thermique_solaire_demain') | float(0) | round(1) }}
+          {% else %}
+            {{ states('sensor.prevision_energie_thermique_solaire_aujourd_hui') | float(0) | round(1) }}
+          {% endif %}
+        notif_title: "♨️ Retour {{ return_day_label }} {{ return_hm }} — Chauffer l'ECS ?"
+        notif_msg: >-
+          Ballon à {{ bal_h }} °C (RDC {{ t_rdc }} °C, Tempo : {{ tempo_next }},
+          soleil prévu : {{ sol_forecast }} kWh). Chauffer l'eau chaude en Heures Creuses ?
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.solisart_prechauffage_ecs_echeance
+      data:
+        datetime: "{{ end_iso }}"
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.solisart_prechauffage_ecs_retour
+      data:
+        option: pending_confirmation
+    - action: notify.guillaume_et_claire
+      data:
+        title: "{{ notif_title }}"
+        message: "{{ notif_msg }}"
+        data:
+          tag: "solisart_return_dhw_prompt"
+          notification_icon: "mdi:water-boiler"
+          actions:
+            - action: "SOLISART_RETURN_DHW_YES"
+              title: "Oui, en Heures Creuses"
+            - action: "SOLISART_RETURN_DHW_NO"
+              title: "Non, attendre le retour"
+    - action: rest_command.gchat
+      data:
+        text: >-
+          ♨️ *Retour de vacances prévu {{ return_day_label }} à {{ return_hm }}* —
+          Ballon ECS à *{{ bal_h }} °C* (RDC {{ t_rdc }} °C, Tempo : {{ tempo_next }},
+          soleil prévu : {{ sol_forecast }} kWh).
+          Voulez-vous préchauffer l'eau chaude cette nuit en Heures Creuses (22h–06h) ?
+          _(Répondez via la notification mobile OU dites oui/non à @hahelper ici — la 1re réponse verrouille l'autre canal.)_
+
+- id: "solisart_vacation_return_date_postponed_reset"
+  alias: "Solisart: Reset DHW preheating prompt if vacation return is postponed"
+  description: >-
+    Si la date de fin de vacances est repoussée à plus tard après l'envoi de la
+    question, efface la notification en cours et réinitialise l'état à idle pour
+    reposer la question la veille de la nouvelle date.
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: datetime.fin_vacances_solisart
+  conditions:
+    - condition: state
+      entity_id: switch.mode_vacances_solisart
+      state: "on"
+    - condition: state
+      entity_id: input_select.solisart_prechauffage_ecs_retour
+      state:
+        - "pending_confirmation"
+        - "accepted_wait_hc"
+        - "declined"
+    - condition: template
+      value_template: >-
+        {% set end_dt = as_datetime(states('datetime.fin_vacances_solisart'), default=none) %}
+        {{ end_dt is not none
+           and (end_dt | as_local).date() > (now().date() + timedelta(days=1)) }}
+  actions:
+    - action: notify.guillaume_et_claire
+      data:
+        message: "clear_notification"
+        data:
+          tag: "solisart_return_dhw_prompt"
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.solisart_prechauffage_ecs_retour
+      data:
+        option: idle
+    - action: rest_command.gchat
+      data:
+        text: >-
+          📅 Retour de vacances décalé au {{ (as_datetime(states('datetime.fin_vacances_solisart')) | as_local).strftime('%d/%m à %H:%M') }} :
+          question de préchauffage ECS annulée et reportée à la veille du nouveau retour.
+
+- id: "solisart_vacation_return_dhw_mobile_action"
+  alias: "Solisart: Handle mobile notification button for vacation-return DHW"
+  description: >-
+    Traite le clic sur 'Oui, en Heures Creuses' ou 'Non, attendre le retour' depuis
+    la notification mobile HA Companion via le script atomique partagé avec le chat.
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "SOLISART_RETURN_DHW_YES"
+      id: "yes"
+    - trigger: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "SOLISART_RETURN_DHW_NO"
+      id: "no"
+  conditions:
+    - condition: state
+      entity_id: input_select.solisart_prechauffage_ecs_retour
+      state: "pending_confirmation"
+  actions:
+    - action: script.solisart_reponse_prechauffage_ecs
+      data:
+        decision: "{{ trigger.id }}"
+        source: "notification"
+
+- id: "solisart_vacation_return_dhw_hc_start_and_watchdog"
+  alias: "Solisart: Start and maintain vacation-return DHW preheating during off-peak hours"
+  description: >-
+    Lance la chauffe ECS à 22h00 si validée avant les Heures Creuses, et maintient
+    la consigne en cas de redémarrage HAOS nocturne (ex: reboot auto de 04h05).
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.heure_creuse
+      to: "on"
+      id: "hc_start"
+    - trigger: time
+      at: "22:00:30"
+      id: "hc_time_fallback"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+    - trigger: time_pattern
+      minutes: "/15"
+      id: "hc_watchdog"
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.heure_creuse
+      state: "on"
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: input_select.solisart_prechauffage_ecs_retour
+          state: "accepted_wait_hc"
+        - condition: and
+          conditions:
+            - condition: state
+              entity_id: input_select.solisart_prechauffage_ecs_retour
+              state: "heating_hc"
+            - condition: template
+              value_template: >-
+                {{ not is_state('select.mode_eau_chaude', 'Solaire+PAC')
+                   or is_state('switch.mode_vacances_solisart', 'on')
+                   or not is_state('select.mode_rdc', 'Solaire seul')
+                   or not is_state('select.mode_etage', 'Solaire seul') }}
+  actions:
+    - variables:
+        was_waiting: "{{ is_state('input_select.solisart_prechauffage_ecs_retour', 'accepted_wait_hc') }}"
+    - action: script.solisart_demarrer_chauffe_ecs_hc
+    - if:
+        - condition: template
+          value_template: "{{ was_waiting }}"
+      then:
+        - action: rest_command.gchat
+          data:
+            text: >-
+              🔥 Passage en Heures Creuses (22h00) : préchauffage du ballon ECS
+              démarré (ballon actuellement à {{ states('sensor.temperature_ballon_haut') }} °C,
+              coupure auto à 06h00).
+
+- id: "solisart_vacation_return_dhw_hc_end_and_timeout"
+  alias: "Solisart: Stop vacation-return DHW preheating or expire unanswered prompt at 06:00"
+  description: >-
+    À 06h00 (ou au redémarrage de HA en Heures Pleines), repasse l'eau chaude en
+    Solaire seul après la chauffe nocturne, ou expire proprement une question restée
+    sans réponse pendant la nuit.
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.heure_creuse
+      to: "off"
+      id: "hc_end"
+    - trigger: time
+      at: "06:00:15"
+      id: "hp_time_fallback"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.heure_creuse
+      state: "off"
+    - condition: template
+      value_template: >-
+        {% set st = states('input_select.solisart_prechauffage_ecs_retour') %}
+        {% if st == 'heating_hc' %}
+          true
+        {% elif st in ['pending_confirmation', 'accepted_wait_hc'] %}
+          {% set tracked_dt = as_datetime(states('input_datetime.solisart_prechauffage_ecs_echeance'), default=none) %}
+          {{ tracked_dt is not none
+             and (tracked_dt | as_local).date() <= now().date()
+             and 6 <= now().hour < 22 }}
+        {% else %}
+          false
+        {% endif %}
+  actions:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: input_select.solisart_prechauffage_ecs_retour
+              state: "heating_hc"
+          sequence:
+            - action: script.solisart_terminer_chauffe_ecs_hc
+            - action: rest_command.gchat
+              data:
+                text: >-
+                  ⏹️ Fin des Heures Creuses (06h00) : ballon ECS à
+                  *{{ states('sensor.temperature_ballon_haut') }} °C*, mode eau chaude
+                  repassé en *Solaire seul* jusqu'à votre arrivée à la maison.
+        - conditions:
+            - condition: state
+              entity_id: input_select.solisart_prechauffage_ecs_retour
+              state:
+                - "pending_confirmation"
+                - "accepted_wait_hc"
+          sequence:
+            - action: notify.guillaume_et_claire
+              data:
+                message: "clear_notification"
+                data:
+                  tag: "solisart_return_dhw_prompt"
+            - if:
+                - condition: not
+                  conditions:
+                    - condition: state
+                      entity_id: select.mode_eau_chaude
+                      state: "Solaire seul"
+              then:
+                - action: select.select_option
+                  target:
+                    entity_id: select.mode_eau_chaude
+                  data:
+                    option: Solaire seul
+            - action: input_select.select_option
+              target:
+                entity_id: input_select.solisart_prechauffage_ecs_retour
+              data:
+                option: completed_wait_arrival
+            - action: rest_command.gchat
+              data:
+                text: >-
+                  ⏹️ Fin des Heures Creuses (06h00) : créneau nocturne terminé,
+                  l'eau chaude reste en *Solaire seul* et repassera en *Solaire+PAC*
+                  dès votre retour à la maison.
+
+- id: "solisart_vacation_return_restore_on_arrival"
+  alias: "Solisart: Restore Solaire+PAC upon returning home from vacation"
+  description: >-
+    Garantit que select.mode_eau_chaude (ainsi que RDC et étage) repasse bien en
+    Solaire+PAC dès le retour à la maison le jour prévu (ou après > 1h de présence
+    en cas de retour anticipé de plusieurs jours, sans perturber un aller-retour
+    éclair de 30 min en milieu de vacances). Survit également à un reboot HAOS.
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.away_mode
+      to: "off"
+      id: "arrival_immediate"
+    - trigger: state
+      entity_id: binary_sensor.people_home
+      to: "on"
+      id: "arrival_immediate"
+    - trigger: state
+      entity_id:
+        - person.guillaume
+        - person.claire
+      to: "home"
+      id: "arrival_immediate"
+    - trigger: state
+      entity_id: binary_sensor.people_home
+      to: "on"
+      for: "01:00:00"
+      id: "arrival_sustained"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.people_home
+      state: "on"
+    - condition: template
+      value_template: >-
+        {% set fsm = states('input_select.solisart_prechauffage_ecs_retour') %}
+        {% set tempo_red_hp = (
+          is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge')
+          and is_state('binary_sensor.heure_creuse', 'off')
+        ) %}
+        {% set needs_restore = (
+          fsm != 'idle'
+          or is_state('switch.mode_vacances_solisart', 'on')
+          or (not tempo_red_hp and not is_state('select.mode_eau_chaude', 'Solaire+PAC'))
+        ) %}
+        {% if not needs_restore %}
+          false
+        {% elif fsm != 'idle' %}
+          true
+        {% elif trigger.id == 'arrival_sustained' %}
+          true
+        {% elif trigger.id == 'arrival_immediate' %}
+          {% set end_dt = as_datetime(states('datetime.fin_vacances_solisart'), default=none) %}
+          {{ not is_state('switch.mode_vacances_solisart', 'on')
+             or end_dt is none
+             or (as_timestamp(end_dt) - as_timestamp(now())) <= 86400 }}
+        {% else %}
+          false
+        {% endif %}
+  actions:
+    - action: script.solisart_restaurer_retour_maison
