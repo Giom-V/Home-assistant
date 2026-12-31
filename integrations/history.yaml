@@ -1,5 +1,8 @@
 # https://www.home-assistant.io/components/history/
-# Enables support for tracking state changes over time
-# What's recorded is managed in recorder.yaml.
+# Enables support for tracking state changes over time.
+# Note: HA Core no longer supports include/exclude filters under `history:`;
+# what's recorded is managed in integrations/recorder.yaml (30-day raw states +
+# indefinite hourly Long-Term Statistics for `state_class: measurement` sensors,
+# including `sensor.aurore_moyenne_generale` and `sensor.aurore_moyenne_matieres_principales`).
 
 history:
