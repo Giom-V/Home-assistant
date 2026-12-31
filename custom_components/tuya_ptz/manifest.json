@@ -1,0 +1,11 @@
+{
+  "domain": "tuya_ptz",
+  "name": "Tuya PTZ",
+  "after_dependencies": ["tuya"],
+  "codeowners": ["@Giom-V"],
+  "config_flow": true,
+  "documentation": "https://github.com/Giom-V/Home-assistant",
+  "iot_class": "cloud_push",
+  "requirements": [],
+  "version": "1.0.0"
+}

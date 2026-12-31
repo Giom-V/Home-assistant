@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tuya PTZ",
+        "description": "Enable PTZ directional controls for all PTZ-capable cameras managed by the Core Tuya integration."
+      }
+    },
+    "abort": {
+      "already_configured": "Tuya PTZ is already configured."
+    }
+  },
+  "entity": {
+    "button": {
+      "ptz_left": {
+        "name": "PTZ left"
+      },
+      "ptz_up": {
+        "name": "PTZ up"
+      },
+      "ptz_down": {
+        "name": "PTZ down"
+      },
+      "ptz_right": {
+        "name": "PTZ right"
+      },
+      "ptz_stop": {
+        "name": "PTZ stop"
+      }
+    }
+  }
+}

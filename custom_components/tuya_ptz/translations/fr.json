@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tuya PTZ",
+        "description": "Active les contrôles directionnels PTZ pour toutes les caméras motorisées de l'intégration Tuya."
+      }
+    },
+    "abort": {
+      "already_configured": "Tuya PTZ est déjà configuré."
+    }
+  },
+  "entity": {
+    "button": {
+      "ptz_left": {
+        "name": "PTZ gauche"
+      },
+      "ptz_up": {
+        "name": "PTZ haut"
+      },
+      "ptz_down": {
+        "name": "PTZ bas"
+      },
+      "ptz_right": {
+        "name": "PTZ droite"
+      },
+      "ptz_stop": {
+        "name": "PTZ stop"
+      }
+    }
+  }
+}
