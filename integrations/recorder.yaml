@@ -11,8 +11,13 @@ recorder:
       - sensor.linky_total_power
       - sensor.conso_pac_energy_daily
       - sensor.conso_pac_power_b
+      - sensor.aurore_moyenne_generale
+      - sensor.aurore_moyenne_matieres_principales
 
     entity_globs:
+      # ÉcoleDirecte (Aurore)
+      - "sensor.ed_aurore_vernade_*"
+
       # environement quality
       - "*_temperature*"
       - "*_humidity*"
