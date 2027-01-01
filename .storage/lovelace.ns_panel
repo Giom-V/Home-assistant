@@ -99,7 +99,7 @@
                   "conditions": [
                     {
                       "condition": "numeric_state",
-                      "entity": "binary_sensor.aurora_visibility_aurora_visibility_alert",
+                      "entity": "sensor.aurora_visibility_visibility",
                       "above": 5
                     }
                   ],
@@ -405,7 +405,7 @@
                         "icon": "mdi:window-shutter",
                         "hold_action": {
                           "action": "perform-action",
-                          "perform_action": "script.close_all_group_floor_shutters",
+                          "perform_action": "script.close_all_ground_floor_shutters",
                           "target": {}
                         }
                       }
@@ -423,7 +423,7 @@
                         "type": "action",
                         "tap_action": {
                           "action": "perform-action",
-                          "perform_action": "script.close_all_group_floor_shutters",
+                          "perform_action": "script.close_all_ground_floor_shutters",
                           "target": {}
                         },
                         "icon": "mdi:window-shutter-open",
@@ -650,14 +650,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "condition": "state",
-                          "entity": "sensor.pollens_35_graminees",
-                          "state": "élevé"
+                          "condition": "numeric_state",
+                          "entity": "sensor.pollen_grass",
+                          "above": 2
                         }
                       ],
                       "chip": {
                         "type": "entity",
-                        "entity": "sensor.pollens_35_graminees",
+                        "entity": "sensor.pollen_grass",
                         "icon_color": "red",
                         "content_info": "none"
                       }
@@ -666,14 +666,15 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "condition": "state",
-                          "entity": "sensor.pollens_35_graminees",
-                          "state": "faible"
+                          "condition": "numeric_state",
+                          "entity": "sensor.pollen_grass",
+                          "above": 0,
+                          "below": 3
                         }
                       ],
                       "chip": {
                         "type": "entity",
-                        "entity": "sensor.pollens_35_graminees",
+                        "entity": "sensor.pollen_grass",
                         "icon_color": "amber",
                         "content_info": "none"
                       }
@@ -682,14 +683,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "condition": "state",
-                          "entity": "sensor.pollens_35_ambroisies",
-                          "state": "élevé"
+                          "condition": "numeric_state",
+                          "entity": "sensor.pollen_weed",
+                          "above": 2
                         }
                       ],
                       "chip": {
                         "type": "entity",
-                        "entity": "sensor.pollens_35_ambroisies",
+                        "entity": "sensor.pollen_weed",
                         "icon_color": "red",
                         "content_info": "none"
                       }
@@ -698,14 +699,15 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "condition": "state",
-                          "entity": "sensor.pollens_35_ambroisies",
-                          "state": "faible"
+                          "condition": "numeric_state",
+                          "entity": "sensor.pollen_weed",
+                          "above": 0,
+                          "below": 3
                         }
                       ],
                       "chip": {
                         "type": "entity",
-                        "entity": "sensor.pollens_35_ambroisies",
+                        "entity": "sensor.pollen_weed",
                         "icon_color": "amber",
                         "content_info": "none"
                       }
@@ -764,7 +766,7 @@
                   "conditions": [
                     {
                       "condition": "numeric_state",
-                      "entity": "binary_sensor.aurora_visibility_aurora_visibility_alert",
+                      "entity": "sensor.aurora_visibility_visibility",
                       "above": 5
                     }
                   ],
@@ -793,14 +795,14 @@
                           "type": "conditional",
                           "conditions": [
                             {
-                              "condition": "state",
-                              "entity": "sensor.pollens_35_graminees",
-                              "state": "élevé"
+                              "condition": "numeric_state",
+                              "entity": "sensor.pollen_grass",
+                              "above": 2
                             }
                           ],
                           "chip": {
                             "type": "entity",
-                            "entity": "sensor.pollens_35_graminees",
+                            "entity": "sensor.pollen_grass",
                             "icon_color": "red",
                             "content_info": "none"
                           }
@@ -809,14 +811,15 @@
                           "type": "conditional",
                           "conditions": [
                             {
-                              "condition": "state",
-                              "entity": "sensor.pollens_35_graminees",
-                              "state": "faible"
+                              "condition": "numeric_state",
+                              "entity": "sensor.pollen_grass",
+                              "above": 0,
+                              "below": 3
                             }
                           ],
                           "chip": {
                             "type": "entity",
-                            "entity": "sensor.pollens_35_graminees",
+                            "entity": "sensor.pollen_grass",
                             "icon_color": "amber",
                             "content_info": "none"
                           }
@@ -825,14 +828,14 @@
                           "type": "conditional",
                           "conditions": [
                             {
-                              "condition": "state",
-                              "entity": "sensor.pollens_35_ambroisies",
-                              "state": "élevé"
+                              "condition": "numeric_state",
+                              "entity": "sensor.pollen_weed",
+                              "above": 2
                             }
                           ],
                           "chip": {
                             "type": "entity",
-                            "entity": "sensor.pollens_35_ambroisies",
+                            "entity": "sensor.pollen_weed",
                             "icon_color": "red",
                             "content_info": "none"
                           }
@@ -841,14 +844,15 @@
                           "type": "conditional",
                           "conditions": [
                             {
-                              "condition": "state",
-                              "entity": "sensor.pollens_35_ambroisies",
-                              "state": "faible"
+                              "condition": "numeric_state",
+                              "entity": "sensor.pollen_weed",
+                              "above": 0,
+                              "below": 3
                             }
                           ],
                           "chip": {
                             "type": "entity",
-                            "entity": "sensor.pollens_35_ambroisies",
+                            "entity": "sensor.pollen_weed",
                             "icon_color": "amber",
                             "content_info": "none"
                           }
@@ -866,7 +870,7 @@
                           "conditions": [
                             {
                               "condition": "state",
-                              "entity": "switch.pompe_bassin_switch",
+                              "entity": "switch.fontaine_bassin",
                               "state": "on"
                             }
                           ],
@@ -876,7 +880,7 @@
                               "action": "call-service",
                               "service": "switch.turn_off",
                               "target": {
-                                "entity_id": "switch.pompe_bassin_switch"
+                                "entity_id": "switch.fontaine_bassin"
                               }
                             },
                             "icon": "mdi:fountain",
@@ -888,7 +892,7 @@
                           "conditions": [
                             {
                               "condition": "state",
-                              "entity": "switch.pompe_bassin_switch",
+                              "entity": "switch.fontaine_bassin",
                               "state": "off"
                             }
                           ],
@@ -899,7 +903,7 @@
                               "service": "switch.turn_on",
                               "target": {
                                 "entity_id": [
-                                  "switch.pompe_bassin_switch"
+                                  "switch.fontaine_bassin"
                                 ]
                               }
                             },
@@ -909,7 +913,7 @@
                         },
                         {
                           "type": "entity",
-                          "entity": "switch.pompe_bassin_switch",
+                          "entity": "switch.fontaine_bassin",
                           "hold_action": {
                             "action": "more-info"
                           },

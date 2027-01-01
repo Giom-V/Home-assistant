@@ -167,7 +167,7 @@
             },
             {
               "type": "markdown",
-              "content": "<h2 class=\"some\"> <ha-icon icon='mdi:shield-half-full'></ha-icon> Watchman report</h2> <h3> Missing Services: {{ states.sensor.watchman_missing_services.state }} </h3> {%- for item in state_attr(\"sensor.watchman_missing_services\", \"services\") %} <hr><table><tr> <td>  <ha-icon icon='mdi:cloud-alert'></ha-icon> {{ item.id }} <a title=\"{{item.occurrences}}\">{{item.occurrences.split('/')[-1].split(':')[0]}}</a> </td></tr></table> {%- endfor %}",
+              "content": "<h2 class=\"some\"> <ha-icon icon='mdi:shield-half-full'></ha-icon> Watchman report</h2> <h3> Missing Actions: {{ states('sensor.watchman_missing_actions') }} </h3> {%- for item in state_attr(\"sensor.watchman_missing_actions\", \"entities\") or [] %} <hr><table><tr> <td>  <ha-icon icon='mdi:cloud-alert'></ha-icon> {{ item.id }} <a title=\"{{item.occurrences}}\">{{item.occurrences.split('/')[-1].split(':')[0]}}</a> </td></tr></table> {%- endfor %}",
               "card_mod": {
                 "style": {
                   "ha-markdown": {
@@ -253,7 +253,7 @@
                       "entity": "sensor.tz3000_2putqrmw_ts011f_active_power"
                     },
                     {
-                      "entity": "light.aurores_light_bulb"
+                      "entity": "light.lumiere_chambre_aurore"
                     },
                     {
                       "entity": "sensor.detecteur_incendie_vocs"
@@ -262,8 +262,12 @@
                       "entity": "button.ikea_of_sweden_tradfri_signal_repeater_identify"
                     },
                     {
-                      "entity": "switch.hdr_monitor",
-                      "name": "Multiprise"
+                      "entity": "switch.multiprise_bureau_l1",
+                      "name": "Multiprise bureau (Écran HDR)"
+                    },
+                    {
+                      "entity": "switch.multiprise_bureau_l2",
+                      "name": "Multiprise bureau (Écran vertical)"
                     },
                     {
                       "entity": "binary_sensor.tze204_ztc6ggyl_ts0601_occupancy"
@@ -284,10 +288,10 @@
                       "entity": "light.lumiere_exterieure_1_forceonlight"
                     },
                     {
-                      "entity": "light.lumiere_exterieure_2_forceonlight"
+                      "entity": "light.lampe_exterieure_2"
                     },
                     {
-                      "entity": "light.lumiere_exterieure_3_forceonlight"
+                      "entity": "light.lampe_exterieure_3"
                     },
                     {
                       "entity": "light.pompe_failsafe_light"
@@ -302,7 +306,7 @@
                       "entity": "sensor.bouton_sdb_battery"
                     },
                     {
-                      "entity": "sensor.interrupteur_aurore_battery"
+                      "entity": "sensor.telecommande_aurore_battery"
                     },
                     {
                       "entity": "binary_sensor.porte_chambre_opening"
@@ -359,9 +363,6 @@
                       "entity": "sensor.frigo_power"
                     },
                     {
-                      "entity": "sensor.congelateur_power"
-                    },
-                    {
                       "entity": "sensor.basement_temperature"
                     },
                     {
@@ -405,9 +406,6 @@
                           "entities": [
                             {
                               "entity": "sensor.tz3000_2putqrmw_ts011f_active_power"
-                            },
-                            {
-                              "entity": "light.aurores_light_bulb"
                             }
                           ],
                           "show_header_toggle": false,
@@ -421,20 +419,6 @@
                             },
                             {
                               "entity": "button.ikea_of_sweden_tradfri_signal_repeater_identify"
-                            },
-                            {
-                              "entity": "light.lampe_evier_centre_light"
-                            },
-                            {
-                              "entity": "light.lampe_evier_droite_light"
-                            },
-                            {
-                              "entity": "light.lampe_evier_gauche_light"
-                            },
-                            {
-                              "entity": "switch.hdr_monitor",
-                              "name": "Multiprise bureau",
-                              "secondary_info": "none"
                             },
                             {
                               "entity": "binary_sensor.tze204_ztc6ggyl_ts0601_occupancy"
@@ -469,12 +453,6 @@
                               "entity": "light.lumiere_exterieure_1_forceonlight"
                             },
                             {
-                              "entity": "light.lumiere_exterieure_2_forceonlight"
-                            },
-                            {
-                              "entity": "light.lumiere_exterieure_3_forceonlight"
-                            },
-                            {
                               "entity": "light.pompe_failsafe_light"
                             },
                             {
@@ -501,9 +479,6 @@
                             },
                             {
                               "entity": "sensor.bouton_sdb_battery"
-                            },
-                            {
-                              "entity": "sensor.interrupteur_aurore_battery"
                             },
                             {
                               "entity": "binary_sensor.porte_chambre_opening"
@@ -577,6 +552,15 @@
                           "entities": [
                             {
                               "entity": "switch.interrupteur_bureau"
+                            },
+                            {
+                              "entity": "light.lumiere_chambre_aurore"
+                            },
+                            {
+                              "entity": "switch.multiprise_bureau_l1"
+                            },
+                            {
+                              "entity": "switch.multiprise_bureau_l2"
                             }
                           ],
                           "show_header_toggle": false,
@@ -625,13 +609,19 @@
                               "entity": "sensor.frigo_power"
                             },
                             {
-                              "entity": "sensor.congelateur_power"
-                            },
-                            {
                               "entity": "cover.volets_salle_de_jeux"
                             },
                             {
                               "entity": "switch.lumiere_salle_de_jeux"
+                            },
+                            {
+                              "entity": "light.lampe_evier_centre"
+                            },
+                            {
+                              "entity": "light.lampe_evier_droite"
+                            },
+                            {
+                              "entity": "light.lampe_evier_gauche"
                             }
                           ],
                           "show_header_toggle": false,
@@ -649,7 +639,14 @@
                         },
                         {
                           "type": "entities",
-                          "entities": [],
+                          "entities": [
+                            {
+                              "entity": "light.lampe_exterieure_2"
+                            },
+                            {
+                              "entity": "light.lampe_exterieure_3"
+                            }
+                          ],
                           "show_header_toggle": false,
                           "title": "Outside"
                         }
@@ -680,6 +677,9 @@
                             },
                             {
                               "entity": "sensor.shower_temperature"
+                            },
+                            {
+                              "entity": "sensor.telecommande_aurore_battery"
                             }
                           ],
                           "show_header_toggle": false,
@@ -1054,7 +1054,7 @@
               "show_name": true,
               "show_state": false,
               "show_icon": true,
-              "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+              "entity": "cover.volet_salle_a_manger",
               "name": "Ouvrir volets RDC",
               "tap_action": {
                 "action": "perform-action",
@@ -1065,7 +1065,7 @@
               "visibility": [
                 {
                   "condition": "state",
-                  "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+                  "entity": "cover.volet_salle_a_manger",
                   "state": "closed"
                 }
               ],
@@ -1076,18 +1076,18 @@
               "show_name": true,
               "show_state": false,
               "show_icon": true,
-              "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+              "entity": "cover.volet_salle_a_manger",
               "name": "Fermer volets RDC",
               "tap_action": {
                 "action": "perform-action",
-                "perform_action": "script.close_all_group_floor_shutters",
+                "perform_action": "script.close_all_ground_floor_shutters",
                 "target": {}
               },
               "icon": "mdi:window-shutter-open",
               "visibility": [
                 {
                   "condition": "state",
-                  "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+                  "entity": "cover.volet_salle_a_manger",
                   "state_not": "closed"
                 }
               ],
@@ -1098,7 +1098,7 @@
               "show_name": true,
               "show_state": false,
               "show_icon": true,
-              "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+              "entity": "cover.volet_salle_a_manger",
               "name": "Ouvrir tous les volets",
               "tap_action": {
                 "action": "perform-action",
@@ -1109,7 +1109,7 @@
               "visibility": [
                 {
                   "condition": "state",
-                  "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+                  "entity": "cover.volet_salle_a_manger",
                   "state": "closed"
                 }
               ],
@@ -1120,7 +1120,7 @@
               "show_name": true,
               "show_state": false,
               "show_icon": true,
-              "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+              "entity": "cover.volet_salle_a_manger",
               "name": "Fermer tous les volets",
               "tap_action": {
                 "action": "perform-action",
@@ -1131,7 +1131,7 @@
               "visibility": [
                 {
                   "condition": "state",
-                  "entity": "cover.legrand_shutter_sw_with_level_control_cover",
+                  "entity": "cover.volet_salle_a_manger",
                   "state_not": "closed"
                 }
               ],
