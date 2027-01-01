@@ -1,0 +1,3 @@
+---
+# Automatically enable Tuya PTZ directional controls for Core Tuya cameras
+tuya_ptz:

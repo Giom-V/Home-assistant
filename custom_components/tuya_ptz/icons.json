@@ -1,0 +1,26 @@
+{
+  "entity": {
+    "button": {
+      "ptz_left": {
+        "default": "mdi:arrow-left"
+      },
+      "ptz_up": {
+        "default": "mdi:arrow-up"
+      },
+      "ptz_down": {
+        "default": "mdi:arrow-down"
+      },
+      "ptz_right": {
+        "default": "mdi:arrow-right"
+      },
+      "ptz_stop": {
+        "default": "mdi:stop"
+      }
+    }
+  },
+  "services": {
+    "move": {
+      "service": "mdi:pan"
+    }
+  }
+}

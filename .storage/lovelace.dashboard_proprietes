@@ -467,6 +467,71 @@
                       "cards": [
                         {
                           "type": "tile",
+                          "entity": "button.camera_etage_domerat_ptz_left",
+                          "name": "Gauche",
+                          "icon": "mdi:arrow-left-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_etage_domerat_ptz_up",
+                          "name": "Haut",
+                          "icon": "mdi:arrow-up-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_etage_domerat_ptz_down",
+                          "name": "Bas",
+                          "icon": "mdi:arrow-down-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_etage_domerat_ptz_right",
+                          "name": "Droite",
+                          "icon": "mdi:arrow-right-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "horizontal-stack",
+                      "cards": [
+                        {
+                          "type": "tile",
                           "entity": "siren.camera_etage_domerat_siren",
                           "name": {
                             "type": "entity"
@@ -563,9 +628,78 @@
                   "type": "custom:vertical-stack-in-card",
                   "cards": [
                     {
+                      "show_state": true,
+                      "show_name": true,
+                      "camera_view": "auto",
+                      "fit_mode": "cover",
                       "type": "picture-entity",
                       "entity": "camera.camera_rdc_domerat",
                       "camera_image": "camera.camera_rdc_domerat"
+                    },
+                    {
+                      "type": "horizontal-stack",
+                      "cards": [
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_rdc_domerat_ptz_left",
+                          "name": "Gauche",
+                          "icon": "mdi:arrow-left-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_rdc_domerat_ptz_up",
+                          "name": "Haut",
+                          "icon": "mdi:arrow-up-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_rdc_domerat_ptz_down",
+                          "name": "Bas",
+                          "icon": "mdi:arrow-down-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "button.camera_rdc_domerat_ptz_right",
+                          "name": "Droite",
+                          "icon": "mdi:arrow-right-bold",
+                          "show_entity_picture": false,
+                          "hide_state": true,
+                          "vertical": true,
+                          "tap_action": {
+                            "action": "toggle"
+                          },
+                          "icon_tap_action": {
+                            "action": "toggle"
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "horizontal-stack",
