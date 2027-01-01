@@ -51,7 +51,7 @@
       state: "on"
     - condition: state
       entity_id: device_tracker.bleuette_location
-      state: "Home"
+      state: "home"
   action:
     - service: script.turn_on
       data:
@@ -253,8 +253,8 @@
   condition:
     - condition: template
       value_template: >-
-        "{{ as_timestamp(now()) <
-        (as_timestamp(states('input_datetime.last_time_bleuette_left_home')) + 4 * 60 * 60 ) }}"
+        {{ as_timestamp(now()) <
+        (as_timestamp(states('input_datetime.last_time_bleuette_left_home'), 0) + 4 * 60 * 60) }}
   action:
     - service: google_sheets.append_sheet
       data:
@@ -286,8 +286,8 @@
   condition:
     - condition: template
       value_template: >-
-        "{{ as_timestamp(now()) <
-        (as_timestamp(states('input_datetime.last_time_bleuette_left_nozay')) + 4 * 60 * 60 ) }}"
+        {{ as_timestamp(now()) <
+        (as_timestamp(states('input_datetime.last_time_bleuette_left_nozay'), 0) + 4 * 60 * 60) }}
   action:
     - service: google_sheets.append_sheet
       data:

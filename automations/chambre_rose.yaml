@@ -144,7 +144,7 @@
       state: "on"
   actions:
     - variables:
-        target_pct: "{{ states('sensor.lumiere_chambre_target_brightness') | int(50) }}"
+        target_pct: "{{ states('sensor.lumiere_chambre_luminosite_cible') | int(50) }}"
         current_pct: "{{ ((state_attr('light.lumiere_chambre', 'brightness') | default(0, true) | float) / 2.55) | round(0) | int }}"
     - if:
         - condition: template
