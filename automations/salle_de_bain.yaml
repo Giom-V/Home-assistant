@@ -14,10 +14,9 @@
       enabled: false
   condition: []
   action:
-    - type: toggle
-      device_id: 4a6b0aa18628bded0b46b3928ad3ba2d
-      entity_id: 19ea51cc7b009ea53ab8f936806ba6ed
-      domain: switch
+    - action: switch.toggle
+      target:
+        entity_id: switch.chauffage_sdb
   mode: single
 - id: "1678959025833"
   alias: Turn off bathroom heating
@@ -30,8 +29,7 @@
       subtype: double
   condition: []
   action:
-    - type: turn_off
-      device_id: 4a6b0aa18628bded0b46b3928ad3ba2d
-      entity_id: switch.chauffage_sdb
-      domain: switch
+    - action: switch.turn_off
+      target:
+        entity_id: switch.chauffage_sdb
   mode: single
