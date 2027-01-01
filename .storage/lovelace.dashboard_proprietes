@@ -54,11 +54,28 @@
                   "background": "red",
                   "heading_style": "title",
                   "badges": [],
-                  "heading": "⚠️ Placard Ouvert !",
+                  "heading": "⚠️ Placard chambre ouvert !",
                   "visibility": [
                     {
                       "condition": "state",
-                      "entity": "binary_sensor.placard_prive_door",
+                      "entity": "binary_sensor.placard_chambre_cannes_door",
+                      "state": "on"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:banner-card",
+                  "background": "red",
+                  "heading_style": "title",
+                  "badges": [],
+                  "heading": "⚠️ Meuble salon ouvert !",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.meuble_salon_cannes_door",
                       "state": "on"
                     }
                   ],
@@ -71,11 +88,28 @@
                   "background": "orange",
                   "heading_style": "title",
                   "badges": [],
-                  "heading": "🪫 Capteur d'ouverture du placard à recharger.",
+                  "heading": "🪫 Capteur placard chambre à recharger.",
                   "visibility": [
                     {
                       "condition": "numeric_state",
-                      "entity": "sensor.placard_prive_battery",
+                      "entity": "sensor.placard_chambre_cannes_battery",
+                      "below": 25
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:banner-card",
+                  "background": "orange",
+                  "heading_style": "title",
+                  "badges": [],
+                  "heading": "🪫 Capteur meuble salon à recharger.",
+                  "visibility": [
+                    {
+                      "condition": "numeric_state",
+                      "entity": "sensor.meuble_salon_cannes_battery",
                       "below": 25
                     }
                   ],
@@ -353,22 +387,36 @@
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Placard",
+                  "heading": "Placards privés",
                   "heading_style": "title"
                 },
                 {
                   "type": "tile",
-                  "entity": "binary_sensor.placard_prive_door",
+                  "entity": "binary_sensor.placard_chambre_cannes_door",
                   "features_position": "bottom",
                   "vertical": true,
-                  "name": " "
+                  "name": "Placard chambre"
                 },
                 {
                   "type": "tile",
-                  "entity": "sensor.placard_prive_battery",
+                  "entity": "sensor.placard_chambre_cannes_battery",
                   "features_position": "bottom",
                   "vertical": true,
-                  "name": "Battery"
+                  "name": "Batterie placard"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.meuble_salon_cannes_door",
+                  "features_position": "bottom",
+                  "vertical": true,
+                  "name": "Meuble salon"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.meuble_salon_cannes_battery",
+                  "features_position": "bottom",
+                  "vertical": true,
+                  "name": "Batterie meuble"
                 }
               ]
             },
@@ -467,7 +515,7 @@
                       "cards": [
                         {
                           "type": "tile",
-                          "entity": "button.camera_etage_domerat_ptz_left",
+                          "entity": "button.domerat_camera_etage_domerat_ptz_left",
                           "name": "Gauche",
                           "icon": "mdi:arrow-left-bold",
                           "show_entity_picture": false,
@@ -482,7 +530,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_etage_domerat_ptz_up",
+                          "entity": "button.domerat_camera_etage_domerat_ptz_up",
                           "name": "Haut",
                           "icon": "mdi:arrow-up-bold",
                           "show_entity_picture": false,
@@ -497,7 +545,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_etage_domerat_ptz_down",
+                          "entity": "button.domerat_camera_etage_domerat_ptz_down",
                           "name": "Bas",
                           "icon": "mdi:arrow-down-bold",
                           "show_entity_picture": false,
@@ -512,7 +560,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_etage_domerat_ptz_right",
+                          "entity": "button.domerat_camera_etage_domerat_ptz_right",
                           "name": "Droite",
                           "icon": "mdi:arrow-right-bold",
                           "show_entity_picture": false,
@@ -641,7 +689,7 @@
                       "cards": [
                         {
                           "type": "tile",
-                          "entity": "button.camera_rdc_domerat_ptz_left",
+                          "entity": "button.domerat_camera_rdc_domerat_ptz_left",
                           "name": "Gauche",
                           "icon": "mdi:arrow-left-bold",
                           "show_entity_picture": false,
@@ -656,7 +704,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_rdc_domerat_ptz_up",
+                          "entity": "button.domerat_camera_rdc_domerat_ptz_up",
                           "name": "Haut",
                           "icon": "mdi:arrow-up-bold",
                           "show_entity_picture": false,
@@ -671,7 +719,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_rdc_domerat_ptz_down",
+                          "entity": "button.domerat_camera_rdc_domerat_ptz_down",
                           "name": "Bas",
                           "icon": "mdi:arrow-down-bold",
                           "show_entity_picture": false,
@@ -686,7 +734,7 @@
                         },
                         {
                           "type": "tile",
-                          "entity": "button.camera_rdc_domerat_ptz_right",
+                          "entity": "button.domerat_camera_rdc_domerat_ptz_right",
                           "name": "Droite",
                           "icon": "mdi:arrow-right-bold",
                           "show_entity_picture": false,

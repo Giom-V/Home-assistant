@@ -70,14 +70,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_door_front_left",
+                          "entity": "binary_sensor.bleuette_front_left_door",
                           "state": "on"
                         }
                       ],
                       "elements": [
                         {
                           "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_door_front_left",
+                          "entity": "binary_sensor.bleuette_front_left_door",
                           "style": {
                             "top": "50%",
                             "left": "65%",
@@ -90,14 +90,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_door_rear_left",
+                          "entity": "binary_sensor.bleuette_back_left_door",
                           "state": "on"
                         }
                       ],
                       "elements": [
                         {
                           "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_door_rear_left",
+                          "entity": "binary_sensor.bleuette_back_left_door",
                           "style": {
                             "top": "50%",
                             "left": "80%",
@@ -110,14 +110,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_door_front_right",
+                          "entity": "binary_sensor.bleuette_front_right_door",
                           "state": "on"
                         }
                       ],
                       "elements": [
                         {
                           "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_door_front_right",
+                          "entity": "binary_sensor.bleuette_front_right_door",
                           "style": {
                             "top": "30%",
                             "left": "40%",
@@ -130,14 +130,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_door_rear_right",
+                          "entity": "binary_sensor.bleuette_back_right_door",
                           "state": "on"
                         }
                       ],
                       "elements": [
                         {
                           "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_door_rear_right",
+                          "entity": "binary_sensor.bleuette_back_right_door",
                           "style": {
                             "top": "30%",
                             "left": "55%",
@@ -258,14 +258,14 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_defroster",
+                          "entity": "binary_sensor.bleuette_defrost",
                           "state": "on"
                         }
                       ],
                       "elements": [
                         {
                           "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_defroster",
+                          "entity": "binary_sensor.bleuette_defrost",
                           "style": {
                             "top": "12%",
                             "left": "97%"
@@ -383,26 +383,6 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "binary_sensor.bleuette_data",
-                          "state": "off"
-                        }
-                      ],
-                      "elements": [
-                        {
-                          "type": "state-icon",
-                          "entity": "binary_sensor.bleuette_data",
-                          "style": {
-                            "top": "72%",
-                            "left": "97%",
-                            "--paper-item-icon-color": "red"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "conditional",
-                      "conditions": [
-                        {
                           "entity": "binary_sensor.bleuette_smart_key_battery_warning",
                           "state": "on"
                         }
@@ -418,16 +398,6 @@
                           }
                         }
                       ]
-                    },
-                    {
-                      "type": "state-label",
-                      "entity": "sensor.bleuette_geocoded_location",
-                      "style": {
-                        "top": "97%",
-                        "left": "0%",
-                        "max-width": "1px",
-                        "color": "lightgrey"
-                      }
                     }
                   ],
                   "image": "https://photoref.carboatservices.fr/S0lB/RVY2/98b028a7da83541e9ba384116674a979/MQ==/0b70c77cdf60d436514f5505697aad48.png"
