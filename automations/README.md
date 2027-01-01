@@ -336,14 +336,15 @@ Automations managing `switch.local_technique_qbittorrent_alternative_speed`
   `08:30–23:30` on weekends, French public holidays, and Rennes school
   vacations (`qbittorrent_daytime_holidays`).
 - **Reduced speed (`ON`)** after a 2-minute debounce (immediate on Google Meet
-  calls): active when the house is occupied during daytime/evening
-  (`binary_sensor.people_home` or `input_boolean.visitors`), when a work
-  computer or meeting is active (`device_tracker.unifi_google_desktop_giom1`,
-  `device_tracker.unifi_chromebook_google`, `input_boolean.in_meet_meeting`),
-  or during an active gaming / TV session (`binary_sensor.ps5_is_in_use`
-  including Remote Play, `binary_sensor.tv_is_in_use` for TV / docked Switch 2,
-  or `binary_sensor.old_desktop_is_in_use` via `sensor.pc_bureau_power`
-  hysteresis ignoring idle standby).
+  calls or PS5 / Remote Play wake): active when the house is occupied during
+  daytime/evening (`binary_sensor.people_home` or `input_boolean.visitors`),
+  when a work computer or meeting is active
+  (`device_tracker.unifi_google_desktop_giom1`,
+  `device_tracker.unifi_chromebook_google`, `device_tracker.unifi_ordi_claire`,
+  `input_boolean.in_meet_meeting`), or during an active gaming / TV session
+  (`binary_sensor.ps5_is_in_use` including Remote Play,
+  `binary_sensor.tv_is_in_use`, or `binary_sensor.old_desktop_is_in_use` via
+  `sensor.pc_bureau_power` hysteresis ignoring idle standby).
 - **Full speed (`OFF`)** after a 5-minute debounce: active when the house is
   empty or at night (`23:30–08:00/08:30`) with no work computer or gaming
   session active.

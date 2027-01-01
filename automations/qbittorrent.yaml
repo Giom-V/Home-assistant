@@ -8,10 +8,10 @@
     gaming
   description: >-
     Active le mode débit réduit (tortue) de qBittorrent en cas de présence à la
-    maison en journée/soirée (08h00/08h30–23h30), d'activité PC pro / réunion
-    Google Meet, ou de session de jeu / TV active (PS5 y compris Remote Play,
-    TV / Switch 2 dockée, PC fixe bureau en charge), avec un anti-rebond de
-    2 min (immédiat sur appel Meet).
+    maison en journée/soirée (08h00/08h30–23h30), d'activité PC pro (Giom ou
+    Claire) / réunion Google Meet, ou de session de jeu / TV active (PS5 y
+    compris Remote Play, TV, PC fixe bureau en charge), avec un anti-rebond de
+    2 min (immédiat sur appel Meet ou démarrage PS5 / Remote Play).
   triggers:
     - trigger: state
       entity_id: binary_sensor.qbittorrent_should_throttle
@@ -22,6 +22,10 @@
       entity_id: input_boolean.in_meet_meeting
       to: "on"
       id: "meeting_start"
+    - trigger: state
+      entity_id: binary_sensor.ps5_is_in_use
+      to: "on"
+      id: "ps5_start"
     - trigger: state
       entity_id: switch.local_technique_qbittorrent_alternative_speed
       from:

@@ -69,6 +69,7 @@
              'device_tracker.unifi_google_desktop_giom1', 'home'
            )
            or is_state('device_tracker.unifi_chromebook_google', 'home')
+           or is_state('device_tracker.unifi_ordi_claire', 'home')
            or is_state('input_boolean.in_meet_meeting', 'on') %}
         {% set gaming_or_tv_active = is_state(
              'binary_sensor.ps5_is_in_use', 'on'
@@ -88,6 +89,7 @@
                'device_tracker.unifi_google_desktop_giom1', 'home'
              )
              or is_state('device_tracker.unifi_chromebook_google', 'home')
+             or is_state('device_tracker.unifi_ordi_claire', 'home')
              or is_state('input_boolean.in_meet_meeting', 'on') %}
           {% set gaming_or_tv_active = is_state(
                'binary_sensor.ps5_is_in_use', 'on'
@@ -113,6 +115,7 @@
         work_pc_active: >-
           {{ is_state('device_tracker.unifi_google_desktop_giom1', 'home')
              or is_state('device_tracker.unifi_chromebook_google', 'home')
+             or is_state('device_tracker.unifi_ordi_claire', 'home')
              or is_state('input_boolean.in_meet_meeting', 'on') }}
         gaming_or_tv_active: >-
           {{ is_state('binary_sensor.ps5_is_in_use', 'on')
