@@ -53,10 +53,6 @@
       data:
         title: "{{ alert_title }}"
         message: "{{ alert_msg }}"
-    - action: notify.slack
-      data:
-        title: "{{ alert_title }}"
-        message: "{{ alert_msg }}"
     - action: rest_command.gchatalert
       data:
         text: "{{ alert_title }} — {{ alert_msg }}"
