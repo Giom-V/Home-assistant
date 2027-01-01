@@ -602,3 +602,60 @@
         {% endif %}
   actions:
     - action: script.solisart_restaurer_retour_maison
+
+- id: "alert_solisart_controller_unreachable_gchat"
+  alias: "Solisart: Alert on Google Chat when controller is unreachable"
+  description: >-
+    Envoie une alerte sur Google Chat (rest_command.gchatalert) lorsque la
+    centrale Solisart devient injoignable : soit lorsque ses entités passent en
+    unavailable pendant 15 minutes (cache Cloud périmé > 30 min ou perte totale
+    LAN + Cloud), soit lorsque la passerelle tombe du réseau UniFi ET que le
+    dernier contact Cloud dépasse 35 minutes pendant 15 minutes (limité à une
+    alerte toutes les 6 heures maximum).
+  initial_state: true
+  mode: single
+  triggers:
+    - trigger: state
+      id: "entities_unavailable"
+      entity_id: sensor.temperature_rdc
+      to: "unavailable"
+      for:
+        hours: 0
+        minutes: 15
+        seconds: 0
+    - trigger: template
+      id: "lan_and_cloud_heartbeat_lost"
+      value_template: >-
+        {{ is_state('device_tracker.unifi_solisart', 'not_home')
+           and (states('sensor.dernier_contact_solisart') | float(0)) > 2100 }}
+      for:
+        hours: 0
+        minutes: 15
+        seconds: 0
+  conditions:
+    - condition: template
+      alias: "Maximum une alerte toutes les 6 heures"
+      value_template: >-
+        {% set last = as_datetime(this.attributes.last_triggered | default(none), none) if this is defined and this.attributes is defined else none %}
+        {{ last is none or (as_timestamp(now()) - as_timestamp(last)) >= 21600 }}
+  actions:
+    - variables:
+        contact_s: "{{ states('sensor.dernier_contact_solisart') | float(-1) | round(0) | int }}"
+        contact_label: >-
+          {% if contact_s >= 3600 %}
+            {{ (contact_s / 3600) | round(1) }} h ({{ contact_s }} s)
+          {% elif contact_s >= 0 %}
+            {{ (contact_s / 60) | round(0) | int }} min ({{ contact_s }} s)
+          {% else %}
+            inconnu
+          {% endif %}
+        unifi_state: "{{ states('device_tracker.unifi_solisart') }}"
+        unifi_ip: "{{ state_attr('device_tracker.unifi_solisart', 'ip') | default('aucune IP', true) }}"
+        alert_title: "⚠️ Centrale Solisart injoignable"
+        alert_msg: >-
+          La centrale Solisart ne répond plus (état capteur RDC : {{ states('sensor.temperature_rdc') }},
+          dernier contact : {{ contact_label }}, présence UniFi : {{ unifi_state }} / {{ unifi_ip }}).
+          Vérifier l'alimentation de la passerelle ou sa connexion Ethernet sur le switch du sous-sol.
+    - action: rest_command.gchatalert
+      data:
+        text: "{{ alert_title }} — {{ alert_msg }}"
