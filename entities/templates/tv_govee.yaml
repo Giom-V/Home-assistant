@@ -134,7 +134,7 @@
           {% set season = states('sensor.season') %}
           {% set base_elev = 2.0 %}
           {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
-          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+          {% if weather in ['pouring', 'lightning-rainy', 'hail', 'snowy-rainy'] %}
             {% set weather_bonus = 6.0 %}
           {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
             {% set weather_bonus = 4.0 %}
@@ -165,7 +165,7 @@
           {% set season = states('sensor.season') %}
           {% set base_elev = 2.0 %}
           {% set season_bonus = 2.0 if season in ['winter', 'autumn'] else 0.0 %}
-          {% if weather in ['pouring', 'lightning-rainy', 'Lightning-rainy', 'hail', 'snowy-rainy'] %}
+          {% if weather in ['pouring', 'lightning-rainy', 'hail', 'snowy-rainy'] %}
             {% set weather_bonus = 6.0 %}
           {% elif weather in ['rainy', 'snowy', 'fog'] or clouds >= 85 %}
             {% set weather_bonus = 4.0 %}

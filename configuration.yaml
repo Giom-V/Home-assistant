@@ -58,7 +58,7 @@ zeroconf:
 binary_sensor:
   - platform: threshold
     name: "Are Auroras potentially visible?"
-    entity_id: sensor.aurora_visibility_aurora_visibility
+    entity_id: sensor.aurora_visibility_visibility
     upper: 1
 
 # Example configuration entry
@@ -436,4 +436,3 @@ zha:
       salus_provider: false
       sonoff_provider: false
       thirdreality_provider: true
-zha_toolkit:

@@ -19,9 +19,7 @@
       unit_of_measurement: "W/m²"
       icon: "mdi:solar-power"
       availability: "{{ states('sensor.power_production_now') not in ['unknown', 'unavailable'] }}"
-      state: >-
-        {% set area = states('sensor.surface_capteurs_solaires_solisart') | float(12.0) %}
-        {{ (states('sensor.power_production_now') | float(0) * 95.0 / (area if area > 0 else 12.0)) | round(1) }}
+      state: "{{ (states('sensor.power_production_now') | float(0) * 95.0 / 12.0) | round(1) }}"
 
     - name: "Prévision énergie thermique solaire aujourd'hui"
       unique_id: "energy_today_kwh"

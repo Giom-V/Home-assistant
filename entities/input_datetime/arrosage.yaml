@@ -3,11 +3,11 @@ arrosage_heure_debut:
   has_date: false
   has_time: true
   initial: "19:00:00"
-  icon: mdi:water-clock
+  icon: mdi:water-pump
 
 arrosage_heure_fin:
   name: Heure de fin d'arrosage potager
   has_date: false
   has_time: true
   initial: "21:00:00"
-  icon: mdi:water-clock-off
+  icon: mdi:water-pump-off
