@@ -1,0 +1,50 @@
+---
+qbittorrent_daytime_normal:
+  name: "qBittorrent - Plage réduite (Semaine)"
+  icon: "mdi:speedometer-slow"
+  monday:
+    - from: "08:00:00"
+      to: "23:30:00"
+  tuesday:
+    - from: "08:00:00"
+      to: "23:30:00"
+  wednesday:
+    - from: "08:00:00"
+      to: "23:30:00"
+  thursday:
+    - from: "08:00:00"
+      to: "23:30:00"
+  friday:
+    - from: "08:00:00"
+      to: "23:30:00"
+  saturday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  sunday:
+    - from: "08:30:00"
+      to: "23:30:00"
+
+qbittorrent_daytime_holidays:
+  name: "qBittorrent - Plage réduite (Week-end / Vacances)"
+  icon: "mdi:speedometer-slow"
+  monday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  tuesday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  wednesday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  thursday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  friday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  saturday:
+    - from: "08:30:00"
+      to: "23:30:00"
+  sunday:
+    - from: "08:30:00"
+      to: "23:30:00"

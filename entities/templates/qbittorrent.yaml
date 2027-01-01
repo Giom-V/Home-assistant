@@ -1,0 +1,123 @@
+---
+- binary_sensor:
+    - name: "qBittorrent Daytime Schedule Active"
+      unique_id: "qbittorrent_daytime_schedule_active"
+      icon: mdi:calendar-clock
+      state: >-
+        {% set is_weekend = now().weekday() >= 5 %}
+        {% set is_holiday = is_state('binary_sensor.workday_sensor', 'off')
+           and not is_weekend %}
+        {% set is_vacation = is_state(
+             'binary_sensor.vacances_scolaires_en_vacances_rennes', 'on'
+           )
+           or is_state(
+             'sensor.vacances_scolaires_aujourd_hui_rennes', 'En vacances'
+           )
+           or is_state(
+             'calendar.vacances_scolaires_vacances_scolaires_rennes', 'on'
+           ) %}
+        {% set use_holidays = is_weekend or is_holiday or is_vacation %}
+        {% if use_holidays %}
+          {{ is_state('schedule.qbittorrent_daytime_holidays', 'on') }}
+        {% else %}
+          {{ is_state('schedule.qbittorrent_daytime_normal', 'on') }}
+        {% endif %}
+
+    - name: "Old Desktop is in use"
+      unique_id: "old_desktop_is_in_use"
+      device_class: running
+      icon: mdi:desktop-classic
+      delay_on: "00:00:15"
+      delay_off: "00:01:00"
+      state: >-
+        {% if not is_state('device_tracker.unifi_old_desktop_bureau', 'home') %}
+          false
+        {% else %}
+          {% set p = states('sensor.pc_bureau_power') | float(0) %}
+          {% set gdesk = is_state(
+               'device_tracker.unifi_google_desktop_giom1', 'home'
+             ) %}
+          {% set gdesk_offset = 50 if gdesk else 0 %}
+          {% set base_on = states(
+               'input_number.old_desktop_power_on_threshold'
+             ) | float(85) %}
+          {% set base_off = states(
+               'input_number.old_desktop_power_off_threshold'
+             ) | float(65) %}
+          {% set on_thresh = base_on + gdesk_offset %}
+          {% set off_thresh = base_off + gdesk_offset %}
+          {% if is_state('binary_sensor.old_desktop_is_in_use', 'on') %}
+            {{ p >= off_thresh }}
+          {% else %}
+            {{ p >= on_thresh }}
+          {% endif %}
+        {% endif %}
+      attributes:
+        pc_bureau_power_w: "{{ states('sensor.pc_bureau_power') | float(0) }}"
+
+    - name: "qBittorrent Should Throttle"
+      unique_id: "qbittorrent_should_throttle"
+      icon: mdi:speedometer-slow
+      state: >-
+        {% set house_occupied = is_state('binary_sensor.people_home', 'on')
+           or is_state('input_boolean.visitors', 'on') %}
+        {% set daytime_sched = is_state(
+             'binary_sensor.qbittorrent_daytime_schedule_active', 'on'
+           ) %}
+        {% set daytime_presence = daytime_sched and house_occupied %}
+        {% set work_pc_active = is_state(
+             'device_tracker.unifi_google_desktop_giom1', 'home'
+           )
+           or is_state('device_tracker.unifi_chromebook_google', 'home')
+           or is_state('device_tracker.unifi_ordi_claire', 'home')
+           or is_state('input_boolean.in_meet_meeting', 'on') %}
+        {% set gaming_or_tv_active = is_state(
+             'binary_sensor.ps5_is_in_use', 'on'
+           )
+           or is_state('binary_sensor.tv_is_in_use', 'on')
+           or is_state('binary_sensor.old_desktop_is_in_use', 'on') %}
+        {{ daytime_presence or work_pc_active or gaming_or_tv_active }}
+      attributes:
+        reason: >-
+          {% set house_occupied = is_state('binary_sensor.people_home', 'on')
+             or is_state('input_boolean.visitors', 'on') %}
+          {% set daytime_sched = is_state(
+               'binary_sensor.qbittorrent_daytime_schedule_active', 'on'
+             ) %}
+          {% set daytime_presence = daytime_sched and house_occupied %}
+          {% set work_pc_active = is_state(
+               'device_tracker.unifi_google_desktop_giom1', 'home'
+             )
+             or is_state('device_tracker.unifi_chromebook_google', 'home')
+             or is_state('device_tracker.unifi_ordi_claire', 'home')
+             or is_state('input_boolean.in_meet_meeting', 'on') %}
+          {% set gaming_or_tv_active = is_state(
+               'binary_sensor.ps5_is_in_use', 'on'
+             )
+             or is_state('binary_sensor.tv_is_in_use', 'on')
+             or is_state('binary_sensor.old_desktop_is_in_use', 'on') %}
+          {% if work_pc_active %}
+            work_pc
+          {% elif gaming_or_tv_active %}
+            gaming_or_tv
+          {% elif daytime_presence %}
+            daytime_presence
+          {% else %}
+            full_speed
+          {% endif %}
+        daytime_schedule: >-
+          {{ is_state(
+               'binary_sensor.qbittorrent_daytime_schedule_active', 'on'
+             ) }}
+        house_occupied: >-
+          {{ is_state('binary_sensor.people_home', 'on')
+             or is_state('input_boolean.visitors', 'on') }}
+        work_pc_active: >-
+          {{ is_state('device_tracker.unifi_google_desktop_giom1', 'home')
+             or is_state('device_tracker.unifi_chromebook_google', 'home')
+             or is_state('device_tracker.unifi_ordi_claire', 'home')
+             or is_state('input_boolean.in_meet_meeting', 'on') }}
+        gaming_or_tv_active: >-
+          {{ is_state('binary_sensor.ps5_is_in_use', 'on')
+             or is_state('binary_sensor.tv_is_in_use', 'on')
+             or is_state('binary_sensor.old_desktop_is_in_use', 'on') }}

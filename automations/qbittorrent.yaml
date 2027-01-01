@@ -1,0 +1,100 @@
+---
+# Automations controlling qBittorrent alternative speed limits (turtle mode)
+# based on daytime presence, active work computers / meetings, and gaming / TV.
+
+- id: "qbittorrent_enable_alternative_speed"
+  alias: >-
+    qBittorrent: Enable alternative speed during presence, remote work, or
+    gaming
+  description: >-
+    Active le mode débit réduit (tortue) de qBittorrent en cas de présence à la
+    maison en journée/soirée (08h00/08h30–23h30), d'activité PC pro (Giom ou
+    Claire) / réunion Google Meet, ou de session de jeu / TV active (PS5 y
+    compris Remote Play, TV, PC fixe bureau en charge), avec un anti-rebond de
+    2 min (immédiat sur appel Meet ou démarrage PS5 / Remote Play).
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.qbittorrent_should_throttle
+      to: "on"
+      for: "00:02:00"
+      id: "throttle_on"
+    - trigger: state
+      entity_id: input_boolean.in_meet_meeting
+      to: "on"
+      id: "meeting_start"
+    - trigger: state
+      entity_id: binary_sensor.ps5_is_in_use
+      to: "on"
+      id: "ps5_start"
+    - trigger: state
+      entity_id: switch.local_technique_qbittorrent_alternative_speed
+      from:
+        - "unavailable"
+        - "unknown"
+      for: "00:00:30"
+      id: "qbt_recovered"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions: []
+  actions:
+    - if:
+        - condition: trigger
+          id: "ha_start"
+      then:
+        - delay: "00:00:45"
+    - condition: state
+      entity_id: binary_sensor.qbittorrent_should_throttle
+      state: "on"
+    - condition: state
+      entity_id: switch.local_technique_qbittorrent_alternative_speed
+      state: "off"
+    - action: switch.turn_on
+      target:
+        entity_id: switch.local_technique_qbittorrent_alternative_speed
+  mode: restart
+
+- id: "qbittorrent_disable_alternative_speed"
+  alias: "qBittorrent: Disable alternative speed at night or when away"
+  description: >-
+    Désactive le mode débit réduit (plein régime) de qBittorrent lorsque la
+    maison est vide ou la nuit (23h30–08h00/08h30), à condition qu'aucun PC pro
+    ni aucune session de jeu / TV ne soit actif depuis au moins 5 minutes.
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.qbittorrent_should_throttle
+      to: "off"
+      for: "00:05:00"
+      id: "throttle_off"
+    - trigger: state
+      entity_id: switch.local_technique_qbittorrent_alternative_speed
+      from:
+        - "unavailable"
+        - "unknown"
+      for: "00:00:30"
+      id: "qbt_recovered"
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions: []
+  actions:
+    - if:
+        - condition: trigger
+          id: "ha_start"
+      then:
+        - delay: "00:00:45"
+    - condition: state
+      entity_id: binary_sensor.qbittorrent_should_throttle
+      state: "off"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: input_boolean.in_meet_meeting
+          state: "on"
+    - condition: state
+      entity_id: switch.local_technique_qbittorrent_alternative_speed
+      state: "on"
+    - action: switch.turn_off
+      target:
+        entity_id: switch.local_technique_qbittorrent_alternative_speed
+  mode: restart
