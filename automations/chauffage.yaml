@@ -175,32 +175,53 @@
            or is_state('calendar.vacances_scolaires_vacances_scolaires_rennes', 'on') }}
   actions:
     - variables:
+        solar_active_now: >-
+          {{ (states('sensor.puissance_thermique_solaire') | float(0)) >= 2000
+             or (states('sensor.temperature_sortie_panneaux') | float(0)) >= 32 }}
+        sunny_forecast_strong: >-
+          {{ (states('sensor.prevision_energie_thermique_solaire_restante_aujourd_hui') | float(0)) >= 5.5 }}
         rdc_base_target: >-
           {% set target = states('sensor.temperature_cible_rdc') | float(99) %}
-          {% set offset = states('number.offset_boost_rdc') | float(3) %}
+          {% set offset = states('number.offset_boost_rdc') | float(0) %}
           {{ target - offset if is_state('switch.boost_rdc', 'on') else target }}
         rdc_needs_boost: >-
-          {% set confort = states('number.temperature_confort_rdc') | float(20.5) %}
-          {% set offset = states('number.offset_boost_rdc') | float(3) %}
-          {% set boost_cap = [confort, (rdc_base_target | float(18.0)) + offset] | min %}
+          {% set confort = states('number.temperature_confort_rdc') | float(0) %}
+          {% set reduit = states('number.temperature_reduite_rdc') | float(0) %}
+          {% set offset = states('number.offset_boost_rdc') | float(0) %}
+          {% set base_t = rdc_base_target | float(99) %}
+          {% set boost_cap = [confort, base_t + offset] | min %}
           {% set temp = states('sensor.temperature_rdc') | float(99) %}
-          {{ is_state('select.mode_rdc', 'Solaire+PAC')
+          {% set solar_handover_min = [(reduit + confort) / 2, confort - 1.0] | max %}
+          {% set forecast_skip_min = [(reduit + 2 * confort) / 3, confort - 0.7] | max %}
+          {% set skip_for_sun = (solar_active_now and temp >= solar_handover_min)
+                                or (sunny_forecast_strong and temp >= forecast_skip_min) %}
+          {{ confort > 0
+             and is_state('select.mode_rdc', 'Solaire+PAC')
              and is_state('switch.boost_rdc', 'off')
-             and (rdc_base_target | float(99)) < (confort - 0.2)
-             and temp < boost_cap }}
+             and base_t < (confort - 0.2)
+             and temp < boost_cap
+             and not skip_for_sun }}
         etage_base_target: >-
           {% set target = states('sensor.temperature_cible_etage') | float(99) %}
-          {% set offset = states('number.offset_boost_etage') | float(2) %}
+          {% set offset = states('number.offset_boost_etage') | float(0) %}
           {{ target - offset if is_state('switch.boost_etage', 'on') else target }}
         etage_needs_boost: >-
-          {% set confort = states('number.temperature_confort_etage') | float(20.0) %}
-          {% set offset = states('number.offset_boost_etage') | float(2) %}
-          {% set boost_cap = [confort, (etage_base_target | float(17.5)) + offset] | min %}
+          {% set confort = states('number.temperature_confort_etage') | float(0) %}
+          {% set reduit = states('number.temperature_reduite_etage') | float(0) %}
+          {% set offset = states('number.offset_boost_etage') | float(0) %}
+          {% set base_t = etage_base_target | float(99) %}
+          {% set boost_cap = [confort, base_t + offset] | min %}
           {% set temp = states('sensor.temperature_etage') | float(99) %}
-          {{ is_state('select.mode_etage', 'Solaire+PAC')
+          {% set solar_handover_min = [(reduit + confort) / 2, confort - 1.0] | max %}
+          {% set forecast_skip_min = [(reduit + 2 * confort) / 3, confort - 0.7] | max %}
+          {% set skip_for_sun = (solar_active_now and temp >= solar_handover_min)
+                                or (sunny_forecast_strong and temp >= forecast_skip_min) %}
+          {{ confort > 0
+             and is_state('select.mode_etage', 'Solaire+PAC')
              and is_state('switch.boost_etage', 'off')
-             and (etage_base_target | float(99)) < (confort - 0.2)
-             and temp < boost_cap }}
+             and base_t < (confort - 0.2)
+             and temp < boost_cap
+             and not skip_for_sun }}
     - if:
         - condition: template
           value_template: "{{ rdc_needs_boost }}"
@@ -213,6 +234,141 @@
           value_template: "{{ etage_needs_boost }}"
       then:
         - action: switch.turn_on
+          target:
+            entity_id: switch.boost_etage
+  mode: single
+
+- id: "solisart_stop_heating_boost_on_solar_or_comfort"
+  alias: "Solisart: Stop heating boost when solar thermal takes over or comfort is reached"
+  description: >-
+    Coupe automatiquement le Boost chauffage (RDC et/ou étage) en plage Réduite
+    dès que les panneaux solaires produisent suffisamment de chaleur gratuite
+    (>= 2 000 W ou sortie panneaux >= 32 °C pendant 5 min, une fois la zone
+    remontée au moins à max((T_reduit + T_confort) / 2, T_confort - 1 °C)) afin
+    de libérer la vanne 3 voies vers le solaire direct, ou dès que la consigne
+    effective plafonnée à T_confort (min(T_confort, T_base + Offset_boost)) est
+    atteinte pendant 2 min.
+  triggers:
+    - trigger: template
+      id: "solar_thermal_active"
+      value_template: >-
+        {{ (
+             (states('sensor.puissance_thermique_solaire') | float(0)) >= 2000
+             or (states('sensor.temperature_sortie_panneaux') | float(0)) >= 32
+           )
+           and (
+             is_state('switch.boost_rdc', 'on')
+             or is_state('switch.boost_etage', 'on')
+           ) }}
+      for:
+        hours: 0
+        minutes: 5
+        seconds: 0
+    - trigger: template
+      id: "rdc_comfort_reached"
+      value_template: >-
+        {% set confort = states('number.temperature_confort_rdc') | float(0) %}
+        {% set target = states('sensor.temperature_cible_rdc') | float(0) %}
+        {% set cap = [confort, target] | min if target > 0 else confort %}
+        {{ confort > 0
+           and is_state('switch.boost_rdc', 'on')
+           and (states('sensor.temperature_rdc') | float(0)) >= cap }}
+      for:
+        hours: 0
+        minutes: 2
+        seconds: 0
+    - trigger: template
+      id: "etage_comfort_reached"
+      value_template: >-
+        {% set confort = states('number.temperature_confort_etage') | float(0) %}
+        {% set target = states('sensor.temperature_cible_etage') | float(0) %}
+        {% set cap = [confort, target] | min if target > 0 else confort %}
+        {{ confort > 0
+           and is_state('switch.boost_etage', 'on')
+           and (states('sensor.temperature_etage') | float(0)) >= cap }}
+      for:
+        hours: 0
+        minutes: 2
+        seconds: 0
+    - trigger: state
+      id: "zone_temp_updated"
+      entity_id:
+        - sensor.temperature_rdc
+        - sensor.temperature_etage
+    - trigger: homeassistant
+      event: start
+      id: "ha_start"
+  conditions:
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: switch.boost_rdc
+          state: "on"
+        - condition: state
+          entity_id: switch.boost_etage
+          state: "on"
+  actions:
+    - variables:
+        solar_ready: >-
+          {% set p_sol = states('sensor.puissance_thermique_solaire') | float(0) %}
+          {% set t_pan = states('sensor.temperature_sortie_panneaux') | float(0) %}
+          {{ p_sol >= 2000 or t_pan >= 32 }}
+        rdc_base_target: >-
+          {% set target = states('sensor.temperature_cible_rdc') | float(99) %}
+          {% set offset = states('number.offset_boost_rdc') | float(0) %}
+          {{ target - offset if is_state('switch.boost_rdc', 'on') else target }}
+        rdc_confort: "{{ states('number.temperature_confort_rdc') | float(0) }}"
+        rdc_reduit: "{{ states('number.temperature_reduite_rdc') | float(0) }}"
+        rdc_temp: "{{ states('sensor.temperature_rdc') | float(0) }}"
+        stop_rdc_boost: >-
+          {% set confort = rdc_confort | float(0) %}
+          {% set reduit = rdc_reduit | float(0) %}
+          {% set base_t = rdc_base_target | float(99) %}
+          {% set offset = states('number.offset_boost_rdc') | float(0) %}
+          {% set boost_cap = [confort, base_t + offset] | min %}
+          {% set solar_handover_min = [(reduit + confort) / 2, confort - 1.0] | max %}
+          {% set temp = rdc_temp | float(0) %}
+          {{ confort > 0
+             and is_state('switch.boost_rdc', 'on')
+             and base_t < (confort - 0.2)
+             and (
+               temp >= boost_cap
+               or (solar_ready and temp >= solar_handover_min)
+             ) }}
+        etage_base_target: >-
+          {% set target = states('sensor.temperature_cible_etage') | float(99) %}
+          {% set offset = states('number.offset_boost_etage') | float(0) %}
+          {{ target - offset if is_state('switch.boost_etage', 'on') else target }}
+        etage_confort: "{{ states('number.temperature_confort_etage') | float(0) }}"
+        etage_reduit: "{{ states('number.temperature_reduite_etage') | float(0) }}"
+        etage_temp: "{{ states('sensor.temperature_etage') | float(0) }}"
+        stop_etage_boost: >-
+          {% set confort = etage_confort | float(0) %}
+          {% set reduit = etage_reduit | float(0) %}
+          {% set base_t = etage_base_target | float(99) %}
+          {% set offset = states('number.offset_boost_etage') | float(0) %}
+          {% set boost_cap = [confort, base_t + offset] | min %}
+          {% set solar_handover_min = [(reduit + confort) / 2, confort - 1.0] | max %}
+          {% set temp = etage_temp | float(0) %}
+          {{ confort > 0
+             and is_state('switch.boost_etage', 'on')
+             and base_t < (confort - 0.2)
+             and (
+               temp >= boost_cap
+               or (solar_ready and temp >= solar_handover_min)
+             ) }}
+    - if:
+        - condition: template
+          value_template: "{{ stop_rdc_boost }}"
+      then:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.boost_rdc
+    - if:
+        - condition: template
+          value_template: "{{ stop_etage_boost }}"
+      then:
+        - action: switch.turn_off
           target:
             entity_id: switch.boost_etage
   mode: single
