@@ -1,0 +1,180 @@
+# Automations for the Twinkly Christmas tree lights (Join group master: light.salon_guirlande_simple).
+#
+# * `Guirlande Sapin - Effet aléatoire à l'allumage`: Picks a random effect from the
+#   device's stored `effect_list` (excluding `off`, and avoiding repeating the current
+#   effect when multiple effects exist) whenever the tree is turned on — both manually
+#   and via the morning/evening schedule.
+# * `Guirlande Sapin - Planning matin et soir`:
+#   - School days (Mon–Fri, excluding public holidays & Rennes school vacations): 07:00 → 08:00
+#   - Weekends, public holidays & Rennes school vacations: 08:00 → 10:00
+#   - Every evening: sunset → 22:30
+#   - Only turns on when someone is home (`binary_sensor.people_home` == `on`) and
+#     not on EDF Tempo Red days (`sensor.rte_tempo_couleur_actuelle` != `Rouge`).
+#   - Also turns on on arrival home during an active window (unless Tempo Red), and
+#     turns off if everyone leaves home for 5 minutes.
+
+- id: guirlande_sapin_random_effect_on_turn_on
+  alias: "Guirlande Sapin - Effet aléatoire à l'allumage"
+  description: >-
+    Choisit automatiquement un effet aléatoire (hors 'off') à chaque allumage de
+    la guirlande Twinkly du sapin (manuel ou automatique).
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: light.salon_guirlande_simple
+      from: "off"
+      to: "on"
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set effects = (state_attr('light.salon_guirlande_simple', 'effect_list') or [])
+           | reject('equalto', 'off') | list %}
+        {{ effects | length > 0 }}
+  actions:
+    - variables:
+        current_effect: "{{ state_attr('light.salon_guirlande_simple', 'effect') }}"
+        all_effects: >-
+          {{ (state_attr('light.salon_guirlande_simple', 'effect_list') or [])
+             | reject('equalto', 'off') | list }}
+        candidates: >-
+          {% set other = all_effects | reject('equalto', current_effect) | list %}
+          {{ other if other | length > 0 else all_effects }}
+        chosen_effect: "{{ candidates | random }}"
+    - action: light.turn_on
+      target:
+        entity_id: light.salon_guirlande_simple
+      data:
+        effect: "{{ chosen_effect }}"
+
+- id: guirlande_sapin_schedule
+  alias: "Guirlande Sapin - Planning matin et soir"
+  description: >-
+    Allume la guirlande Twinkly du sapin le matin (7h-8h jours d'école, 8h-10h
+    week-ends/fériés/vacances) et le soir (coucher du soleil - 22h30), uniquement
+    si présence à la maison et hors jours Tempo Rouge.
+  mode: single
+  triggers:
+    - trigger: time
+      at: "07:00:00"
+      id: morning_school_on
+    - trigger: time
+      at: "08:00:00"
+      id: eight_am
+    - trigger: time
+      at: "10:00:00"
+      id: morning_off_holiday
+    - trigger: sun
+      event: sunset
+      id: evening_on
+    - trigger: time
+      at: "22:30:00"
+      id: evening_off
+    - trigger: state
+      entity_id: binary_sensor.people_home
+      to: "on"
+      id: arrived_home
+    - trigger: state
+      entity_id: binary_sensor.people_home
+      to: "off"
+      for:
+        minutes: 5
+      id: left_home
+  actions:
+    - variables:
+        is_weekend: "{{ now().weekday() >= 5 }}"
+        is_holiday: "{{ is_state('binary_sensor.workday_sensor', 'off') and not is_weekend }}"
+        is_vacation: >-
+          {{ is_state('binary_sensor.vacances_scolaires_en_vacances_rennes', 'on')
+             or is_state('sensor.vacances_scolaires_aujourd_hui_rennes', 'En vacances')
+             or is_state('calendar.vacances_scolaires_vacances_scolaires_rennes', 'on') }}
+        is_school_day: "{{ not (is_weekend or is_holiday or is_vacation) }}"
+        is_tempo_red: "{{ is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge') }}"
+        is_people_home: "{{ is_state('binary_sensor.people_home', 'on') }}"
+        in_active_window: >-
+          {% set hm = now().hour * 60 + now().minute %}
+          {% set in_morning = (420 <= hm < 480) if is_school_day else (480 <= hm < 600) %}
+          {% set in_evening = is_state('sun.sun', 'below_horizon') and (720 <= hm < 1350) %}
+          {{ in_morning or in_evening }}
+    - choose:
+        # 07:00 on school days -> ON
+        - conditions:
+            - condition: trigger
+              id: morning_school_on
+            - condition: template
+              value_template: "{{ is_school_day and is_people_home and not is_tempo_red }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # 08:00: OFF on school days, ON on weekends/holidays/vacations
+        - conditions:
+            - condition: trigger
+              id: eight_am
+            - condition: template
+              value_template: "{{ is_school_day }}"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        - conditions:
+            - condition: trigger
+              id: eight_am
+            - condition: template
+              value_template: "{{ (not is_school_day) and is_people_home and not is_tempo_red }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # 10:00 on weekends/holidays/vacations -> OFF
+        - conditions:
+            - condition: trigger
+              id: morning_off_holiday
+            - condition: template
+              value_template: "{{ not is_school_day }}"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # Sunset -> ON
+        - conditions:
+            - condition: trigger
+              id: evening_on
+            - condition: template
+              value_template: "{{ is_people_home and not is_tempo_red }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # 22:30 -> OFF
+        - conditions:
+            - condition: trigger
+              id: evening_off
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # Arrival home during an active window -> ON
+        - conditions:
+            - condition: trigger
+              id: arrived_home
+            - condition: template
+              value_template: "{{ in_active_window and not is_tempo_red }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # Everyone left home for 5 min -> OFF
+        - conditions:
+            - condition: trigger
+              id: left_home
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.salon_guirlande_simple
