@@ -590,7 +590,7 @@
             minutes: 0
             seconds: 0
       then:
-        - action: script.close_all_group_floor_shutters
+        - action: script.close_all_ground_floor_shutters
           metadata: {}
           data: {}
   mode: single
@@ -750,7 +750,7 @@
           after: sunset
           after_offset: "-1:00:00"
   actions:
-    - action: script.close_all_group_floor_shutters
+    - action: script.close_all_ground_floor_shutters
       metadata: {}
       data: {}
     - action: script.close_all_shutters

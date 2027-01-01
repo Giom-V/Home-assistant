@@ -74,16 +74,17 @@
         entity_id: light.govee_tv
   mode: single
 
-- id: "1718127656389"
-  alias: Gemini vision
-  description: "Vision Gemini"
-  trigger: []
-  condition: []
-  action:
-    - service: google_generative_ai_conversation.generate_content
-      data:
-        prompt:
-          is there a cat or a human is this image ? if there's a cat, simply answer
-          "cat", if a human, answer "human", if both answer "both", otherwise answer
-          "none".
-  mode: single
+# Disabled legacy test stub (`google_generative_ai_conversation.generate_content` was removed in favor of `ai_task.generate_data`):
+# - id: "1718127656389"
+#   alias: Gemini vision
+#   description: "Vision Gemini"
+#   trigger: []
+#   condition: []
+#   action:
+#     - service: google_generative_ai_conversation.generate_content
+#       data:
+#         prompt: >-
+#           is there a cat or a human is this image ? if there's a cat, simply answer
+#           "cat", if a human, answer "human", if both answer "both", otherwise answer
+#           "none".
+#   mode: single
