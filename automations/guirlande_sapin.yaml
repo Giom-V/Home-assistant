@@ -6,7 +6,9 @@
 #   and via the morning/evening schedule.
 # * `Guirlande Sapin - Planning matin et soir`:
 #   - School days (Mon–Fri, excluding public holidays & Rennes school vacations): 07:00 → 08:00
-#   - Weekends, public holidays & Rennes school vacations: 08:00 → 10:00
+#   - Weekends, public holidays & Rennes school vacations: 08:30 → 10:00, with early
+#     wake-up turn-on (06:30 → 08:30) if Aurore's or parents' bedroom light turns on,
+#     a house shutter opens, or the kitchen/dining camera detects a person.
 #   - Every evening: sunset → 22:30
 #   - Only turns on when someone is home (`binary_sensor.people_home` == `on`) and
 #     not on EDF Tempo Red days (`sensor.rte_tempo_couleur_actuelle` != `Rouge`).
@@ -49,9 +51,10 @@
 - id: guirlande_sapin_schedule
   alias: "Guirlande Sapin - Planning matin et soir"
   description: >-
-    Allume la guirlande Twinkly du sapin le matin (7h-8h jours d'école, 8h-10h
-    week-ends/fériés/vacances) et le soir (coucher du soleil - 22h30), uniquement
-    si présence à la maison et hors jours Tempo Rouge.
+    Allume la guirlande Twinkly du sapin le matin (7h-8h jours d'école, 8h30-10h
+    week-ends/fériés/vacances avec allumage anticipé au réveil dès 6h30) et le soir
+    (coucher du soleil - 22h30), uniquement si présence à la maison et hors jours
+    Tempo Rouge.
   mode: single
   triggers:
     - trigger: time
@@ -59,10 +62,39 @@
       id: morning_school_on
     - trigger: time
       at: "08:00:00"
-      id: eight_am
+      id: morning_school_off
+    - trigger: time
+      at: "08:30:00"
+      id: morning_holiday_on
     - trigger: time
       at: "10:00:00"
       id: morning_off_holiday
+    - trigger: state
+      entity_id:
+        - light.lumiere_chambre_aurore
+        - light.lumiere_chambre
+      from: "off"
+      to: "on"
+      id: early_wakeup
+    - trigger: state
+      entity_id:
+        - cover.volets_salle_de_jeux
+        - cover.volets_cuisine
+        - cover.volets_chambre_rose
+        - cover.velux_mezza_cover_roller_shutter
+        - cover.velux_external_cover_roller_shutter
+        - cover.velux_bureau_roller_shutter
+        - cover.store_salle_de_bain
+        - cover.volet_salle_a_manger
+      from: "closed"
+      to:
+        - "opening"
+        - "open"
+      id: early_wakeup
+    - trigger: state
+      entity_id: binary_sensor.salle_a_manger_person
+      to: "on"
+      id: early_wakeup
     - trigger: sun
       event: sunset
       id: evening_on
@@ -90,9 +122,12 @@
         is_school_day: "{{ not (is_weekend or is_holiday or is_vacation) }}"
         is_tempo_red: "{{ is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge') }}"
         is_people_home: "{{ is_state('binary_sensor.people_home', 'on') }}"
+        in_early_wakeup_window: >-
+          {% set hm = now().hour * 60 + now().minute %}
+          {{ 390 <= hm < 510 }}
         in_active_window: >-
           {% set hm = now().hour * 60 + now().minute %}
-          {% set in_morning = (420 <= hm < 480) if is_school_day else (480 <= hm < 600) %}
+          {% set in_morning = (420 <= hm < 480) if is_school_day else (510 <= hm < 600) %}
           {% set in_evening = is_state('sun.sun', 'below_horizon') and (720 <= hm < 1350) %}
           {{ in_morning or in_evening }}
     - choose:
@@ -107,10 +142,10 @@
               target:
                 entity_id: light.salon_guirlande_simple
 
-        # 08:00: OFF on school days, ON on weekends/holidays/vacations
+        # 08:00 on school days -> OFF
         - conditions:
             - condition: trigger
-              id: eight_am
+              id: morning_school_off
             - condition: template
               value_template: "{{ is_school_day }}"
           sequence:
@@ -118,9 +153,24 @@
               target:
                 entity_id: light.salon_guirlande_simple
 
+        # 06:30-08:30 on weekends/holidays/vacations: early wake-up -> ON
         - conditions:
             - condition: trigger
-              id: eight_am
+              id: early_wakeup
+            - condition: template
+              value_template: >-
+                {{ (not is_school_day) and in_early_wakeup_window
+                   and is_people_home and not is_tempo_red
+                   and is_state('light.salon_guirlande_simple', 'off') }}
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # 08:30 on weekends/holidays/vacations -> ON (fallback if nobody woke up earlier)
+        - conditions:
+            - condition: trigger
+              id: morning_holiday_on
             - condition: template
               value_template: "{{ (not is_school_day) and is_people_home and not is_tempo_red }}"
           sequence:
