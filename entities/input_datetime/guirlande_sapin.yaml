@@ -1,0 +1,5 @@
+guirlande_sapin_last_on:
+  name: "Guirlande Sapin - Dernier allumage"
+  has_date: true
+  has_time: false
+  icon: mdi:pine-tree

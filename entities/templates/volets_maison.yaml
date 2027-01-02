@@ -1,0 +1,9 @@
+- sensor:
+    - name: "Volets maison ouverts"
+      unique_id: "volets_maison_ouverts"
+      icon: mdi:window-shutter-open
+      state: >-
+        {{ states.cover
+           | rejectattr('entity_id', 'search', 'bleuette')
+           | selectattr('state', 'in', ['opening', 'open'])
+           | list | length }}

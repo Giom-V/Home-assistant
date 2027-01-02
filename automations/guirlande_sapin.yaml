@@ -18,21 +18,21 @@
 - id: guirlande_sapin_random_effect_on_turn_on
   alias: "Guirlande Sapin - Effet aléatoire à l'allumage"
   description: >-
-    Choisit automatiquement un effet aléatoire (hors 'off') à chaque allumage de
-    la guirlande Twinkly du sapin (manuel ou automatique).
+    Enregistre la date du dernier allumage et choisit automatiquement un effet
+    aléatoire (hors 'off') à chaque allumage de la guirlande Twinkly du sapin
+    (manuel ou automatique).
   mode: single
   triggers:
     - trigger: state
       entity_id: light.salon_guirlande_simple
       from: "off"
       to: "on"
-  conditions:
-    - condition: template
-      value_template: >-
-        {% set effects = (state_attr('light.salon_guirlande_simple', 'effect_list') or [])
-           | reject('equalto', 'off') | list %}
-        {{ effects | length > 0 }}
   actions:
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.guirlande_sapin_last_on
+      data:
+        date: "{{ now().strftime('%Y-%m-%d') }}"
     - variables:
         current_effect: "{{ state_attr('light.salon_guirlande_simple', 'effect') }}"
         all_effects: >-
@@ -41,12 +41,16 @@
         candidates: >-
           {% set other = all_effects | reject('equalto', current_effect) | list %}
           {{ other if other | length > 0 else all_effects }}
-        chosen_effect: "{{ candidates | random }}"
-    - action: light.turn_on
-      target:
-        entity_id: light.salon_guirlande_simple
-      data:
-        effect: "{{ chosen_effect }}"
+        chosen_effect: "{{ candidates | random if candidates | length > 0 else '' }}"
+    - if:
+        - condition: template
+          value_template: "{{ chosen_effect != '' }}"
+      then:
+        - action: light.turn_on
+          target:
+            entity_id: light.salon_guirlande_simple
+          data:
+            effect: "{{ chosen_effect }}"
 
 - id: guirlande_sapin_schedule
   alias: "Guirlande Sapin - Planning matin et soir"
@@ -77,20 +81,8 @@
       to: "on"
       id: early_wakeup
     - trigger: state
-      entity_id:
-        - cover.volets_salle_de_jeux
-        - cover.volets_cuisine
-        - cover.volets_chambre_rose
-        - cover.velux_mezza_cover_roller_shutter
-        - cover.velux_external_cover_roller_shutter
-        - cover.velux_bureau_roller_shutter
-        - cover.store_salle_de_bain
-        - cover.volet_salle_a_manger
-      from: "closed"
-      to:
-        - "opening"
-        - "open"
-      id: early_wakeup
+      entity_id: sensor.volets_maison_ouverts
+      id: early_wakeup_shutter
     - trigger: state
       entity_id: binary_sensor.salle_a_manger_person
       to: "on"
@@ -122,6 +114,8 @@
         is_school_day: "{{ not (is_weekend or is_holiday or is_vacation) }}"
         is_tempo_red: "{{ is_state('sensor.rte_tempo_couleur_actuelle', 'Rouge') }}"
         is_people_home: "{{ is_state('binary_sensor.people_home', 'on') }}"
+        not_turned_on_today: >-
+          {{ states('input_datetime.guirlande_sapin_last_on') != now().strftime('%Y-%m-%d') }}
         in_early_wakeup_window: >-
           {% set hm = now().hour * 60 + now().minute %}
           {{ 390 <= hm < 510 }}
@@ -153,26 +147,43 @@
               target:
                 entity_id: light.salon_guirlande_simple
 
-        # 06:30-08:30 on weekends/holidays/vacations: early wake-up -> ON
+        # 06:30-08:30 on weekends/holidays/vacations: early wake-up (lights / camera) -> ON once/day
         - conditions:
             - condition: trigger
               id: early_wakeup
             - condition: template
               value_template: >-
                 {{ (not is_school_day) and in_early_wakeup_window
-                   and is_people_home and not is_tempo_red
+                   and is_people_home and not is_tempo_red and not_turned_on_today
                    and is_state('light.salon_guirlande_simple', 'off') }}
           sequence:
             - action: light.turn_on
               target:
                 entity_id: light.salon_guirlande_simple
 
-        # 08:30 on weekends/holidays/vacations -> ON (fallback if nobody woke up earlier)
+        # 06:30-08:30 on weekends/holidays/vacations: any house shutter opens -> ON once/day
+        - conditions:
+            - condition: trigger
+              id: early_wakeup_shutter
+            - condition: template
+              value_template: >-
+                {{ (not is_school_day) and in_early_wakeup_window
+                   and is_people_home and not is_tempo_red and not_turned_on_today
+                   and is_state('light.salon_guirlande_simple', 'off')
+                   and (trigger.to_state.state | int(0) > trigger.from_state.state | int(0)) }}
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.salon_guirlande_simple
+
+        # 08:30 on weekends/holidays/vacations -> ON (fallback if not yet turned on today)
         - conditions:
             - condition: trigger
               id: morning_holiday_on
             - condition: template
-              value_template: "{{ (not is_school_day) and is_people_home and not is_tempo_red }}"
+              value_template: >-
+                {{ (not is_school_day) and is_people_home and not is_tempo_red
+                   and not_turned_on_today }}
           sequence:
             - action: light.turn_on
               target:
